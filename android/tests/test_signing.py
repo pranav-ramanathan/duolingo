@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -40,6 +41,17 @@ class SigningTests(unittest.TestCase):
         certificate = b"fixture certificate"
         digest = hashlib.sha256(certificate).hexdigest()
         calls = []
+        script = self.home / "project/scripts/android-build"
+        root = script.parents[1]
+        script.parent.mkdir(parents=True)
+        shutil.copy2(SCRIPT, script)
+        for file in (".metadata", "pubspec.yaml", "pubspec.lock", "android/gradlew",
+                     "assets/course/es.json", "lib/main.dart"):
+            path = root / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        output = Path("build/app/outputs/flutter-apk/app-release.apk")
+        qa = root / "build/qa/app-perf.apk"
 
         def tool(argv, **options):
             env = options.get("env", os.environ)
@@ -57,31 +69,46 @@ class SigningTests(unittest.TestCase):
                 return certificate
             if name == "apksigner":
                 return f"Signer #1 certificate SHA-256 digest: {digest}"
+            if "--release" in argv:
+                work = options["cwd"]
+                self.assertTrue((work / "lib/main.dart").is_file())
+                (work / output).parent.mkdir(parents=True, exist_ok=True)
+                perf = "--dart-define=SENDA_PERF=true" in argv
+                (work / output).write_text("QA" if perf else "production")
             if "--version" in argv:
                 return b'{"frameworkVersion":"3.35.3"}'
 
         self.addCleanup(os.chdir, Path.cwd())
         for command, flags in (("bootstrap", []), ("debug", []), ("release", []),
-                               ("release", ["--universal"])):
+                               ("release", ["--universal"]), ("release", ["--perf"]),
+                               ("release", ["--perf", "--universal"])):
             calls.clear()
+            perf = "--perf" in flags
             env = dict(HOME=str(self.home), ANDROID_HOME=str(self.home),
-                       JAVA_HOME=str(self.home), PATH="", SENDA_SIGN_RELEASE="1")
+                       JAVA_HOME=str(self.home), PATH="", SENDA_SIGN_RELEASE="1", SENDA_PERF="true")
             with self.subTest(command=command, flags=flags), patch.dict(os.environ, env, clear=True), \
-                    patch.object(sys, "argv", [str(SCRIPT), command, *flags]), \
+                    patch.object(sys, "argv", [str(script), command, *flags]), \
                     patch("subprocess.run", tool), patch("subprocess.check_output", tool), \
                     patch("builtins.print"):
-                runpy.run_path(str(SCRIPT), run_name="__main__")
+                runpy.run_path(str(script), run_name="__main__")
                 flagged = [args for args, flag in calls if flag is not None]
                 targets = [arg for args, _ in calls for arg in args
                            if str(arg).startswith("--target-platform")]
                 arm64 = command == "release" and "--universal" not in flags
                 self.assertEqual(targets, ["--target-platform=android-arm64"] if arm64 else [])
+                traced = [args for args, _ in calls if "--dart-define=SENDA_PERF=true" in args]
+                self.assertEqual(traced, flagged if perf else [])
                 if command == "release":
                     self.assertEqual(len(flagged), 1)
                     self.assertEqual(flagged[0][:3], ["flutter", "build", "apk"])
                     self.assertIn("--release", flagged[0])
                     self.assertIn("--no-android-gradle-daemon", flagged[0])
                     self.assertNotIn("--split-per-abi", flagged[0])
+                    self.assertEqual((root / output).read_text(), "production")
+                    self.assertEqual(qa.exists(), perf)
+                    if perf:
+                        self.assertEqual(qa.read_text(), "QA")
+                        self.assertEqual(list(qa.parent.iterdir()), [qa])
                 else:
                     self.assertFalse(flagged)
                     self.assertFalse(any(Path(args[0]).name == "keytool" for args, _ in calls))
@@ -93,6 +120,14 @@ class SigningTests(unittest.TestCase):
                                         capture_output=True, text=True, env={"HOME": str(self.home)})
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("--universal requires release", result.stderr)
+
+    def test_perf_requires_explicit_release_before_any_setup(self):
+        for command in ("bootstrap", "debug", "init-signing"):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, SCRIPT, command, "--perf"],
+                                        capture_output=True, text=True, env={"HOME": str(self.home)})
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--perf requires release", result.stderr)
 
     def gradle(self, *tasks, opt_in=False, expect_config=False):
         # Check the Android model during configuration, before any task runs.

@@ -94,6 +94,14 @@ verified APK is `build/app/outputs/flutter-apk/app-release.apk`. Set the
 version and increment the build number after `+` in `pubspec.yaml` for
 each published update.
 
+## Signed performance testing
+
+For local QA, run `scripts/android-build release --perf`. It uses the same
+signing checks and application ID in an isolated build. Only this command
+enables `SENDA_PERF`. Keep `build/qa/app-perf.apk` out of distribution.
+See [Compare Senda on the Galaxy S24 AVD](../verification/performance/TRACING.md)
+for the manual flow and log importer.
+
 ## Test signing isolation
 
 After bootstrap, run
