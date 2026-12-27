@@ -10,6 +10,7 @@ import 'app/onboarding.dart';
 import 'app/shell.dart';
 import 'app/system_bars.dart';
 import 'art/fox.dart';
+import 'audio/speech.dart';
 import 'core/model.dart';
 import 'ui/kit.dart';
 
@@ -41,7 +42,7 @@ class SendaApp extends StatefulWidget {
 class _SendaAppState extends State<SendaApp> {
   final _light = _theme(Brightness.light);
   final _dark = _theme(Brightness.dark);
-  final _messenger = GlobalKey<ScaffoldMessengerState>();
+  var _messenger = GlobalKey<ScaffoldMessengerState>();
   late final AppLifecycleListener _lifecycle;
   LearningState? _state;
   ({bool dark, bool onboarded, bool saveFailed})? _view;
@@ -71,7 +72,16 @@ class _SendaAppState extends State<SendaApp> {
   }
 
   void _update() {
-    final state = _state!;
+    final previous = _state!;
+    final state = previous.activeLearner;
+    if (previous != state) {
+      previous.removeListener(_update);
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+      unawaited(Speech.stop());
+      _state = state..addListener(_update);
+      _messenger = GlobalKey<ScaffoldMessengerState>();
+      _view = null;
+    }
     final next = (
       dark: state.dark,
       onboarded: state.onboarded,
@@ -79,9 +89,19 @@ class _SendaAppState extends State<SendaApp> {
     );
     // The screens listen for XP and lesson changes themselves.
     if (_view == next) return;
+    final messengerKey = _messenger;
+    if (_view?.onboarded != true &&
+        next.onboarded &&
+        state.learners.length > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messengerKey.currentState?.showSnackBar(
+          SnackBar(content: Text('Learning as ${state.name}')),
+        );
+      });
+    }
     if ((_view?.saveFailed ?? false) != next.saveFailed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final messenger = _messenger.currentState;
+        final messenger = messengerKey.currentState;
         if (messenger == null) return;
         if (!state.saveFailed) {
           messenger.hideCurrentMaterialBanner();
@@ -114,6 +134,8 @@ class _SendaAppState extends State<SendaApp> {
   Widget build(BuildContext context) {
     final state = _state;
     return MaterialApp(
+      // Replace the navigator, its overlays and every visited tab on a switch.
+      key: ObjectKey(_messenger),
       title: 'Senda',
       restorationScopeId: 'senda',
       scaffoldMessengerKey: _messenger,
@@ -127,9 +149,12 @@ class _SendaAppState extends State<SendaApp> {
       ),
       home: state == null
           ? _OpeningScreen(retry: _failed ? _load : null)
-          : state.onboarded
-          ? SendaShell(state: state)
-          : Onboarding(state: state),
+          : RestorationScope(
+              restorationId: 'learner-${state.learnerId}',
+              child: state.onboarded
+                  ? SendaShell(state: state)
+                  : Onboarding(state: state),
+            ),
     );
   }
 }

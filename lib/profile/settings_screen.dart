@@ -8,6 +8,20 @@ import 'package:senda/ui/kit.dart';
 
 import 'profile_sheet.dart';
 
+part 'learners.dart';
+
+Widget _settingsBody(Widget child) => SafeArea(
+  child: SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 608),
+        child: child,
+      ),
+    ),
+  ),
+);
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.state});
 
@@ -17,18 +31,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: SafeArea(
-        child: ListenableBuilder(
+      body: _settingsBody(
+        ListenableBuilder(
           listenable: state,
-          builder: (context, _) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 608),
-                child: _sections(context),
-              ),
-            ),
-          ),
+          builder: (context, _) => _sections(context),
         ),
       ),
     );
@@ -39,6 +45,15 @@ class SettingsScreen extends StatelessWidget {
       _Group(
         title: 'Profile',
         children: [
+          ListTile(
+            leading: const SendaIcon(Glyph.heart),
+            title: const Text('Switch learner'),
+            subtitle: const Text(
+              'Up to ${LearningState.maxLearners} learners on this phone.',
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showLearners(context, state),
+          ),
           ListTile(
             leading: const SendaIcon(Glyph.profile),
             title: const Text('Display name'),
@@ -100,8 +115,9 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => _info(
               context,
               'Privacy',
-              'Your name, progress and settings stay on this device. '
-                  'Senda has no cloud account. Clearing app data erases your progress.\n\n'
+              'Names, progress and settings stay on this device. '
+                  'Anyone using Senda can open any learner’s profile. '
+                  'Senda has no cloud account. Clearing app data erases all profiles.\n\n'
                   'Speaking practice uses your microphone only when you choose to speak. '
                   'Android handles recognition on the device. You can turn off microphone access in Android settings.',
             ),
@@ -227,20 +243,39 @@ class _Group extends StatelessWidget {
 }
 
 Future<void> editName(BuildContext context, LearningState state) async {
-  var draft = state.name;
-  final name = await showProfileSheet<String>(
+  final name = await _askName(context, state);
+  if (name != null && name != state.name) await state.configure(name: name);
+}
+
+Future<String?> _askName(
+  BuildContext context,
+  LearningState state, {
+  bool adding = false,
+}) {
+  final initial = adding ? '' : state.name;
+  var draft = initial;
+  String? validate() {
+    if (draft.trim().isEmpty) return 'Enter a name';
+    if (state.nameTaken(draft, includeCurrent: adding)) {
+      return 'Choose a different name';
+    }
+    return null;
+  }
+
+  return showProfileSheet<String>(
     context,
-    title: 'Edit name',
+    title: adding ? 'Add learner' : 'Edit name',
     builder: (context) => StatefulBuilder(
       builder: (context, update) {
+        final error = validate();
         void save() {
-          if (draft.trim().isNotEmpty) Navigator.pop(context, draft.trim());
+          if (validate() == null) Navigator.pop(context, draft.trim());
         }
 
         return Column(
           children: [
             TextFormField(
-              initialValue: state.name,
+              initialValue: initial,
               autofocus: true,
               keyboardType: TextInputType.name,
               textCapitalization: TextCapitalization.words,
@@ -250,20 +285,19 @@ Future<void> editName(BuildContext context, LearningState state) async {
                 labelText: 'Display name',
                 floatingLabelStyle: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(color: InkColors.muted(context)),
-                errorText: draft.trim().isEmpty ? 'Enter a name' : null,
+                errorText: draft.isEmpty && adding ? null : error,
               ),
               onChanged: (value) => update(() => draft = value),
               onFieldSubmitted: (_) => save(),
             ),
             const SizedBox(height: 16),
             ActionButton(
-              label: 'Save',
-              onPressed: draft.trim().isEmpty ? null : save,
+              label: adding ? 'Create learner' : 'Save',
+              onPressed: error == null ? save : null,
             ),
           ],
         );
       },
     ),
   );
-  if (name != null && name != state.name) await state.configure(name: name);
 }

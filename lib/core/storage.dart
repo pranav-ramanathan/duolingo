@@ -22,9 +22,32 @@ int _count(Object? value) {
   throw const FormatException('Expected a nonnegative count.');
 }
 
-// Alternate slots so an interrupted or malformed write leaves one complete
-// profile. Each revision includes both the awarded gems and the claim markers.
-String _slot(int revision) => 'senda.progress.v1.${revision % 2}';
+class _Learners {
+  _Learners(this.preferences);
+
+  final SharedPreferences? preferences;
+  // A null entry reserves an unreadable profile so adding a learner cannot
+  // overwrite either copy. The original learner always owns slot zero.
+  final saved = <int, ({String name, String data})?>{0: null};
+  late LearningState active;
+}
+
+// Keep the original learner's two slots in place. A learner's latest valid
+// revision includes its activation number, so selection takes just one write.
+String _slot(int id, int revision) {
+  final suffix = id == 0 ? '' : '.learner.$id';
+  return 'senda.progress.v1$suffix.${revision % 2}';
+}
+
+// SharedPreferences updates its shared cache before the platform replies.
+// A second load in this isolate must not publish a pending or rejected switch.
+final _unconfirmed = Expando<Map<String, ({Object? before, String attempt})>>();
+
+Object? _readSlot(SharedPreferences prefs, String slot) {
+  final cached = prefs.get(slot);
+  final write = _unconfirmed[prefs]?[slot];
+  return write != null && cached == write.attempt ? write.before : cached;
+}
 
 Future<LearningState> _loadProfile(
   Course course,
@@ -40,32 +63,52 @@ Future<LearningState> _loadProfile(
       .._saveFailed = true;
   }
 
-  LearningState? latest;
-  for (final slot in [0, 1]) {
-    final raw = prefs.get(_slot(slot));
-    if (raw is! String) continue;
-    try {
-      final json = _object(jsonDecode(raw));
-      final revision = _count(json['revision']);
-      if (revision <= (latest?._revision ?? 0) || revision % 2 != slot) {
+  final learners = _Learners(prefs);
+  LearningState? active;
+  for (var id = 0; id < LearningState.maxLearners; id++) {
+    LearningState? latest;
+    for (final slot in [0, 1]) {
+      final raw = _readSlot(prefs, _slot(id, slot));
+      if (raw != null) learners.saved.putIfAbsent(id, () => null);
+      if (raw is! String) continue;
+      try {
+        final json = _object(jsonDecode(raw));
+        final revision = _count(json['revision']);
+        if (revision <= (latest?._revision ?? 0) || revision % 2 != slot) {
+          continue;
+        }
+        final state = LearningState._(course, now, learners, id);
+        _restore(state, json);
+        latest = state;
+        learners.saved[id] = (name: state.name, data: raw);
+      } on FormatException {
+        continue;
+      } on TypeError {
+        // A valid JSON object may still have fields of the wrong type.
         continue;
       }
-      final state = LearningState._(course, now, prefs);
-      _restore(state, json);
-      latest = state.._revision = revision;
-    } on FormatException {
-      continue;
-    } on TypeError {
-      // A valid JSON object may still have fields of the wrong type.
-      continue;
+    }
+    if (latest != null &&
+        (active == null || latest._activation > active._activation)) {
+      active = latest;
     }
   }
-  final state = latest ?? LearningState._(course, now, prefs);
+  final state = learners.active =
+      active ?? LearningState._(course, now, learners, 0);
   await state.refreshDay();
   return state;
 }
 
 void _restore(LearningState state, Map<String, dynamic> json) {
+  state._revision = _count(json['revision']);
+  if (state.learnerId != 0 ||
+      json.containsKey('learner') ||
+      json.containsKey('activation')) {
+    if (_count(json['learner']) != state.learnerId) {
+      throw const FormatException('Wrong learner.');
+    }
+    state._activation = _count(json['activation']);
+  }
   state._name = _text(json, 'name');
   state._goal = _count(json['goal']);
   if (state._goal == 0) throw const FormatException('Invalid goal.');
@@ -100,11 +143,14 @@ void _restore(LearningState state, Map<String, dynamic> json) {
   state._progress.restore(_object(courses['es']));
 }
 
-Future<void> _persist(LearningState state, SharedPreferences prefs) async {
+Future<void> _persist(LearningState state) async {
   final revision = state._revision + 1;
+  final name = state.name;
   final data = jsonEncode({
     'revision': revision,
-    'name': state.name,
+    'learner': state.learnerId,
+    'activation': state._activation,
+    'name': name,
     'goal': state.goal,
     'gems': state.gems,
     'sound': state.sound,
@@ -115,12 +161,22 @@ Future<void> _persist(LearningState state, SharedPreferences prefs) async {
     'days': state._days.map((key, day) => MapEntry('$key', day)),
     'courses': {state.course.code: state._progress},
   });
-  var saved = false;
-  try {
-    saved = await prefs.setString(_slot(revision), data);
-  } on Exception {
-    // The next write or resume will retry with the complete current profile.
+  final prefs = state._learners.preferences;
+  final slot = _slot(state.learnerId, revision);
+  var saved = prefs == null;
+  if (prefs != null) {
+    final writes = _unconfirmed[prefs] ??= {};
+    writes[slot] = (before: _readSlot(prefs, slot), attempt: data);
+    try {
+      saved = await prefs.setString(slot, data);
+    } on Exception {
+      // The next write or resume will retry with the complete current profile.
+    }
+    if (saved) writes.remove(slot);
   }
-  if (saved) state._revision = revision;
+  if (saved) {
+    state._revision = revision;
+    state._learners.saved[state.learnerId] = (name: name, data: data);
+  }
   state._setSaveFailed(!saved);
 }

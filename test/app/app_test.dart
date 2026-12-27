@@ -25,6 +25,157 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets(
+    'create, resume onboarding and switch back to a fresh Learn stack',
+    (tester) async {
+      final first = await _load();
+      await first.configure(name: 'Ana', goal: 30, onboarded: true, dark: true);
+      await first.completeRoleplay('cafe');
+      first.dispose();
+      await _start(tester);
+      await _openLearners(tester);
+      expect(find.text('1 of 6 learners'), findsOneWidget);
+      expect(find.text('Current'), findsOneWidget);
+      expect(find.textContaining('Anyone using Senda'), findsOneWidget);
+      await _tap(tester, 'ADD LEARNER');
+      final field = find.byType(TextField);
+      await tester.enterText(field, ' ana ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('Choose a different name'), findsOneWidget);
+      await tester.enterText(field, '  Leo  ');
+      await _advance(tester);
+      await _tap(tester, 'CREATE LEARNER');
+      expect(find.text('Learning as Leo'), findsOneWidget);
+      expect(find.byType(ProfileScreen, skipOffstage: false), findsNothing);
+      expect(find.text('Dark mode', skipOffstage: false), findsNothing);
+      expect(find.text('Ana', skipOffstage: false), findsNothing);
+      await tester.restartAndRestore();
+      await _advance(tester);
+      expect(find.text('Learning as Leo'), findsOneWidget);
+      await _tap(tester, 'Switch learner');
+      expect(find.text('2 of 6 learners'), findsOneWidget);
+      expect(find.bySemanticsLabel('Switch to Ana'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Leo')).flagsCollection.isSelected,
+        isTrue,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await _tap(tester, 'Ana');
+      final learn = find.byType(LearnScreen);
+      expect(Navigator.of(tester.element(learn)).canPop(), isFalse);
+      expect(find.text('Learning as Ana'), findsOneWidget);
+      expect(Theme.of(tester.element(learn)).brightness, Brightness.dark);
+      expect(tester.widget<LearnScreen>(learn).state.xp, 10);
+      await _openLearners(tester);
+      await _tap(tester, 'Leo');
+      await _tap(tester, 'GET STARTED');
+      expect(find.text('Choose a goal for Leo.'), findsOneWidget);
+      expect(field, findsNothing);
+      await _tap(tester, '10 XP a day');
+      await _tap(tester, 'START LEARNING');
+      expect(Navigator.of(tester.element(learn)).canPop(), isFalse);
+      expect(Theme.of(tester.element(learn)).brightness, Brightness.light);
+      final second = tester.widget<LearnScreen>(learn).state;
+      expect(second.name, 'Leo');
+      expect(second.goal, 10);
+      expect(second.xp, 0);
+      await tester.tap(find.byTooltip('Profile'));
+      await _advance(tester);
+      await _tap(tester, 'VIEW ALL');
+      expect(find.text('In progress'), findsOneWidget);
+      expect(find.text('Earned'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await _advance(tester);
+      await tester.tap(find.byTooltip('Settings'));
+      await _advance(tester);
+      await _tap(tester, 'Switch learner');
+      await _tap(tester, 'Ana');
+      expect(find.byType(ProfileScreen, skipOffstage: false), findsNothing);
+      await tester.restartAndRestore();
+      await _advance(tester);
+      expect(learn, findsOneWidget);
+      await tester.tap(find.byTooltip('Profile'));
+      await _advance(tester);
+      await tester.ensureVisible(find.text('Let’s talk'));
+      await _advance(tester);
+      await _tap(tester, 'Let’s talk');
+      expect(find.text('Achievement earned'), findsOneWidget);
+    },
+  );
+
+  testWidgets('six learners stay reachable at double text size', (
+    tester,
+  ) async {
+    var current = await _load();
+    await current.configure(name: 'Alexandria de los Ángeles', onboarded: true);
+    for (final name in [
+      'Sol',
+      'Luis',
+      'Nina',
+      'Kai',
+      'Martina García Beltrán',
+    ]) {
+      await current.addLearner(name);
+      current = current.activeLearner;
+      await current.configure(onboarded: true);
+    }
+    current.dispose();
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _start(tester);
+    await _openLearners(tester);
+    expect(find.text('6 of 6 learners'), findsOneWidget);
+    expect(find.text('ADD LEARNER'), findsNothing);
+    final disclosure = find.textContaining('Anyone using Senda');
+    expect(disclosure.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(disclosure).dy, lessThan(732));
+    await tester.ensureVisible(find.text('Current'));
+    await _advance(tester);
+    expect(find.text('Current').hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('Alexandria de los Ángeles'));
+    await _advance(tester);
+    await _tap(tester, 'Alexandria de los Ángeles');
+    expect(find.byType(LearnScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'resume after switching refreshes the selected learner’s daily goal',
+    (tester) async {
+      var now = DateTime(2026, 3, 8);
+      final first = await LearningState.load(
+        bundle: CourseBundle(),
+        now: () => now,
+      );
+      await first.configure(name: 'Ana', onboarded: true);
+      await first.completeRoleplay('cafe', xp: 7);
+      await first.addLearner('Leo');
+      final leo = first.activeLearner;
+      await leo.configure(onboarded: true, goal: 10);
+      first.dispose();
+      await _start(tester, load: () async => leo);
+      await _openLearners(tester);
+      await _tap(tester, 'Ana');
+      await leo.completeRoleplay('late');
+      await tester.tap(find.byTooltip('Quests'));
+      await _advance(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('Daily goal. 7 of 20')),
+        findsOneWidget,
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      now = DateTime(2026, 3, 9);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _advance(tester);
+      expect(
+        find.bySemanticsLabel(RegExp('Daily goal. 0 of 20')),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('Spanish goal and name survive a fresh launch with progress', (
     tester,
   ) async {
@@ -335,6 +486,14 @@ void main() {
     await _tap(tester, 'TRY SPANISH');
     expect(find.byType(LearnScreen), findsOneWidget);
     expect(find.textContaining('Progress isn’t saving'), findsNothing);
+    await _openLearners(tester);
+    await _tap(tester, 'ADD LEARNER');
+    await tester.enterText(find.byType(TextField), 'Leo');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await _advance(tester);
+    expect(find.textContaining('Still learning as Learner'), findsOneWidget);
+    expect(find.text('1 of 6 learners'), findsOneWidget);
+    expect(find.text('ADD LEARNER').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a failed load offers a working retry', (tester) async {
@@ -395,6 +554,14 @@ void main() {
 
 Future<LearningState> _load() =>
     LearningState.load(bundle: CourseBundle(units: 12));
+
+Future<void> _openLearners(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Profile'));
+  await _advance(tester);
+  await tester.tap(find.byTooltip('Settings'));
+  await _advance(tester);
+  await _tap(tester, 'Switch learner');
+}
 
 void _setS24View(WidgetTester tester) {
   // The S24 reference uses a 24 dp status bar and a 48 dp system bar.
