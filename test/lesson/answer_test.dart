@@ -91,6 +91,15 @@ void main() {
       );
     }
     expect(Answer.grade('La tienda abrí', 'La tienda abre').correct, isFalse);
+    expect(
+      Answer.grade('¿Abrí la tienda?', '¿Abre la tienda?').correct,
+      isFalse,
+    );
+    final mistake = Answer.grade(
+      '¿Me podés enviar las direcciones?',
+      '¿Me puedes enviar la dirección?',
+    );
+    expect(mistake.changedWords, {3, 4});
   });
 
   test('distinguishes Spanish ñ and explains gender and vowel changes', () {
