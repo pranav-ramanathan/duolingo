@@ -11,6 +11,7 @@ final class RoleplayRecap {
 
   final bool call;
   final List<RecapTurn> turns;
+  int get firstTry => turns.where((turn) => !turn.retried).length;
 
   // The bundled scenes currently have up to six turns and 13 alternatives.
   static const _maxTurns = 8;

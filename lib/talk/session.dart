@@ -21,11 +21,13 @@ class ConversationScreen extends StatefulWidget {
     required this.scene,
     required this.state,
     required this.startInCall,
-  });
+    this.openRecap = false,
+  }) : assert(!openRecap || !startInCall);
 
   final Scene scene;
   final LearningState state;
   final bool startInCall;
+  final bool openRecap;
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -37,6 +39,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   late final _course = widget.state.course;
   late bool _call = widget.startInCall;
   late bool _usedCall = widget.startInCall;
+  late bool _recap = widget.openRecap;
   late bool _muted = !widget.state.sound;
   final _draft = TextEditingController();
   final _chat = ScrollController();
@@ -130,7 +133,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   }
 
   void _submit(String input) {
-    if (_review || widget.state.course.code != _course.code) return;
+    if (_review || _recap || widget.state.course.code != _course.code) return;
     final reply = _dialogue.submit(input);
     if (reply == null) return;
     _draft.clear();
@@ -149,6 +152,15 @@ class _ConversationScreenState extends State<ConversationScreen>
     }
     if (_chat.hasClients) _chat.jumpTo(0);
     if (_call && !_muted) _play(_prompt, rate: reply.accepted ? 1 : .78);
+  }
+
+  void _retry({required bool call}) {
+    setState(() {
+      _stop();
+      _recap = false;
+      _usedCall = _call = call;
+    });
+    if (call && !_muted) _play(_prompt);
   }
 
   void _end() {
@@ -255,13 +267,33 @@ class _ConversationScreenState extends State<ConversationScreen>
     final call = _call && !_review;
     final page = Scaffold(
       backgroundColor: call ? callBarColor : null,
-      appBar: call ? null : _header(),
+      appBar: call
+          ? null
+          : _recap
+          ? AppBar(leading: const BackButton(), title: const Text('Recap'))
+          : _header(),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, bounds) => Column(
             children: [
-              if (!call && !_review) _progress(),
-              Expanded(child: _conversation(call)),
+              if (!call && !_review && !_recap) _progress(),
+              Expanded(
+                child: _recap
+                    ? ListenableBuilder(
+                        listenable: widget.state,
+                        builder: (context, _) => ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 600),
+                          child: RecapTranscript(
+                            scene: widget.scene,
+                            recap: widget.scene.recapFrom(
+                              widget.state.roleplayRecaps,
+                            ),
+                            onReplay: _play,
+                          ),
+                        ),
+                      )
+                    : _conversation(call),
+              ),
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: bounds.maxHeight * .55),
                 child: SingleChildScrollView(
@@ -375,7 +407,9 @@ class _ConversationScreenState extends State<ConversationScreen>
               ),
             ),
           ),
-        if (_review) ...[
+        if (_recap)
+          _retryButtons()
+        else if (_review) ...[
           if (!_dialogue.finished)
             TextButton(
               onPressed: () => setState(() {
@@ -392,6 +426,31 @@ class _ConversationScreenState extends State<ConversationScreen>
       ],
     ),
   );
+
+  Widget _retryButtons() {
+    final chat = ActionButton(
+      label: 'Chat again',
+      outlined: true,
+      onPressed: () => _retry(call: false),
+    );
+    final call = ActionButton(
+      label: 'Call again',
+      outlined: true,
+      onPressed: () => _retry(call: true),
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 568),
+      child: MediaQuery.textScalerOf(context).scale(16) > 19
+          ? Column(children: [chat, const SizedBox(height: 8), call])
+          : Row(
+              children: [
+                Expanded(child: chat),
+                const SizedBox(width: 8),
+                Expanded(child: call),
+              ],
+            ),
+    );
+  }
 
   Widget _tools() {
     final large = MediaQuery.textScalerOf(context).scale(16) > 19;

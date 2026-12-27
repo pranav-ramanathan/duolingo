@@ -5,6 +5,7 @@ import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 
 import 'dialogue.dart';
+import 'history.dart';
 import 'landscape.dart';
 import 'session.dart';
 
@@ -17,8 +18,7 @@ class TalkScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: state,
-    builder: (context, _) =>
-        _Catalogue(key: ValueKey(state.course.code), state: state),
+    builder: (context, _) => _Catalogue(key: ObjectKey(state), state: state),
   );
 }
 
@@ -33,6 +33,7 @@ class _Catalogue extends StatefulWidget {
 class _CatalogueState extends State<_Catalogue> {
   AssetBundle? _assets;
   late Future<List<Scene>> _scenes;
+  final _pages = <Route<void>>{};
 
   @override
   void didChangeDependencies() {
@@ -53,18 +54,48 @@ class _CatalogueState extends State<_Catalogue> {
     ).then((source) => Perf.sync(PerfOp.talkParse, () => Scene.parse(source)));
   }
 
-  void _open(Scene scene, {required bool call}) {
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => ConversationScreen(
-          scene: scene,
-          state: widget.state,
-          startInCall: call,
-        ),
-      ),
-    );
+  // Talk opens above the tabs. Do not leave the old learner's pages on
+  // the root navigator if the app replaces the active profile.
+  @override
+  void dispose() {
+    if (_pages.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final page in _pages.toList().reversed) {
+          if (page.isActive) page.navigator?.removeRoute(page);
+        }
+      });
+    }
+    super.dispose();
   }
+
+  void _push(Widget screen) {
+    final page = MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => screen,
+    );
+    _pages.add(page);
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(page).whenComplete(() => _pages.remove(page));
+  }
+
+  void _open(Scene scene, {required bool call, bool recap = false}) => _push(
+    ConversationScreen(
+      scene: scene,
+      state: widget.state,
+      startInCall: call,
+      openRecap: recap,
+    ),
+  );
+
+  void _history(List<Scene> scenes) => _push(
+    ConversationHistory(
+      state: widget.state,
+      scenes: scenes,
+      onReview: (scene) => _open(scene, call: false, recap: true),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Scene>>(
@@ -95,6 +126,11 @@ class _CatalogueState extends State<_Catalogue> {
         return const Center(child: CircularProgressIndicator());
       }
       final done = widget.state.completedRoleplays;
+      final past = [
+        for (final scene in scenes)
+          if (done.contains(scene.id) && !scene.id.startsWith('library/'))
+            scene,
+      ];
       final remaining = scenes.where((s) => !done.contains(s.id));
       final next = remaining.firstOrNull ?? scenes.first;
       final text = Theme.of(context).textTheme;
@@ -109,18 +145,28 @@ class _CatalogueState extends State<_Catalogue> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text('Talk', style: text.headlineLarge),
-                        ),
-                        Text(
-                          widget.state.course.name,
-                          style: text.titleMedium?.copyWith(
-                            color: InkColors.muted(context),
-                          ),
-                        ),
-                      ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text('Talk', style: text.headlineLarge),
+                          if (past.isNotEmpty)
+                            TextButton.icon(
+                              onPressed: () => _history(past),
+                              icon: const Icon(Icons.history_rounded),
+                              label: const Text('History'),
+                            )
+                          else
+                            Text(
+                              widget.state.course.name,
+                              style: text.titleMedium?.copyWith(
+                                color: InkColors.muted(context),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
                     _CallPreview(
