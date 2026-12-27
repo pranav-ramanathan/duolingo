@@ -45,6 +45,8 @@ if __name__ == "__main__":
     run("node", "tools/verify/vendor.mjs")
     run("node", "--test", "tools/verify/vendor.test.mjs")
     lint_profile()
+    run(sys.executable, "verification/lint_invariants.py")
+    run(sys.executable, "-m", "unittest", "verification/test_lint_invariants.py", "-v")
     for suite in ("visual", "layout", "performance", "content", "audio", "release"):
         run(sys.executable, "-m", "unittest", "discover", "-s", f"verification/{suite}", "-v")
     run(sys.executable, "verification/content/validate.py")
