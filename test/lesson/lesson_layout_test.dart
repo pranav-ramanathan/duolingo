@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/core/model.dart';
+import 'package:senda/lesson/answer.dart' show wordsOf;
 import 'package:senda/lesson/lesson_screen.dart';
 import 'package:senda/ui/kit.dart';
 
@@ -77,6 +78,118 @@ void main() {
     expect(rect.bottom, lessThanOrEqualTo(bottom), reason: '$finder');
     expect(finder.hitTestable(), findsOneWidget);
   }
+
+  testWidgets(
+    'the progress rail, word bank and input switch fit above navigation',
+    (tester) async {
+      await open(tester, course.lessons.first.items[1]);
+      final progress = find.byType(LessonProgress);
+      final exit = find.widgetWithIcon(IconButton, Icons.close_rounded);
+      expectTarget(tester, exit);
+      expect(tester.getRect(exit), const Rect.fromLTWH(8, 26, 48, 48));
+      expect(tester.getRect(progress), const Rect.fromLTWH(64, 42, 212, 16));
+      expect(tester.getSemantics(progress).value, '0%');
+
+      final keyboard = find.byTooltip('Use keyboard');
+      final check = find.widgetWithText(ActionButton, 'CHECK');
+      expectTarget(tester, keyboard);
+      final action = tester.getRect(check);
+      expect(tester.getRect(keyboard).width, 74);
+      expect(tester.getTopRight(keyboard).dx + 16, action.left);
+      expect(action.right, 344);
+      expect(action.bottom, 732 - 16);
+      final tiles = find.byType(WordTile);
+      await reveal(tester, tiles.last);
+      final rows = <double>{};
+      for (var i = 0; i < tiles.evaluate().length; i++) {
+        final tile = tiles.at(i);
+        expectTarget(tester, tile);
+        final rect = tester.getRect(tile);
+        expect(rect.height, 49);
+        expect(rect.left, greaterThanOrEqualTo(16));
+        expect(rect.right, lessThanOrEqualTo(344));
+        rows.add(rect.top);
+      }
+      expect(rows.length, greaterThanOrEqualTo(2));
+      expect(rows.elementAt(1) - rows.first, 57);
+      expect(action.top - (rows.last + 49), 40);
+
+      for (final word in ['Buenos', 'días']) {
+        await tester.tap(find.text(word));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(check);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(progress).value, '100%');
+      expectTarget(tester, find.widgetWithText(ActionButton, 'CONTINUE'));
+    },
+  );
+
+  testWidgets('a ten-word answer wraps and stays editable at 200% text', (
+    tester,
+  ) async {
+    final phrase = phrases.firstWhere((p) => wordsOf(p.target).length >= 10);
+    final words = wordsOf(phrase.target);
+    await open(tester, phrase, scale: 2);
+
+    Finder tile(String word) => find.widgetWithText(WordTile, word).first;
+    Future<void> tapWord(String word) async {
+      final target = tile(word);
+      await reveal(tester, target);
+      expectTarget(tester, target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    for (final word in words) {
+      await tapWord(word);
+    }
+    final response = words.map((w) => tester.getRect(tile(w))).toList();
+    expect(response.map((rect) => rect.top).toSet().length, greaterThan(2));
+    for (var i = 1; i < response.length; i++) {
+      final previous = response[i - 1];
+      final current = response[i];
+      expect(
+        current.top >= previous.bottom + 8 ||
+            (current.top == previous.top && current.left >= previous.right + 8),
+        isTrue,
+        reason: '${words[i]} overlaps ${words[i - 1]} in ${phrase.id}',
+      );
+    }
+    await tapWord(words.last);
+    await tapWord(words.last);
+    final check = find.widgetWithText(ActionButton, 'CHECK');
+    expectTarget(tester, check);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(find.text('Excellent!'), findsOneWidget);
+    expectTarget(tester, find.widgetWithText(ActionButton, 'CONTINUE'));
+  });
+
+  testWidgets(
+    'the countdown and both playback speeds leave 48 dp tap targets',
+    (tester) async {
+      final phrase = course.lessons.first.items.first;
+      await open(tester, phrase, mode: LessonMode.timed, scale: 2);
+      final timer = find.text('1:00');
+      final track = tester.getRect(find.byType(LessonProgress));
+      expect(track.width, greaterThan(100));
+      expect(track.right, lessThan(tester.getTopLeft(timer).dx));
+      expect(tester.getTopRight(timer).dx, lessThanOrEqualTo(344));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('0:59'), findsOneWidget);
+
+      await open(
+        tester,
+        course.lessons.first.items[2],
+        mode: LessonMode.listening,
+        scale: 2,
+      );
+      expectTarget(tester, find.byTooltip('Play audio'));
+      expectTarget(tester, find.byTooltip('Play slowly'));
+      expectTarget(tester, find.widgetWithText(TextButton, "CAN'T LISTEN NOW"));
+    },
+  );
 
   testWidgets('a long correction and both sheets stay above a closing IME', (
     tester,

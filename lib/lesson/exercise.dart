@@ -46,6 +46,9 @@ class _ExerciseViewState extends State<_ExerciseView>
   bool get _legendary => widget.session.mode == LessonMode.legendary;
   bool get _locked => widget.session.answer != null;
   bool get _recording => _audio == _Audio.microphone;
+  bool get _canSwitch =>
+      !_legendary &&
+      (_prompt.kind == Exercise.bank || _prompt.kind == Exercise.write);
 
   String get _response {
     if (_typing || _prompt.kind == Exercise.speak) return _text;
@@ -197,7 +200,11 @@ class _ExerciseViewState extends State<_ExerciseView>
                         children: [
                           _question(compact),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
+                            padding: EdgeInsets.only(
+                              bottom: _canSwitch && !_typing && !_locked
+                                  ? 32
+                                  : 12,
+                            ),
                             child: _input(compact),
                           ),
                         ],
@@ -432,11 +439,9 @@ class _ExerciseViewState extends State<_ExerciseView>
 
   Widget _actions() {
     final kind = _prompt.kind;
-    final canSwitch =
-        !_legendary && (kind == Exercise.bank || kind == Exercise.write);
     final switchLabel = _typing ? 'Use word bank' : 'Use keyboard';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -469,7 +474,7 @@ class _ExerciseViewState extends State<_ExerciseView>
                         ),
                       ),
                     )
-                  else if (_typing && canSwitch)
+                  else if (_typing && _canSwitch)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _microphone(),
@@ -491,7 +496,7 @@ class _ExerciseViewState extends State<_ExerciseView>
           const SizedBox(height: 8),
           Row(
             children: [
-              if (canSwitch) ...[
+              if (_canSwitch) ...[
                 SizedBox(
                   width: 74,
                   child: Tooltip(

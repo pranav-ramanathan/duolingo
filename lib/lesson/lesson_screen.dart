@@ -250,14 +250,15 @@ class _LessonHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 2, 16, 8),
+    padding: const EdgeInsets.fromLTRB(8, 2, 16, 10),
     child: Row(
       children: [
         IconButton(
           tooltip: 'Exit lesson',
           icon: const Icon(Icons.close_rounded),
           color: InkColors.muted(context),
-          iconSize: 34,
+          padding: const EdgeInsets.all(4),
+          iconSize: 40,
           onPressed: onExit,
         ),
         const SizedBox(width: 8),
@@ -279,7 +280,7 @@ class _LessonHeader extends StatelessWidget {
             child: const Row(
               children: [
                 SendaIcon(Glyph.energy, size: 26),
-                SizedBox(width: 4),
+                SizedBox(width: 3),
                 SendaIcon(Glyph.infinity, size: 23),
               ],
             ),

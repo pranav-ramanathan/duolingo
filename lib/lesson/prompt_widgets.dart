@@ -231,28 +231,41 @@ class _WordBank extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final ValueChanged<int> onRemove;
 
+  static const _height = 49.0;
+  static const _tile = BoxConstraints(minHeight: _height);
+  static const _gap = 8.0;
+  static const _pitch = _height + _gap;
+
   @override
   Widget build(BuildContext context) {
     final line = InkColors.line(context);
+    // Enlarged tiles can span multiple lines. Keep one baseline below the
+    // whole response instead of drawing rules through variable-height rows.
+    final large = MediaQuery.textScalerOf(context).scale(18) > 24;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CustomPaint(
-          painter: _Rules(line),
+          painter: _Rules(line, pitch: large ? null : _pitch),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: locked ? 56 : 168),
+            constraints: BoxConstraints(
+              minHeight: locked || large ? _pitch : 3 * _pitch,
+            ),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: _gap),
               child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: _gap,
+                runSpacing: _gap,
                 children: [
                   for (final i in selected)
-                    WordTile(
+                    ConstrainedBox(
                       key: ValueKey('answer-$i'),
-                      label: words[i],
-                      selected: locked,
-                      onTap: locked ? null : () => onRemove(i),
+                      constraints: _tile,
+                      child: WordTile(
+                        label: words[i],
+                        selected: locked,
+                        onTap: locked ? null : () => onRemove(i),
+                      ),
                     ),
                 ],
               ),
@@ -263,12 +276,13 @@ class _WordBank extends StatelessWidget {
           const SizedBox(height: 20),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: _gap,
+            runSpacing: _gap,
             children: [
               for (final (i, word) in words.indexed)
-                DecoratedBox(
+                Container(
                   key: ValueKey('tile-$i'),
+                  constraints: _tile,
                   decoration: BoxDecoration(
                     color: line,
                     borderRadius: BorderRadius.circular(12),
@@ -290,20 +304,22 @@ class _WordBank extends StatelessWidget {
 }
 
 class _Rules extends CustomPainter {
-  const _Rules(this.color);
+  const _Rules(this.color, {required this.pitch});
 
   final Color color;
+  final double? pitch;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..strokeWidth = 2;
-    for (var y = 55.0; y <= size.height; y += 56) {
+    for (var y = size.height - 1; y > 0; y -= pitch ?? size.height) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
   }
 
   @override
-  bool shouldRepaint(_Rules oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(_Rules oldDelegate) =>
+      color != oldDelegate.color || pitch != oldDelegate.pitch;
 }
