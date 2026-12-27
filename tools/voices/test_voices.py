@@ -37,6 +37,12 @@ class VoiceTests(unittest.TestCase):
         sf.write(path, samples, voices.RATE, subtype="VORBIS")
         return path
 
+    def test_nondefault_bitrate_cannot_reuse_existing_clips(self):
+        self.assertEqual(voices.encoder_args("ffmpeg")[voices.encoder_args("ffmpeg").index("-b:a") + 1], "48k")
+        self.assertEqual(voices.encoder_args("ffmpeg", "32k")[voices.encoder_args("ffmpeg").index("-b:a") + 1], "32k")
+        with self.assertRaisesRegex(ValueError, "default 48k"):
+            voices.render({}, self.root, True, "32k")
+
     def test_exact_utf8_and_all_replies(self):
         stories = self.root / "stories.json"
         radio = self.root / "radio.json"

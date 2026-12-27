@@ -101,7 +101,19 @@ def reuse_clips(lines, pack):
     return pending
 
 
-def render(lines, work, reuse):
+def encoder_args(ffmpeg, bitrate="48k"):
+    return [
+        ffmpeg, "-v", "error", "-threads", "1",
+        "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
+        "-c:a", "libvorbis", "-b:a", bitrate, "-fflags", "+bitexact",
+        "-flags:a", "+bitexact", "-map_metadata", "-1", "-threads", "1",
+        "-f", "ogg", "pipe:1",
+    ]
+
+
+def render(lines, work, reuse, bitrate="48k"):
+    if reuse and bitrate != "48k":
+        raise ValueError("--reuse is only supported with the default 48k bitrate")
     pack = work / "voice"
     (pack / "es").mkdir(parents=True, exist_ok=True)
     if reuse:
@@ -121,13 +133,7 @@ def render(lines, work, reuse):
     options.intra_op_num_threads = 2
     options.inter_op_num_threads = 1
     settings = SynthesisConfig(volume=0.78, length_scale=1.03, sentence_silence=0.14)
-    encode = [
-        get_ffmpeg_exe(), "-v", "error", "-threads", "1",
-        "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
-        "-c:a", "libvorbis", "-b:a", "48k", "-fflags", "+bitexact",
-        "-flags:a", "+bitexact", "-map_metadata", "-1", "-threads", "1",
-        "-f", "ogg", "pipe:1",
-    ]
+    encode = encoder_args(get_ffmpeg_exe(), bitrate)
     for i, (name, text) in enumerate(sorted(lines.items()), 1):
         # Piper's random operators take their seed when ONNX creates the session.
         ort.set_seed(int(Path(name).stem[:7], 16))
@@ -251,6 +257,7 @@ def main():
         "--extra", type=Path, action="append", default=[],
         help="JSON array of exact Spanish strings, repeatable",
     )
+    parser.add_argument("--bitrate", default="48k", choices=["32k", "48k"], help="Vorbis bitrate for rendering (default: 48k)")
     args = parser.parse_args()
     work = args.work.resolve() if args.work else None
     if not work and args.action != "verify":
@@ -265,7 +272,7 @@ def main():
         parser.error("--work must be outside the checkout")
     lines = targets(args.assets, args.extra)
     if args.action == "render":
-        render(lines, work, args.reuse)
+        render(lines, work, args.reuse, args.bitrate)
         sums = audit(work / "voice", lines)
         (work / SUMS.name).write_text(sums, encoding="ascii")
     elif args.action == "install":
