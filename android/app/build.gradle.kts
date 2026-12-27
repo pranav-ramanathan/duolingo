@@ -48,6 +48,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // Flutter 3.35 defaults to all three ABI filters even for a single AOT target.
+    // Match native dependencies to the ARM64 release without splitting the APK.
+    if (providers.gradleProperty("target-platform").orNull == "android-arm64") {
+        buildTypes.getByName("release").ndk.abiFilters.apply {
+            clear()
+            add("arm64-v8a")
+        }
+    }
+
     if (releaseSigningEnabled) {
         val signingDir = file("${System.getProperty("user.home")}/.config/senda/release")
         val releaseStore = signingDir.resolve("senda.p12")

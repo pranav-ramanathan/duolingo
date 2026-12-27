@@ -70,7 +70,14 @@ requires restoration.
 scripts/android-build release
 ```
 
-Use this command for releases. A direct Gradle or Flutter release build
+The default release targets the Galaxy S24 emulator (`arm64-v8a`).
+For a comparison APK that also supports `armeabi-v7a` and `x86_64`, run
+`scripts/android-build release --universal`. Both commands produce one
+`app-release.apk` at the same path and keep the build number from
+`pubspec.yaml`. Copy the first APK before building the other. Debug builds
+keep Flutter's default targets.
+
+A direct Gradle or Flutter release build
 fails the signing check. The script validates the private files, clears
 inherited signing permission and sets `SENDA_SIGN_RELEASE` only for its
 release build subprocess. Keep that flag out of shell profiles and IDE
