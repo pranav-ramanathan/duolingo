@@ -65,7 +65,9 @@ class Achievements extends StatelessWidget {
         'Finish a conversation in $language.',
         Glyph.talk,
         InkColors.purple,
-        state.completedRoleplays.length,
+        state.completedRoleplays
+            .where((id) => !id.startsWith('library/'))
+            .length,
       ),
       _Award(
         'Treasure hunt',
