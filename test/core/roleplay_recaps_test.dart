@@ -34,6 +34,29 @@ void main() {
   }
 
   test(
+    'switching and clearing isolate the same scene across restarts',
+    () async {
+      final first = await open();
+      await first.completeRoleplay('Coffee to go', recap: call);
+      expect(await first.addLearner('Ana'), isTrue);
+      final second = first.activeLearner;
+      addTearDown(second.dispose);
+      expect(second.roleplayRecaps, isEmpty);
+      await second.completeRoleplay('Coffee to go', recap: chat);
+      await first.clearRoleplayRecaps();
+      await second.clearRoleplayRecaps();
+      final saved = await open();
+      expect(saved.roleplayRecaps, isEmpty);
+      expect(saved.xp, 10);
+      expect(await saved.switchLearner(0), isTrue);
+      addTearDown(saved.activeLearner.dispose);
+      final restored = await open();
+      expect(restored.roleplayRecaps['Coffee to go']!.turns, call.turns);
+      expect(restored.xp, 10);
+    },
+  );
+
+  test(
     'retries replace the last recap without more XP or streak days',
     () async {
       final state = await open();
