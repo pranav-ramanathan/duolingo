@@ -103,17 +103,14 @@ class Dialogue {
   }
 }
 
-final _separator = RegExp(r"[^\p{L}\p{M}\p{N}]+", unicode: true);
-final _marks = RegExp(r'[\u0300-\u036f]');
-const _letters = {
-  'á': 'a',
-  'é': 'e',
-  'í': 'i',
-  'ó': 'o',
-  'ú': 'u',
-  'ü': 'u',
-  'ñ': 'n',
-};
+// A pause can change which clause "no" belongs to. "No, vi un pulpo"
+// answers the question about fish. "No vi un pulpo" denies seeing one.
+final _separator = RegExp(
+  r'\b(no)\s*[,.;:!?…—][^\p{L}\p{M}\p{N}]*(?=[\p{L}\p{N}])|'
+  r'[^\p{L}\p{M}\p{N}]+',
+  unicode: true,
+);
+const _letters = {'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u'};
 
 // On-device recognition can produce digits, abbreviations or a clock time.
 const _spoken = {
@@ -127,8 +124,17 @@ const _spoken = {
   'kg': 'kilo',
 };
 
-String _words(String value) =>
-    value.toLowerCase().replaceAll(_separator, ' ').trim();
+String _words(String value) => value
+    .toLowerCase()
+    .replaceAll('n\u0303', 'ñ')
+    .replaceAll('a\u0301', 'á')
+    .replaceAll('e\u0301', 'é')
+    .replaceAll('i\u0301', 'í')
+    .replaceAll('o\u0301', 'ó')
+    .replaceAll('u\u0301', 'ú')
+    .replaceAll('u\u0308', 'ü')
+    .replaceAllMapped(_separator, (m) => m[1] == null ? ' ' : 'no, ')
+    .trim();
 
 final _greeting = RegExp(
   r'^(hola |buenos dias |buenas tardes |buenas noches )+',
@@ -137,15 +143,40 @@ final _subject = RegExp(
   r'^yo (?=(quiero|quisiera|me llamo|me levanto|soy|vengo|vivo|voy|pago|'
   r'busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero) )',
 );
-final _courtesy = RegExp(r'( por favor| muchas gracias| gracias)+$');
+final _courtesy = RegExp(r',?( por favor| muchas gracias| gracias)+$');
 final _thanks = RegExp(
   r'^(muchas )?gracias( por (tu ayuda|su ayuda|ayudarme))?$',
 );
 final _clock = RegExp(r'\b0?([579])[:.](00|30)\b');
 
-String _plain(String words) => words
-    .replaceAll(_marks, '')
-    .replaceAllMapped(RegExp('[áéíóúüñ]'), (match) => _letters[match[0]]!);
+final _accent = RegExp('[áéíóúü]');
+final _finalStress = RegExp(r'[áéíóú]$');
+const _optionalStress = {
+  'acá',
+  'ahí',
+  'allí',
+  'aquí',
+  'café',
+  'está',
+  'menú',
+  'ojalá',
+  'qué',
+  'sí',
+};
+
+// Keep final stress on verbs in both directions (llamo/llamó, deje/dejé).
+String _plain(String words) {
+  if (!_accent.hasMatch(words)) return words;
+  return words
+      .split(' ')
+      .map((word) {
+        if (_finalStress.hasMatch(word) && !_optionalStress.contains(word)) {
+          return word;
+        }
+        return word.replaceAllMapped(_accent, (m) => _letters[m[0]]!);
+      })
+      .join(' ');
+}
 
 // "Quisiera" can introduce a verb. At a counter "me pone" and "me
 // trae" can only replace it when what follows is a thing being ordered.
