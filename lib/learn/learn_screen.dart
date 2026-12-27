@@ -8,6 +8,7 @@ import 'package:senda/art/icons.dart';
 import 'package:senda/audio/speech.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/lesson/lesson_screen.dart';
+import 'package:senda/placement/placement_flow.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 
@@ -102,12 +103,18 @@ class _CoursePathState extends State<_CoursePath> {
     super.didUpdateWidget(oldWidget);
     if (widget.current != oldWidget.current ||
         widget.completed.length != oldWidget.completed.length) {
+      final placed = widget.completed.length == oldWidget.completed.length;
       final previousUnit = _unitAt(_currentY);
       _preview = null;
       _layout();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_scroll.hasClients) return;
         _syncScroll();
+        // A passed checkpoint may already be visible below another banner.
+        if (placed) {
+          _returnToCurrent();
+          return;
+        }
         final previous = _units[previousUnit];
         if (previous.prompt == previous.chest) {
           // Leave the earned reward and the next unit's start together.
@@ -212,6 +219,7 @@ class _CoursePathState extends State<_CoursePath> {
       builder: (context) => _SectionPicker(
         units: _units,
         active: _units[_header],
+        currentUnit: widget.state.currentUnit,
         completed: widget.completed,
       ),
     );
@@ -316,6 +324,8 @@ class _CoursePathState extends State<_CoursePath> {
                         onPreview: (preview) =>
                             setState(() => _preview = preview),
                         onStart: _start,
+                        onCheckpoint: () =>
+                            showCheckpoint(context, widget.state, index),
                         onCurrent: _returnToCurrent,
                         onGuide: () => _guide(_units[index]),
                       ),

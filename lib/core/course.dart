@@ -2,6 +2,8 @@ part of 'model.dart';
 
 @immutable
 class Course {
+  static const unitsPerSection = 12;
+
   const Course({
     required this.code,
     required this.name,

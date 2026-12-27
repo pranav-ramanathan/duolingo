@@ -26,6 +26,7 @@ LearningState.inMemory({required List<Course> courses, DateTime Function()? now}
 List<Course> get courses
 Course get course
 Lesson get currentLesson
+int get currentUnit // zero-based unit containing currentLesson
 Set<String> get completed, legendary, mistakes, claimedChests, completedRoleplays
 List<Phrase> get reviewItems, learnedWords
 String get name
@@ -34,7 +35,8 @@ bool get sound, dark, onboarded
 bool isUnlocked(Lesson lesson)
 Future<void> complete(Lesson? lesson, {required Set<String> correct,
   required Set<String> missed, required int xp, bool legendary = false})
-Future<void> configure({String? name, int? goal, bool? sound, bool? dark, bool? onboarded})
+Future<void> configure({String? name, int? goal, bool? sound, bool? dark,
+  bool? onboarded, int? startingUnit})
 Future<bool> claimChest(String unitId)
 
 // Additional APIs
@@ -80,6 +82,12 @@ lesson. A chest unlocks after every lesson in its unit. A purchased freeze
 protects a later missed day and adds no XP or streak day.
 If travel moves the date back and the learner studies on that protected day,
 the app returns the freeze. It refunds the cost if both slots are full.
+
+Pass a zero-based `startingUnit` only after the learner confirms placement
+or a passed checkpoint. Earlier, current and out-of-range units leave the
+path unchanged. Earlier lessons remain playable and earn credit only when
+studied. The optional unit ID lives in course progress alongside actual lesson
+completions. Older saves without it resume at the first unfinished lesson.
 
 One free repair is available per local calendar month. After automatic freezes,
 only an uncovered yesterday that reconnects to earlier study is eligible.
