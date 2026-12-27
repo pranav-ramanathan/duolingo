@@ -1,0 +1,2467 @@
+{
+  "code": "es",
+  "name": "Spanish",
+  "locale": "es-ES",
+  "units": [
+    {
+      "title": "Order at a café",
+      "guide": "For a quick order, name the drink and add 'por favor'. Use 'con' to add something and 'sin' to leave it out. Listen for '¿Para tomar aquí o para llevar?' when the server asks if you're staying.",
+      "lessons": [
+        {
+          "title": "Your first coffee",
+          "items": [
+            {
+              "target": "Un café, por favor.",
+              "english": "A coffee, please.",
+              "tip": "'Un' means 'a' before a masculine noun like 'café'.",
+              "alternatives": [
+                "Por favor, un café."
+              ]
+            },
+            {
+              "target": "¡Buenos días!",
+              "english": "Good morning!",
+              "tip": "Both words take a plural ending in this morning greeting.",
+              "alternatives": [
+                "¡Buen día!"
+              ]
+            },
+            {
+              "target": "Con leche.",
+              "english": "With milk.",
+              "tip": "Use 'con' to add an ingredient to your order."
+            },
+            {
+              "target": "Sin azúcar.",
+              "english": "Without sugar.",
+              "tip": "'Sin' leaves something out. Try it with 'leche' too."
+            },
+            {
+              "target": "Gracias.",
+              "english": "Thank you.",
+              "tip": "Say 'gracias' on its own or add 'muchas' for 'thanks a lot'."
+            }
+          ]
+        },
+        {
+          "title": "A bite to eat",
+          "items": [
+            {
+              "target": "Una tostada, por favor.",
+              "english": "A slice of toast, please.",
+              "tip": "'Una tostada' means toast in Spain. In Mexico, 'pan tostado' distinguishes it from a crisp tortilla.",
+              "alternatives": [
+                "Por favor, una tostada.",
+                "Una rebanada de pan tostado, por favor."
+              ]
+            },
+            {
+              "target": "Pan con tomate.",
+              "english": "Bread with tomato.",
+              "tip": "'Pan' can stand alone when you mean bread in general."
+            },
+            {
+              "target": "¿Hay fruta?",
+              "english": "Is there any fruit?",
+              "tip": "'¿Hay...?' asks whether something is available.",
+              "alternatives": [
+                "¿Tienen fruta?",
+                "¿Tiene fruta?"
+              ]
+            },
+            {
+              "target": "Un trozo de tarta.",
+              "english": "A piece of cake.",
+              "tip": "Put 'de' between the portion and the food.",
+              "alternatives": [
+                "Un pedazo de tarta.",
+                "Un pedazo de pastel.",
+                "Una rebanada de pastel.",
+                "Una porción de torta.",
+                "Un pedazo de torta.",
+                "Un trozo de pastel."
+              ]
+            },
+            {
+              "target": "Eso es todo.",
+              "english": "That's all.",
+              "tip": "'Eso' can refer to your whole order."
+            }
+          ]
+        },
+        {
+          "title": "Here or to go?",
+          "items": [
+            {
+              "target": "Para tomar aquí.",
+              "english": "For here.",
+              "tip": "'Tomar' can mean to eat or drink. 'Aquí' means here.",
+              "alternatives": [
+                "Para aquí.",
+                "Para consumir aquí.",
+                "Para tomar acá."
+              ]
+            },
+            {
+              "target": "Para llevar, por favor.",
+              "english": "To go, please.",
+              "tip": "'Llevar' means to take something with you.",
+              "alternatives": [
+                "Por favor, para llevar."
+              ]
+            },
+            {
+              "target": "¿Puedo sentarme aquí?",
+              "english": "Can I sit here?",
+              "tip": "After 'puedo', use the base verb. Add 'me' to 'sentar' to sit down.",
+              "alternatives": [
+                "¿Me puedo sentar aquí?",
+                "¿Puedo sentarme acá?",
+                "¿Me puedo sentar acá?"
+              ]
+            },
+            {
+              "target": "En la terraza.",
+              "english": "On the patio.",
+              "tip": "At a café, 'la terraza' is the outdoor seating area.",
+              "alternatives": [
+                "En el patio."
+              ]
+            },
+            {
+              "target": "Dos vasos de agua.",
+              "english": "Two glasses of water.",
+              "tip": "Add 's' to 'vaso' for two glasses. 'Agua' stays singular."
+            }
+          ]
+        },
+        {
+          "title": "Pay the bill",
+          "items": [
+            {
+              "target": "La cuenta, por favor.",
+              "english": "The bill, please.",
+              "tip": "Ask for 'la cuenta' at the end of a meal or a café visit.",
+              "alternatives": [
+                "Por favor, la cuenta."
+              ]
+            },
+            {
+              "target": "¿Cuánto es?",
+              "english": "How much is it?",
+              "tip": "Use 'cuánto' with an accent to ask about an amount.",
+              "alternatives": [
+                "¿Cuánto cuesta?",
+                "¿Cuánto vale?"
+              ]
+            },
+            {
+              "target": "Son cuatro euros.",
+              "english": "It's four euros.",
+              "tip": "For a total above one euro, you'll hear the plural 'son'."
+            },
+            {
+              "target": "¿Puedo pagar con tarjeta?",
+              "english": "Can I pay by card?",
+              "tip": "Spanish uses 'con' for the card you pay with.",
+              "alternatives": [
+                "¿Se puede pagar con tarjeta?"
+              ]
+            },
+            {
+              "target": "¡Hasta luego!",
+              "english": "See you later!",
+              "tip": "'Hasta' means 'until'. 'Luego' points to a later time.",
+              "alternatives": [
+                "¡Nos vemos luego!"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Meet someone new",
+      "guide": "Say 'me llamo' before your name and 'soy de' before your hometown. With a new friend, '¿Y tú?' hands the same question back to them. Spanish often leaves out 'yo' because the verb already tells you who's speaking.",
+      "lessons": [
+        {
+          "title": "Say hello",
+          "items": [
+            {
+              "target": "¡Hola!",
+              "english": "Hi!",
+              "tip": "The 'h' in 'hola' is silent.",
+              "alternatives": [
+                "¡Buenas!"
+              ]
+            },
+            {
+              "target": "¿Cómo te llamas?",
+              "english": "What's your name?",
+              "tip": "'Te llamas' is the familiar way to ask one person's name.",
+              "alternatives": [
+                "¿Cuál es tu nombre?",
+                "¿Cómo se llama usted?"
+              ]
+            },
+            {
+              "target": "Me llamo Alex.",
+              "english": "My name is Alex.",
+              "tip": "'Me llamo' literally means 'I call myself'.",
+              "alternatives": [
+                "Mi nombre es Alex.",
+                "Soy Alex."
+              ]
+            },
+            {
+              "target": "Mucho gusto.",
+              "english": "Nice to meet you.",
+              "tip": "'Gusto' means pleasure. Anyone can use this greeting.",
+              "alternatives": [
+                "Encantado de conocerte.",
+                "Encantada de conocerte.",
+                "Un gusto.",
+                "Un gusto conocerte."
+              ]
+            },
+            {
+              "target": "¿Y tú?",
+              "english": "And you?",
+              "tip": "The accent marks 'tú' as the person. 'Tu' without it means 'your'.",
+              "alternatives": [
+                "¿Y usted?",
+                "¿Y vos?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Where you're from",
+          "items": [
+            {
+              "target": "¿De dónde eres?",
+              "english": "Where are you from?",
+              "tip": "'De' comes before the question word 'dónde' when you ask about origin.",
+              "alternatives": [
+                "¿De dónde es usted?",
+                "¿De dónde sos?"
+              ]
+            },
+            {
+              "target": "Soy de Londres.",
+              "english": "I'm from London.",
+              "tip": "Use 'soy de' for your place of origin, even if you live elsewhere.",
+              "alternatives": [
+                "Yo soy de Londres."
+              ]
+            },
+            {
+              "target": "Ahora vivo en Madrid.",
+              "english": "I live in Madrid now.",
+              "tip": "Use 'en' before the city where you live.",
+              "alternatives": [
+                "Vivo en Madrid ahora."
+              ]
+            },
+            {
+              "target": "¿Vives cerca?",
+              "english": "Do you live nearby?",
+              "tip": "The 's' in 'vives' points to the person you're talking to.",
+              "alternatives": [
+                "¿Vives por aquí?",
+                "¿Vivís cerca?",
+                "¿Vives acá cerca?"
+              ]
+            },
+            {
+              "target": "Mi casa está lejos.",
+              "english": "My house is far away.",
+              "tip": "Use 'está' to locate a house, even when its location never changes."
+            }
+          ]
+        },
+        {
+          "title": "How's it going?",
+          "items": [
+            {
+              "target": "¿Qué tal?",
+              "english": "How's it going?",
+              "tip": "These two words make a complete informal greeting.",
+              "alternatives": [
+                "¿Cómo va?",
+                "¿Cómo te va?",
+                "¿Cómo andas?"
+              ]
+            },
+            {
+              "target": "Muy bien, gracias.",
+              "english": "Very well, thanks.",
+              "tip": "'Muy' goes right before 'bien' to mean 'very well'.",
+              "alternatives": [
+                "Muy bien, muchas gracias."
+              ]
+            },
+            {
+              "target": "Estoy un poco cansada.",
+              "english": "I'm a little tired.",
+              "tip": "A woman says 'cansada'. A man says 'cansado'.",
+              "alternatives": [
+                "Estoy un poco cansado."
+              ]
+            },
+            {
+              "target": "Tengo hambre.",
+              "english": "I'm hungry.",
+              "tip": "In Spanish you 'have hunger'. Use 'tengo' with 'hambre'.",
+              "alternatives": [
+                "Yo tengo hambre."
+              ]
+            },
+            {
+              "target": "¡Qué bien!",
+              "english": "That's great!",
+              "tip": "An exclamation can start with 'qué' just like a question.",
+              "alternatives": [
+                "¡Qué bueno!",
+                "¡Genial!"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Find common ground",
+          "items": [
+            {
+              "target": "¿Te gusta la música?",
+              "english": "Do you like music?",
+              "tip": "Spanish keeps 'la' when you talk about music in general.",
+              "alternatives": [
+                "¿A ti te gusta la música?"
+              ]
+            },
+            {
+              "target": "Me encanta bailar.",
+              "english": "I love dancing.",
+              "tip": "Use the base form 'bailar' after 'me encanta'.",
+              "alternatives": [
+                "A mí me encanta bailar."
+              ]
+            },
+            {
+              "target": "También me gusta leer.",
+              "english": "I like reading too.",
+              "tip": "'También' adds a second interest or marks something you share.",
+              "alternatives": [
+                "Me gusta leer también.",
+                "A mí también me gusta leer."
+              ]
+            },
+            {
+              "target": "Prefiero el cine.",
+              "english": "I prefer movies.",
+              "tip": "'El cine' can mean movies as an art form or the movie theater.",
+              "alternatives": [
+                "Yo prefiero el cine."
+              ]
+            },
+            {
+              "target": "¿Tocas la guitarra?",
+              "english": "Do you play the guitar?",
+              "tip": "Use 'tocar' for playing a musical instrument.",
+              "alternatives": [
+                "¿Tú tocas la guitarra?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keep a conversation going",
+      "guide": "When you miss a word, say 'no entiendo' and ask to hear it again. Use 'puedes' with a friend and 'puede' with someone you address as 'usted'. To spell a name, give the letters one at a time.",
+      "lessons": [
+        {
+          "title": "Ask for another try",
+          "items": [
+            {
+              "target": "Perdona, no entiendo.",
+              "english": "Sorry, I don't understand.",
+              "tip": "Put 'no' right before 'entiendo' to make it negative.",
+              "alternatives": [
+                "Perdón, no entiendo.",
+                "Disculpa, no entiendo.",
+                "Disculpe, no entiendo.",
+                "Perdón, no comprendo."
+              ]
+            },
+            {
+              "target": "¿Puedes repetirlo?",
+              "english": "Can you repeat that?",
+              "tip": "The 'lo' on 'repetirlo' stands for what you just heard.",
+              "alternatives": [
+                "¿Lo puedes repetir?",
+                "¿Puede repetirlo?",
+                "¿Podés repetirlo?",
+                "¿Lo podés repetir?",
+                "¿Puedes repetir eso?",
+                "¿Puede repetir eso?",
+                "¿Me lo puedes repetir?"
+              ]
+            },
+            {
+              "target": "Más despacio, por favor.",
+              "english": "More slowly, please.",
+              "tip": "'Más' turns 'despacio' into 'more slowly'.",
+              "alternatives": [
+                "Más lento, por favor.",
+                "Por favor, más despacio.",
+                "Más despacito, por favor."
+              ]
+            },
+            {
+              "target": "¿Puede hablar más alto?",
+              "english": "Can you speak louder?",
+              "tip": "'Puede' is polite when you address one person as 'usted'.",
+              "alternatives": [
+                "¿Puede hablar más fuerte?",
+                "¿Puedes hablar más alto?",
+                "¿Puedes hablar más fuerte?",
+                "¿Podés hablar más fuerte?"
+              ]
+            },
+            {
+              "target": "Ahora lo entiendo.",
+              "english": "Now I understand.",
+              "tip": "'Lo' can point back to a whole explanation. 'Ahora' means 'now'.",
+              "alternatives": [
+                "Ahora entiendo.",
+                "Ya lo entiendo.",
+                "Ahora sí entiendo.",
+                "Ya entendí.",
+                "Ahora entendí."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Talk about languages",
+          "items": [
+            {
+              "target": "¿Hablas inglés?",
+              "english": "Do you speak English?",
+              "tip": "Spanish writes language names like 'inglés' in lowercase.",
+              "alternatives": [
+                "¿Habla inglés?",
+                "¿Tú hablas inglés?"
+              ]
+            },
+            {
+              "target": "Hablo un poco de español.",
+              "english": "I speak a little Spanish.",
+              "tip": "Add 'de' after 'un poco' when a noun follows.",
+              "alternatives": [
+                "Hablo algo de español.",
+                "Hablo un poquito de español."
+              ]
+            },
+            {
+              "target": "Estoy aprendiendo.",
+              "english": "I'm learning.",
+              "tip": "'Estoy' plus 'aprendiendo' describes learning in progress."
+            },
+            {
+              "target": "¿Cómo se dice en español?",
+              "english": "How do you say it in Spanish?",
+              "tip": "'Se dice' lets you ask how people say something in general.",
+              "alternatives": [
+                "¿Cómo se dice eso en español?"
+              ]
+            },
+            {
+              "target": "¿Qué significa esta palabra?",
+              "english": "What does this word mean?",
+              "tip": "'Esta' goes with the feminine noun 'palabra'.",
+              "alternatives": [
+                "¿Qué quiere decir esta palabra?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Spell it out",
+          "items": [
+            {
+              "target": "¿Cómo se escribe?",
+              "english": "How do you spell it?",
+              "tip": "For a spelling question, use 'escribir', the verb for writing.",
+              "alternatives": [
+                "¿Cómo se deletrea?"
+              ]
+            },
+            {
+              "target": "Es con uve.",
+              "english": "It's spelled with a V.",
+              "tip": "'Uve' is the name of the letter V in Spain.",
+              "alternatives": [
+                "Se escribe con uve.",
+                "Es con v.",
+                "Se escribe con v.",
+                "Es con ve corta.",
+                "Es con ve chica.",
+                "Es con ve baja.",
+                "Es con ve."
+              ]
+            },
+            {
+              "target": "Lleva dos erres.",
+              "english": "It has two R's.",
+              "tip": "'Llevar' can tell you which letters a word contains.",
+              "alternatives": [
+                "Tiene dos erres.",
+                "Se escribe con dos erres."
+              ]
+            },
+            {
+              "target": "Mi apellido es Vega.",
+              "english": "My last name is Vega.",
+              "tip": "'Apellido' is a family name. 'Nombre' often means first name.",
+              "alternatives": [
+                "Me apellido Vega."
+              ]
+            },
+            {
+              "target": "¿Lo puedes escribir aquí?",
+              "english": "Can you write it here?",
+              "tip": "Put 'lo' before 'puedes' or attach it to 'escribir'.",
+              "alternatives": [
+                "¿Puedes escribirlo aquí?",
+                "¿Puede escribirlo aquí?",
+                "¿Puedes escribirlo acá?",
+                "¿Lo puedes escribir acá?",
+                "¿Podés escribirlo acá?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Check the details",
+          "items": [
+            {
+              "target": "¿Cuál es tu número?",
+              "english": "What's your number?",
+              "tip": "'Cuál' asks for a particular number when several are possible.",
+              "alternatives": [
+                "¿Cuál es tu número de teléfono?",
+                "¿Cuál es su número?"
+              ]
+            },
+            {
+              "target": "Empieza por seis.",
+              "english": "It starts with six.",
+              "tip": "In Spain, 'empezar por' introduces the first digit or letter.",
+              "alternatives": [
+                "Empieza con seis.",
+                "Comienza por seis.",
+                "Comienza con seis."
+              ]
+            },
+            {
+              "target": "Luego van dos ceros.",
+              "english": "Two zeros come next.",
+              "tip": "Use the plural 'van' because two digits come next.",
+              "alternatives": [
+                "Después van dos ceros."
+              ]
+            },
+            {
+              "target": "¿Has dicho ocho?",
+              "english": "Did you say eight?",
+              "tip": "'Has dicho' checks something the other person just said.",
+              "alternatives": [
+                "¿Dijiste ocho?",
+                "¿Dijo ocho?"
+              ]
+            },
+            {
+              "target": "Sí, es correcto.",
+              "english": "Yes, that's correct.",
+              "tip": "Write 'sí' with an accent for 'yes'. Without it, 'si' means 'if'.",
+              "alternatives": [
+                "Sí, es así.",
+                "Sí, correcto."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Find your way",
+      "guide": "Ask '¿Hay...?' to find out if a place is nearby. Ask '¿Dónde está...?' to locate a particular place. Picture yourself walking as you hear 'todo recto', 'a la derecha' or 'a la izquierda'.",
+      "lessons": [
+        {
+          "title": "Look for a landmark",
+          "items": [
+            {
+              "target": "¿Dónde está la plaza?",
+              "english": "Where's the square?",
+              "tip": "Use 'la' when you have a particular town square in mind.",
+              "alternatives": [
+                "¿Dónde queda la plaza?"
+              ]
+            },
+            {
+              "target": "¿Hay un cajero cerca?",
+              "english": "Is there an ATM nearby?",
+              "tip": "In Spain, 'cajero' is short for 'cajero automático' when you need cash.",
+              "alternatives": [
+                "¿Hay algún cajero cerca?",
+                "¿Hay un cajero automático cerca?",
+                "¿Hay un cajero por aquí?",
+                "¿Hay un cajero automático por aquí?",
+                "¿Hay un cajero por acá?"
+              ]
+            },
+            {
+              "target": "Busco la farmacia.",
+              "english": "I'm looking for the pharmacy.",
+              "tip": "'Buscar' already includes the idea of looking for something.",
+              "alternatives": [
+                "Estoy buscando la farmacia."
+              ]
+            },
+            {
+              "target": "El museo está aquí.",
+              "english": "The museum is here.",
+              "tip": "'Aquí' locates something close to the speaker.",
+              "alternatives": [
+                "Aquí está el museo.",
+                "El museo está acá.",
+                "Acá está el museo."
+              ]
+            },
+            {
+              "target": "Veo una fuente.",
+              "english": "I see a fountain.",
+              "tip": "Use 'veo' for 'I see'. The 'o' ending tells you who's looking.",
+              "alternatives": [
+                "Yo veo una fuente."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Follow directions",
+          "items": [
+            {
+              "target": "Sigue todo recto.",
+              "english": "Go straight ahead.",
+              "tip": "'Todo' adds emphasis to 'recto' in directions.",
+              "alternatives": [
+                "Sigue recto.",
+                "Ve todo recto.",
+                "Sigue derecho.",
+                "Siga derecho.",
+                "Sigue todo derecho.",
+                "Sigue de frente."
+              ]
+            },
+            {
+              "target": "Gira a la derecha.",
+              "english": "Turn right.",
+              "tip": "'Gira' gives one person you know a direction.",
+              "alternatives": [
+                "Dobla a la derecha.",
+                "Tuerce a la derecha.",
+                "Da vuelta a la derecha.",
+                "Dobla hacia la derecha."
+              ]
+            },
+            {
+              "target": "Cruza la calle.",
+              "english": "Cross the street.",
+              "tip": "'Cruza' comes from 'cruzar'. It takes the street directly.",
+              "alternatives": [
+                "Cruce la calle.",
+                "Atraviesa la calle."
+              ]
+            },
+            {
+              "target": "Toma la segunda a la izquierda.",
+              "english": "Take the second left.",
+              "tip": "'Segunda' is feminine because the missing word is 'calle'.",
+              "alternatives": [
+                "Gira en la segunda calle a la izquierda.",
+                "Coge la segunda a la izquierda.",
+                "Dobla en la segunda calle a la izquierda."
+              ]
+            },
+            {
+              "target": "Para en el semáforo.",
+              "english": "Stop at the traffic light.",
+              "tip": "Here 'para' is a command from 'parar', to stop.",
+              "alternatives": [
+                "Detente en el semáforo.",
+                "Deténgase en el semáforo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Describe the spot",
+          "items": [
+            {
+              "target": "Está al lado del cine.",
+              "english": "It's next to the movie theater.",
+              "tip": "'De' and 'el' join to make 'del' before 'cine'.",
+              "alternatives": [
+                "Está junto al cine."
+              ]
+            },
+            {
+              "target": "Queda enfrente de la estación.",
+              "english": "It's opposite the station.",
+              "tip": "'Enfrente de' places something across from a landmark.",
+              "alternatives": [
+                "Está enfrente de la estación.",
+                "Está frente a la estación.",
+                "Queda frente a la estación."
+              ]
+            },
+            {
+              "target": "Está entre dos tiendas.",
+              "english": "It's between two shops.",
+              "tip": "Use 'entre' for a spot in the middle of two places.",
+              "alternatives": [
+                "Queda entre dos tiendas."
+              ]
+            },
+            {
+              "target": "El río pasa por el centro.",
+              "english": "The river runs through downtown.",
+              "tip": "'Por' can describe the area a route passes through.",
+              "alternatives": [
+                "El río atraviesa el centro."
+              ]
+            },
+            {
+              "target": "Estamos detrás del mercado.",
+              "english": "We're behind the market.",
+              "tip": "The ending of 'estamos' tells you the speaker is part of a group.",
+              "alternatives": [
+                "Nos encontramos detrás del mercado."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Check the route",
+          "items": [
+            {
+              "target": "¿Cómo llego al parque?",
+              "english": "How do I get to the park?",
+              "tip": "'A' and 'el' join to make 'al' before 'parque'.",
+              "alternatives": [
+                "¿Cómo puedo llegar al parque?"
+              ]
+            },
+            {
+              "target": "¿Se puede ir a pie?",
+              "english": "Can you walk there?",
+              "tip": "'A pie' means on foot and stays singular.",
+              "alternatives": [
+                "¿Se puede ir andando?",
+                "¿Se puede ir caminando?",
+                "¿Se puede llegar caminando?"
+              ]
+            },
+            {
+              "target": "Son diez minutos andando.",
+              "english": "It's a ten-minute walk.",
+              "tip": "'Andando' tells you the travel time is for someone on foot.",
+              "alternatives": [
+                "Son diez minutos a pie.",
+                "Son diez minutos caminando."
+              ]
+            },
+            {
+              "target": "¿Es por aquí?",
+              "english": "Is it this way?",
+              "tip": "'Por aquí' points to a route or a general area.",
+              "alternatives": [
+                "¿Es por acá?"
+              ]
+            },
+            {
+              "target": "Creo que nos hemos perdido.",
+              "english": "I think we're lost.",
+              "tip": "Use 'nos' because the whole group has lost its way.",
+              "alternatives": [
+                "Creo que estamos perdidos.",
+                "Creo que estamos perdidas.",
+                "Creo que nos perdimos."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shop at the market",
+      "guide": "Use 'de' after a weight or measure, as in 'un kilo de tomates'. Count individual items directly, as in 'tres manzanas'. If you leave out the noun, keep its gender in 'las verdes' or 'los verdes'.",
+      "lessons": [
+        {
+          "title": "Pick out fruit",
+          "items": [
+            {
+              "target": "Quiero tres manzanas.",
+              "english": "I want three apples.",
+              "tip": "'Quiero' comes from 'querer'. Its first vowel changes to 'ie'.",
+              "alternatives": [
+                "Yo quiero tres manzanas."
+              ]
+            },
+            {
+              "target": "¿Tiene peras maduras?",
+              "english": "Do you have ripe pears?",
+              "tip": "'Maduras' ends in '-as' to match the plural 'peras'.",
+              "alternatives": [
+                "¿Tienes peras maduras?",
+                "¿Tenés peras maduras?"
+              ]
+            },
+            {
+              "target": "Estas naranjas son dulces.",
+              "english": "These oranges are sweet.",
+              "tip": "'Estas' points to several feminine things close to you.",
+              "alternatives": [
+                "Estas naranjas están dulces."
+              ]
+            },
+            {
+              "target": "Ese melón es enorme.",
+              "english": "That melon is enormous.",
+              "tip": "Use 'ese' for one masculine thing a little farther away.",
+              "alternatives": [
+                "Ese melón es gigantesco."
+              ]
+            },
+            {
+              "target": "Prefiero las verdes.",
+              "english": "I prefer the green ones.",
+              "tip": "For apples, say 'las verdes'. For a masculine noun like 'tomates', use 'los verdes'.",
+              "alternatives": [
+                "Me gustan más las verdes.",
+                "Prefiero los verdes.",
+                "Me gustan más los verdes."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choose an amount",
+          "items": [
+            {
+              "target": "Un kilo de tomates, por favor.",
+              "english": "A kilo of tomatoes, please.",
+              "tip": "Use 'de' after a weight, even when the food is plural.",
+              "alternatives": [
+                "Un kilogramo de tomates, por favor."
+              ]
+            },
+            {
+              "target": "Medio kilo de uvas.",
+              "english": "Half a kilo of grapes.",
+              "tip": "'Medio' matches 'kilo', the unit you're dividing in half.",
+              "alternatives": [
+                "Quinientos gramos de uvas."
+              ]
+            },
+            {
+              "target": "Una docena de huevos.",
+              "english": "A dozen eggs.",
+              "tip": "'Docena' is a group of twelve and takes 'una'.",
+              "alternatives": [
+                "Doce huevos."
+              ]
+            },
+            {
+              "target": "Solo necesito una cebolla.",
+              "english": "I only need one onion.",
+              "tip": "'Una' can mean 'one' when you're counting onions.",
+              "alternatives": [
+                "Solo me hace falta una cebolla.",
+                "Necesito solo una cebolla."
+              ]
+            },
+            {
+              "target": "¿Me da un poco más?",
+              "english": "Can you give me a little more?",
+              "tip": "Start with '¿Me da...?' to make a polite request at a stall.",
+              "alternatives": [
+                "¿Me puede dar un poco más?",
+                "¿Puede darme un poco más?",
+                "¿Me das un poco más?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Compare prices",
+          "items": [
+            {
+              "target": "¿Cuánto cuesta el queso?",
+              "english": "How much does the cheese cost?",
+              "tip": "Use singular 'cuesta' for one product like 'el queso'.",
+              "alternatives": [
+                "¿Cuánto vale el queso?"
+              ]
+            },
+            {
+              "target": "¿Cuánto cuestan las fresas?",
+              "english": "How much are the strawberries?",
+              "tip": "Use plural 'cuestan' for strawberries. In parts of Latin America, they're called 'frutillas'.",
+              "alternatives": [
+                "¿Cuánto valen las fresas?",
+                "¿Cuánto cuestan las frutillas?",
+                "¿Cuánto valen las frutillas?",
+                "¿A cuánto están las fresas?",
+                "¿A cuánto están las frutillas?"
+              ]
+            },
+            {
+              "target": "A cinco euros el kilo.",
+              "english": "Five euros per kilo.",
+              "tip": "At a market, 'el kilo' after a price means 'per kilo'.",
+              "alternatives": [
+                "Cinco euros el kilo.",
+                "A cinco euros por kilo.",
+                "Cinco euros por kilo."
+              ]
+            },
+            {
+              "target": "Este es más barato.",
+              "english": "This one is cheaper.",
+              "tip": "Choose the form to match the item. Use 'este' for 'queso' and 'esta' for 'pera'.",
+              "alternatives": [
+                "Este cuesta menos.",
+                "Esta es más barata.",
+                "Esta cuesta menos.",
+                "Este está más barato.",
+                "Esta está más barata."
+              ]
+            },
+            {
+              "target": "Es demasiado caro.",
+              "english": "It's too expensive.",
+              "tip": "'Demasiado' stays the same before an adjective. 'Caro' changes to 'cara' for a feminine item.",
+              "alternatives": [
+                "Cuesta demasiado.",
+                "Es demasiado cara.",
+                "Está demasiado caro.",
+                "Está demasiado cara."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Finish shopping",
+          "items": [
+            {
+              "target": "Me llevo estos dos.",
+              "english": "I'll take these two.",
+              "tip": "When you point, say 'estos dos' for melons and 'estas dos' for apples.",
+              "alternatives": [
+                "Me quedo con estos dos.",
+                "Me llevo estas dos.",
+                "Me quedo con estas dos."
+              ]
+            },
+            {
+              "target": "¿Necesita una bolsa?",
+              "english": "Do you need a bag?",
+              "tip": "A seller can use 'necesita' to address you politely.",
+              "alternatives": [
+                "¿Necesitas una bolsa?"
+              ]
+            },
+            {
+              "target": "Ya tengo una.",
+              "english": "I already have one.",
+              "tip": "Use 'una' in place of 'una bolsa' and 'uno' in place of 'un recibo'.",
+              "alternatives": [
+                "Ya tengo una bolsa.",
+                "Ya tengo uno."
+              ]
+            },
+            {
+              "target": "Pago en efectivo.",
+              "english": "I'm paying in cash.",
+              "tip": "Cash takes 'en' in 'en efectivo'. A card takes 'con'.",
+              "alternatives": [
+                "Pago en metálico."
+              ]
+            },
+            {
+              "target": "¿Me da el recibo?",
+              "english": "Can I have the receipt?",
+              "tip": "'El tique' is another word for a shop receipt in Spain.",
+              "alternatives": [
+                "¿Me da el tique?",
+                "¿Me da el ticket?",
+                "¿Me puede dar el recibo?",
+                "¿Puede darme el recibo?",
+                "¿Me da la boleta?",
+                "¿Me puede dar la boleta?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Talk about home",
+      "guide": "Use 'mi' for one thing that belongs to you and 'mis' for several. Describe someone with 'es' and say where they are with 'está'. Try both when you show a friend a family photo.",
+      "lessons": [
+        {
+          "title": "Introduce your family",
+          "items": [
+            {
+              "target": "Esta es mi hermana.",
+              "english": "This is my sister.",
+              "tip": "'Esta' points out one woman or girl in a photo."
+            },
+            {
+              "target": "Mi padre se llama Luis.",
+              "english": "My father's name is Luis.",
+              "tip": "Use 'se llama' to give another person's name.",
+              "alternatives": [
+                "Mi papá se llama Luis."
+              ]
+            },
+            {
+              "target": "Mis padres viven en Cádiz.",
+              "english": "My parents live in Cádiz.",
+              "tip": "'Mis' and 'viven' both show that you're talking about more than one person.",
+              "alternatives": [
+                "Mis papás viven en Cádiz."
+              ]
+            },
+            {
+              "target": "Tengo dos hermanos.",
+              "english": "I have two brothers.",
+              "tip": "'Hermanos' can also refer to a group of siblings of different genders.",
+              "alternatives": [
+                "Yo tengo dos hermanos."
+              ]
+            },
+            {
+              "target": "Somos cuatro en casa.",
+              "english": "There are four of us in the household.",
+              "tip": "'Somos' includes the speaker in the count.",
+              "alternatives": [
+                "En casa somos cuatro.",
+                "Somos cuatro en mi casa."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Describe someone",
+          "items": [
+            {
+              "target": "Mi abuela tiene setenta años.",
+              "english": "My grandmother is seventy years old.",
+              "tip": "Spanish uses 'tener' to give someone's age in years.",
+              "alternatives": [
+                "Mi abuela tiene setenta."
+              ]
+            },
+            {
+              "target": "Mi primo es muy gracioso.",
+              "english": "My cousin is very funny.",
+              "tip": "Use 'primo' for a male cousin and 'prima' for a female cousin.",
+              "alternatives": [
+                "Mi prima es muy graciosa.",
+                "Mi primo es muy divertido.",
+                "Mi prima es muy divertida."
+              ]
+            },
+            {
+              "target": "Ella tiene el pelo corto.",
+              "english": "She has short hair.",
+              "tip": "Spanish often uses 'el' with a body part when the owner is clear.",
+              "alternatives": [
+                "Tiene el pelo corto.",
+                "Tiene el cabello corto.",
+                "Ella tiene el cabello corto."
+              ]
+            },
+            {
+              "target": "Mi tío lleva gafas.",
+              "english": "My uncle wears glasses.",
+              "tip": "'Llevar' can describe the clothes or accessories someone wears.",
+              "alternatives": [
+                "Mi tío usa gafas.",
+                "Mi tío usa lentes.",
+                "Mi tío usa anteojos."
+              ]
+            },
+            {
+              "target": "Los dos son altos.",
+              "english": "They're both tall.",
+              "tip": "'Los dos' means 'both' for two men or a mixed pair.",
+              "alternatives": [
+                "Ambos son altos.",
+                "Las dos son altas.",
+                "Ambas son altas."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Show a friend around",
+          "items": [
+            {
+              "target": "Vivo en un piso pequeño.",
+              "english": "I live in a small apartment.",
+              "tip": "'Piso' often means an apartment in Spain.",
+              "alternatives": [
+                "Vivo en un apartamento pequeño.",
+                "Vivo en un departamento pequeño.",
+                "Vivo en un departamento chico."
+              ]
+            },
+            {
+              "target": "La cocina es luminosa.",
+              "english": "The kitchen is bright.",
+              "tip": "The ending of 'luminosa' matches 'la cocina'.",
+              "alternatives": [
+                "La cocina tiene mucha luz."
+              ]
+            },
+            {
+              "target": "Hay dos dormitorios.",
+              "english": "There are two bedrooms.",
+              "tip": "'Hay' stays the same for one room or several.",
+              "alternatives": [
+                "Hay dos recámaras."
+              ]
+            },
+            {
+              "target": "El baño está al fondo.",
+              "english": "The bathroom is at the far end.",
+              "tip": "'Al fondo' points to the back of a space or the end of a hall.",
+              "alternatives": [
+                "El cuarto de baño está al fondo.",
+                "El baño queda al fondo."
+              ]
+            },
+            {
+              "target": "Desde aquí se ve el mar.",
+              "english": "You can see the sea from here.",
+              "tip": "'Desde' marks the spot where the view starts.",
+              "alternatives": [
+                "Se ve el mar desde aquí.",
+                "Desde aquí puedes ver el mar.",
+                "Desde acá se ve el mar.",
+                "Se ve el mar desde acá."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Find everyday things",
+          "items": [
+            {
+              "target": "¿Dónde están las llaves?",
+              "english": "Where are the keys?",
+              "tip": "Use 'están' to ask about the location of several things."
+            },
+            {
+              "target": "Están encima de la mesa.",
+              "english": "They're on top of the table.",
+              "tip": "'Encima de' places something on or above a surface.",
+              "alternatives": [
+                "Están sobre la mesa.",
+                "Están arriba de la mesa."
+              ]
+            },
+            {
+              "target": "El gato duerme debajo de la silla.",
+              "english": "The cat sleeps under the chair.",
+              "tip": "In 'duerme', the 'o' of 'dormir' changes to 'ue'.",
+              "alternatives": [
+                "El gato duerme bajo la silla."
+              ]
+            },
+            {
+              "target": "Esa mochila es mía.",
+              "english": "That backpack is mine.",
+              "tip": "'Mía' matches the feminine noun 'mochila', whoever owns it.",
+              "alternatives": [
+                "Esa es mi mochila."
+              ]
+            },
+            {
+              "target": "Tu móvil está en el sofá.",
+              "english": "Your phone is on the sofa.",
+              "tip": "In Spain, 'móvil' is short for 'teléfono móvil'.",
+              "alternatives": [
+                "Tu teléfono está en el sofá.",
+                "Tu celular está en el sofá."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Describe your day",
+      "guide": "Tell the time with 'es la una' for one o'clock and 'son las' for other hours. To say when you do something, start the time with 'a'. Use 'me' in 'me levanto' to talk about getting yourself up.",
+      "lessons": [
+        {
+          "title": "Read the clock",
+          "items": [
+            {
+              "target": "¿Qué hora es?",
+              "english": "What time is it?",
+              "tip": "Ask for the current time with singular 'hora'.",
+              "alternatives": [
+                "¿Me dices la hora?",
+                "¿Qué horas son?"
+              ]
+            },
+            {
+              "target": "Es la una.",
+              "english": "It's one o'clock.",
+              "tip": "One o'clock takes the singular 'es la' and the feminine 'una'.",
+              "alternatives": [
+                "Es la una en punto."
+              ]
+            },
+            {
+              "target": "Son las tres y cuarto.",
+              "english": "It's a quarter past three.",
+              "tip": "Add 'y cuarto' for fifteen minutes past the hour.",
+              "alternatives": [
+                "Son las tres y quince."
+              ]
+            },
+            {
+              "target": "Son las siete y media.",
+              "english": "It's half past seven.",
+              "tip": "'Media' refers to half of 'una hora'.",
+              "alternatives": [
+                "Son las siete y treinta."
+              ]
+            },
+            {
+              "target": "Son las nueve menos diez.",
+              "english": "It's ten to nine.",
+              "tip": "Start with the upcoming hour, then subtract ten minutes with 'menos'.",
+              "alternatives": [
+                "Son las ocho y cincuenta.",
+                "Faltan diez para las nueve.",
+                "Son diez para las nueve."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Start the morning",
+          "items": [
+            {
+              "target": "Me despierto temprano.",
+              "english": "I wake up early.",
+              "tip": "'Despertarse' is waking up. You can still be in bed.",
+              "alternatives": [
+                "Me despierto pronto."
+              ]
+            },
+            {
+              "target": "Me levanto a las ocho.",
+              "english": "I get up at eight.",
+              "tip": "'Levantarse' is getting out of bed. 'A las' introduces the time.",
+              "alternatives": [
+                "A las ocho me levanto."
+              ]
+            },
+            {
+              "target": "Primero me ducho.",
+              "english": "First I take a shower.",
+              "tip": "'Primero' puts this action at the start of a sequence.",
+              "alternatives": [
+                "Primero me doy una ducha."
+              ]
+            },
+            {
+              "target": "Después desayuno fruta.",
+              "english": "Then I have fruit for breakfast.",
+              "tip": "'Desayunar' can take a food directly after it.",
+              "alternatives": [
+                "Luego desayuno fruta.",
+                "Después tomo fruta para desayunar."
+              ]
+            },
+            {
+              "target": "Salgo de casa a las nueve.",
+              "english": "I leave home at nine.",
+              "tip": "The 'yo' form of 'salir' has an extra 'g' in 'salgo'.",
+              "alternatives": [
+                "A las nueve salgo de casa."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Work and study",
+          "items": [
+            {
+              "target": "Trabajo de lunes a viernes.",
+              "english": "I work Monday through Friday.",
+              "tip": "Pair 'de' with 'a' to give the start and end of a span.",
+              "alternatives": [
+                "Trabajo del lunes al viernes."
+              ]
+            },
+            {
+              "target": "Los martes estudio español.",
+              "english": "I study Spanish on Tuesdays.",
+              "tip": "'Los' before a weekday makes it a weekly habit.",
+              "alternatives": [
+                "Estudio español los martes.",
+                "Estudio español todos los martes."
+              ]
+            },
+            {
+              "target": "Empiezo a trabajar a las diez.",
+              "english": "I start work at ten.",
+              "tip": "Use 'empezar a' before an action you begin.",
+              "alternatives": [
+                "A las diez empiezo a trabajar.",
+                "Comienzo a trabajar a las diez."
+              ]
+            },
+            {
+              "target": "Como con mis compañeros de trabajo.",
+              "english": "I have lunch with my coworkers.",
+              "tip": "In Spain, 'comer' often refers to the midday meal.",
+              "alternatives": [
+                "Almuerzo con mis compañeros de trabajo.",
+                "Como con mis compañeros.",
+                "Como con mis compañeras de trabajo.",
+                "Almuerzo con mis compañeras de trabajo."
+              ]
+            },
+            {
+              "target": "Termino a las cinco de la tarde.",
+              "english": "I finish at five in the afternoon.",
+              "tip": "Add 'de la tarde' after a clock time for the afternoon.",
+              "alternatives": [
+                "Acabo a las cinco de la tarde."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Wind down",
+          "items": [
+            {
+              "target": "Vuelvo a casa en bici.",
+              "english": "I go back home by bike.",
+              "tip": "Use 'a casa' without an article when you're heading home.",
+              "alternatives": [
+                "Regreso a casa en bicicleta.",
+                "Vuelvo a casa en bicicleta."
+              ]
+            },
+            {
+              "target": "A veces doy un paseo.",
+              "english": "Sometimes I go for a walk.",
+              "tip": "'Dar un paseo' is the everyday phrase for taking a stroll.",
+              "alternatives": [
+                "A veces salgo a pasear.",
+                "A veces paseo.",
+                "A veces salgo a caminar."
+              ]
+            },
+            {
+              "target": "Casi siempre cenamos juntos.",
+              "english": "We almost always have dinner together.",
+              "tip": "Place 'casi' before 'siempre' to make room for exceptions.",
+              "alternatives": [
+                "Casi siempre cenamos juntas."
+              ]
+            },
+            {
+              "target": "Leo antes de dormir.",
+              "english": "I read before going to sleep.",
+              "tip": "After 'antes de', use the base form when the same person does both actions.",
+              "alternatives": [
+                "Leo antes de dormirme.",
+                "Antes de dormir leo."
+              ]
+            },
+            {
+              "target": "Me acuesto a medianoche.",
+              "english": "I go to bed at midnight.",
+              "tip": "Use 'a medianoche' for midnight and 'a mediodía' for noon.",
+              "alternatives": [
+                "A medianoche me acuesto.",
+                "Me voy a la cama a medianoche."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Catch a train",
+      "guide": "Use 'para' for the destination on a ticket and 'de' for the place you leave. Ask '¿A qué hora...?' about a departure or arrival. In Spain, listen for 'vía' followed by a track number.",
+      "lessons": [
+        {
+          "title": "Buy a ticket",
+          "items": [
+            {
+              "target": "Un billete para Sevilla, por favor.",
+              "english": "A ticket to Seville, please.",
+              "tip": "In Spain, ask for 'un billete'. In much of Latin America, try 'un boleto' or 'un pasaje'.",
+              "alternatives": [
+                "Un billete a Sevilla, por favor.",
+                "Un boleto a Sevilla, por favor.",
+                "Un boleto para Sevilla, por favor.",
+                "Un pasaje a Sevilla, por favor.",
+                "Un pasaje para Sevilla, por favor."
+              ]
+            },
+            {
+              "target": "¿Solo ida o ida y vuelta?",
+              "english": "One way or round trip?",
+              "tip": "'Ida' is the outward trip. 'Vuelta' is the return.",
+              "alternatives": [
+                "¿De ida o de ida y vuelta?",
+                "¿Solo ida o ida y regreso?",
+                "¿Solo de ida o de ida y vuelta?",
+                "¿Viaje sencillo o redondo?"
+              ]
+            },
+            {
+              "target": "Quiero volver el domingo.",
+              "english": "I want to come back on Sunday.",
+              "tip": "Use 'el domingo' for one Sunday and 'los domingos' for a habit.",
+              "alternatives": [
+                "Quiero regresar el domingo."
+              ]
+            },
+            {
+              "target": "¿Hay algún descuento?",
+              "english": "Is there a discount?",
+              "tip": "'Alguno' shortens to 'algún' before a masculine singular noun.",
+              "alternatives": [
+                "¿Hay un descuento?",
+                "¿Hay algún descuento disponible?",
+                "¿Hay descuento?"
+              ]
+            },
+            {
+              "target": "¿Cuánto cuesta en total?",
+              "english": "How much does it cost in total?",
+              "tip": "'En total' asks for the full amount, including all the tickets.",
+              "alternatives": [
+                "¿Cuánto es en total?",
+                "¿Cuánto vale en total?",
+                "¿Cuánto es por todo?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Check the timetable",
+          "items": [
+            {
+              "target": "¿A qué hora sale el tren?",
+              "english": "What time does the train leave?",
+              "tip": "For departure times, start with 'a qué hora' and use 'salir'.",
+              "alternatives": [
+                "¿A qué hora parte el tren?"
+              ]
+            },
+            {
+              "target": "Sale a las once en punto.",
+              "english": "It leaves at eleven sharp.",
+              "tip": "'En punto' means exactly on the hour.",
+              "alternatives": [
+                "Parte a las once en punto."
+              ]
+            },
+            {
+              "target": "¿Cuánto dura el viaje?",
+              "english": "How long is the trip?",
+              "tip": "'Durar' asks about time. 'Costar' asks about price.",
+              "alternatives": [
+                "¿Cuánto tiempo dura el viaje?",
+                "¿Cuánto tarda el viaje?"
+              ]
+            },
+            {
+              "target": "Tarda dos horas y media.",
+              "english": "It takes two and a half hours.",
+              "tip": "Answer '¿Cuánto dura?' with 'dura' for the trip or 'tarda' for the train.",
+              "alternatives": [
+                "Son dos horas y media.",
+                "Dura dos horas y media.",
+                "Se demora dos horas y media."
+              ]
+            },
+            {
+              "target": "Llegamos a las dos.",
+              "english": "We arrive at two.",
+              "tip": "'Llegamos' can describe a scheduled arrival in the future.",
+              "alternatives": [
+                "A las dos llegamos."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Find the platform",
+          "items": [
+            {
+              "target": "¿De qué vía sale?",
+              "english": "Which track does it leave from?",
+              "tip": "A station display often lists 'vía' beside the train's departure time.",
+              "alternatives": [
+                "¿Por qué vía sale?"
+              ]
+            },
+            {
+              "target": "Sale de la vía seis.",
+              "english": "It leaves from track six.",
+              "tip": "Use the counting number after 'vía' to identify the track.",
+              "alternatives": [
+                "Sale por la vía seis."
+              ]
+            },
+            {
+              "target": "¿Dónde está el andén?",
+              "english": "Where's the platform?",
+              "tip": "The 'andén' is where passengers stand to board.",
+              "alternatives": [
+                "¿Dónde queda el andén?"
+              ]
+            },
+            {
+              "target": "¿Este tren va a Málaga?",
+              "english": "Does this train go to Málaga?",
+              "tip": "Use 'a' before the destination. 'Va' is the form of 'ir' for one train.",
+              "alternatives": [
+                "¿Va este tren a Málaga?",
+                "¿Este tren va para Málaga?"
+              ]
+            },
+            {
+              "target": "El tren lleva veinte minutos de retraso.",
+              "english": "The train is twenty minutes late.",
+              "tip": "'Llevar' plus a length of time can tell you how late a train is.",
+              "alternatives": [
+                "El tren tiene veinte minutos de retraso.",
+                "El tren va con veinte minutos de retraso.",
+                "El tren viene con veinte minutos de retraso."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Get settled",
+          "items": [
+            {
+              "target": "¿Está libre este asiento?",
+              "english": "Is this seat free?",
+              "tip": "'Libre' here means available. 'Gratis' means free of charge.",
+              "alternatives": [
+                "¿Este asiento está libre?",
+                "¿Está disponible este asiento?",
+                "¿Este asiento está disponible?"
+              ]
+            },
+            {
+              "target": "Tengo el asiento doce.",
+              "english": "I have seat twelve.",
+              "tip": "Use 'el' before the seat you were assigned.",
+              "alternatives": [
+                "Mi asiento es el doce."
+              ]
+            },
+            {
+              "target": "¿Me ayuda con la maleta?",
+              "english": "Could you help me with the suitcase?",
+              "tip": "Use 'ayudar con' to ask for help with a suitcase, called 'maleta' or 'valija'.",
+              "alternatives": [
+                "¿Puede ayudarme con la maleta?",
+                "¿Me puede ayudar con la maleta?",
+                "¿Me ayuda con la valija?",
+                "¿Puede ayudarme con la valija?",
+                "¿Me puede ayudar con la valija?"
+              ]
+            },
+            {
+              "target": "¿Hay que hacer transbordo?",
+              "english": "Do we need to change trains?",
+              "tip": "'Hay que' plus a verb expresses a general need.",
+              "alternatives": [
+                "¿Tenemos que cambiar de tren?",
+                "¿Hay que cambiar de tren?",
+                "¿Hay que hacer trasbordo?"
+              ]
+            },
+            {
+              "target": "Nos bajamos en la próxima parada.",
+              "english": "We get off at the next stop.",
+              "tip": "Use 'bajarse' for getting off a train or bus.",
+              "alternatives": [
+                "Bajamos en la próxima parada.",
+                "En la próxima parada nos bajamos.",
+                "Nos bajamos en la siguiente parada.",
+                "Bajamos en la siguiente parada."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Have dinner out",
+      "guide": "In Spain, ask for 'la carta' to see the full list of dishes. 'El menú del día' is a set meal. Use 'de primero' for a starter and 'de segundo' for a main course.",
+      "lessons": [
+        {
+          "title": "Ask for a table",
+          "items": [
+            {
+              "target": "Una mesa para dos, por favor.",
+              "english": "A table for two, please.",
+              "tip": "'Para' introduces the number of people who need the table.",
+              "alternatives": [
+                "Una mesa para dos personas, por favor."
+              ]
+            },
+            {
+              "target": "Tenemos reserva.",
+              "english": "We have a reservation.",
+              "tip": "Spanish often drops 'una' in the phrase 'tener reserva'.",
+              "alternatives": [
+                "Tenemos una reserva.",
+                "Tenemos reservación.",
+                "Tenemos una reservación."
+              ]
+            },
+            {
+              "target": "Está a nombre de Ruiz.",
+              "english": "It's under the name Ruiz.",
+              "tip": "Use 'a nombre de' for the name on a booking."
+            },
+            {
+              "target": "¿Podemos comer en la terraza?",
+              "english": "Can we eat outside?",
+              "tip": "At a restaurant, 'en la terraza' asks specifically for outdoor seating.",
+              "alternatives": [
+                "¿Podemos comer fuera?",
+                "¿Podemos comer al aire libre?",
+                "¿Podemos comer afuera?",
+                "¿Se puede comer en la terraza?"
+              ]
+            },
+            {
+              "target": "¿Nos trae la carta?",
+              "english": "Could you bring us the menu?",
+              "tip": "'Nos' before 'trae' tells the server who should get the menu.",
+              "alternatives": [
+                "¿Nos puede traer la carta?",
+                "¿Puede traernos la carta?",
+                "¿Nos trae el menú?",
+                "¿Nos puede traer el menú?",
+                "¿Puede traernos el menú?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choose a dish",
+          "items": [
+            {
+              "target": "¿Qué me recomienda?",
+              "english": "What do you recommend?",
+              "tip": "'Me' identifies the person getting the recommendation.",
+              "alternatives": [
+                "¿Qué me aconseja?",
+                "¿Qué me recomiendas?",
+                "¿Qué recomienda?",
+                "¿Qué recomiendas?"
+              ]
+            },
+            {
+              "target": "¿Qué incluye el menú del día?",
+              "english": "What's included in the set menu?",
+              "tip": "'Incluye' comes from 'incluir', to include.",
+              "alternatives": [
+                "¿Qué entra en el menú del día?"
+              ]
+            },
+            {
+              "target": "De primero, una ensalada.",
+              "english": "A salad to start.",
+              "tip": "'De primero' names the first course, even when the dish is feminine.",
+              "alternatives": [
+                "Para empezar, una ensalada.",
+                "De primer plato, una ensalada.",
+                "De entrada, una ensalada."
+              ]
+            },
+            {
+              "target": "De segundo, pollo al horno.",
+              "english": "Roast chicken for my main course.",
+              "tip": "'Al horno' tells you the chicken is cooked in an oven.",
+              "alternatives": [
+                "De segundo plato, pollo al horno.",
+                "De plato fuerte, pollo al horno.",
+                "De plato principal, pollo al horno."
+              ]
+            },
+            {
+              "target": "Para beber, agua sin gas.",
+              "english": "Still water to drink.",
+              "tip": "'Sin gas' means still. Ask for 'con gas' for sparkling water.",
+              "alternatives": [
+                "Agua sin gas para beber.",
+                "Para tomar, agua sin gas."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Check ingredients",
+          "items": [
+            {
+              "target": "¿Lleva frutos secos?",
+              "english": "Does it contain nuts?",
+              "tip": "For a cooked dish, 'llevar' can introduce an ingredient.",
+              "alternatives": [
+                "¿Tiene frutos secos?",
+                "¿Contiene frutos secos?"
+              ]
+            },
+            {
+              "target": "No como carne.",
+              "english": "I don't eat meat.",
+              "tip": "'Como' without an accent is the 'yo' form of 'comer'.",
+              "alternatives": [
+                "Yo no como carne."
+              ]
+            },
+            {
+              "target": "¿Hay alguna opción vegana?",
+              "english": "Is there a vegan option?",
+              "tip": "'Alguna' agrees with 'opción', a feminine noun.",
+              "alternatives": [
+                "¿Hay una opción vegana?"
+              ]
+            },
+            {
+              "target": "Soy alérgico al marisco.",
+              "english": "I'm allergic to shellfish.",
+              "tip": "'Alérgico a' names the allergy. 'A' joins 'el' in 'al marisco'.",
+              "alternatives": [
+                "Soy alérgica al marisco.",
+                "Tengo alergia al marisco.",
+                "Soy alérgico a los mariscos.",
+                "Soy alérgica a los mariscos.",
+                "Tengo alergia a los mariscos."
+              ]
+            },
+            {
+              "target": "¿Puede poner la salsa aparte?",
+              "english": "Can you put the sauce on the side?",
+              "tip": "'Aparte' asks for something to be served separately.",
+              "alternatives": [
+                "¿Me puede poner la salsa aparte?",
+                "¿Puede servir la salsa aparte?",
+                "¿Me puede traer la salsa aparte?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Share dessert",
+          "items": [
+            {
+              "target": "¿Nos trae otra cuchara?",
+              "english": "Can you bring us another spoon?",
+              "tip": "Use 'otra' on its own before 'cuchara' to mean 'another'.",
+              "alternatives": [
+                "¿Puede traernos otra cuchara?",
+                "¿Nos puede traer otra cuchara?"
+              ]
+            },
+            {
+              "target": "¿Compartimos el postre?",
+              "english": "Shall we share dessert?",
+              "tip": "Ask a question with the 'we' form to suggest doing something together.",
+              "alternatives": [
+                "¿Compartimos un postre?"
+              ]
+            },
+            {
+              "target": "Queda un trozo de tarta.",
+              "english": "There's one piece of cake left.",
+              "tip": "Use 'queda' to say how much remains when there's one piece.",
+              "alternatives": [
+                "Queda un pedazo de tarta.",
+                "Queda un pedazo de pastel.",
+                "Queda una porción de torta.",
+                "Queda una rebanada de pastel."
+              ]
+            },
+            {
+              "target": "¡Está riquísimo!",
+              "english": "It's delicious!",
+              "tip": "Add '-ísimo' for emphasis. The 'c' in 'rico' becomes 'qu' to keep its sound.",
+              "alternatives": [
+                "¡Está riquísima!",
+                "¡Está delicioso!",
+                "¡Está deliciosa!"
+              ]
+            },
+            {
+              "target": "¿Podemos pagar por separado?",
+              "english": "Can we pay separately?",
+              "tip": "'Por separado' asks for separate payments at the end of a meal.",
+              "alternatives": [
+                "¿Podemos pagar cada uno lo suyo?",
+                "¿Se puede pagar por separado?",
+                "¿Podemos pagar cada quien lo suyo?",
+                "¿Podemos pagar cada una lo suyo?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Make plans with friends",
+      "guide": "Use 'quedar' to arrange a meeting with a friend. Suggest a time with '¿Te viene bien...?' and say what you're going to do with 'ir a' plus a verb. If plans change, suggest another time.",
+      "lessons": [
+        {
+          "title": "Invite a friend",
+          "items": [
+            {
+              "target": "¿Qué haces mañana?",
+              "english": "What are you doing tomorrow?",
+              "tip": "The present 'haces' can ask about plans when you add 'mañana'.",
+              "alternatives": [
+                "¿Qué vas a hacer mañana?"
+              ]
+            },
+            {
+              "target": "¿Te apetece ir al cine?",
+              "english": "Do you feel like going to the movies?",
+              "tip": "'¿Te apetece...?' is a common way to offer an idea in Spain.",
+              "alternatives": [
+                "¿Tienes ganas de ir al cine?",
+                "¿Se te antoja ir al cine?"
+              ]
+            },
+            {
+              "target": "Hay un concierto el sábado.",
+              "english": "There's a concert on Saturday.",
+              "tip": "'Hay' can introduce an event as well as a place.",
+              "alternatives": [
+                "El sábado hay un concierto."
+              ]
+            },
+            {
+              "target": "¿Quieres venir conmigo?",
+              "english": "Do you want to come with me?",
+              "tip": "Use the single word 'conmigo' for 'with me'.",
+              "alternatives": [
+                "¿Te gustaría venir conmigo?",
+                "¿Querés venir conmigo?"
+              ]
+            },
+            {
+              "target": "¡Me encantaría!",
+              "english": "I'd love to!",
+              "tip": "The ending '-ía' gives 'encantaría' the sense of 'would love'.",
+              "alternatives": [
+                "¡Me encantaría ir!"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Agree on a time",
+          "items": [
+            {
+              "target": "¿A qué hora quedamos?",
+              "english": "What time shall we meet?",
+              "tip": "Use 'quedamos' to arrange when or where to meet a friend.",
+              "alternatives": [
+                "¿A qué hora nos vemos?",
+                "¿A qué hora nos encontramos?"
+              ]
+            },
+            {
+              "target": "¿Te viene bien a las seis?",
+              "english": "Does six work for you?",
+              "tip": "'Te viene bien' asks whether something suits your schedule.",
+              "alternatives": [
+                "¿Te va bien a las seis?",
+                "¿Te parece bien a las seis?",
+                "¿Te queda bien a las seis?",
+                "¿Te parece a las seis?"
+              ]
+            },
+            {
+              "target": "A esa hora no puedo.",
+              "english": "I can't at that time.",
+              "tip": "'Esa' refers back to the time your friend suggested.",
+              "alternatives": [
+                "No puedo a esa hora."
+              ]
+            },
+            {
+              "target": "¿Qué tal un poco más tarde?",
+              "english": "How about a little later?",
+              "tip": "'¿Qué tal...?' can introduce a new suggestion as well as a greeting.",
+              "alternatives": [
+                "¿Qué te parece un poco más tarde?",
+                "¿Qué tal un poquito más tarde?"
+              ]
+            },
+            {
+              "target": "A las siete me viene genial.",
+              "english": "Seven works perfectly for me.",
+              "tip": "'Me viene genial' is an enthusiastic way to accept a suggested time.",
+              "alternatives": [
+                "A las siete me viene perfecto.",
+                "A las siete me viene de maravilla.",
+                "A las siete me va perfecto.",
+                "A las siete me queda perfecto.",
+                "Me queda perfecto a las siete."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Plan for the weather",
+          "items": [
+            {
+              "target": "¿Qué tiempo hace?",
+              "english": "What's the weather like?",
+              "tip": "Use 'tiempo' with 'hacer' to ask about the weather.",
+              "alternatives": [
+                "¿Cómo está el tiempo?",
+                "¿Cómo está el clima?"
+              ]
+            },
+            {
+              "target": "Hace mucho calor.",
+              "english": "It's very hot.",
+              "tip": "'Calor' is a noun, so use 'mucho' to describe intense heat.",
+              "alternatives": [
+                "Hace muchísimo calor."
+              ]
+            },
+            {
+              "target": "Creo que va a llover.",
+              "english": "I think it's going to rain.",
+              "tip": "'Va a' followed by 'llover' makes a prediction about rain.",
+              "alternatives": [
+                "Me parece que va a llover."
+              ]
+            },
+            {
+              "target": "Voy a llevar un paraguas.",
+              "english": "I'm going to take an umbrella.",
+              "tip": "'Paraguas' ends in 's' even when you're carrying just one.",
+              "alternatives": [
+                "Voy a llevarme un paraguas.",
+                "Me voy a llevar un paraguas."
+              ]
+            },
+            {
+              "target": "Si llueve, vamos al museo.",
+              "english": "If it rains, we'll go to the museum.",
+              "tip": "'Si' without an accent introduces a condition.",
+              "alternatives": [
+                "Vamos al museo si llueve.",
+                "Si llueve, iremos al museo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stay in touch",
+          "items": [
+            {
+              "target": "Nos vemos en la entrada.",
+              "english": "See you at the entrance.",
+              "tip": "'Nos vemos' literally means 'we see each other'.",
+              "alternatives": [
+                "Nos vemos a la entrada."
+              ]
+            },
+            {
+              "target": "Voy de camino.",
+              "english": "I'm on my way.",
+              "tip": "'De camino' signals that the trip has already started.",
+              "alternatives": [
+                "Estoy de camino.",
+                "Ya voy de camino.",
+                "Voy en camino.",
+                "Estoy en camino."
+              ]
+            },
+            {
+              "target": "Llego cinco minutos tarde.",
+              "english": "I'll be five minutes late.",
+              "tip": "Put the length of the delay before 'tarde'.",
+              "alternatives": [
+                "Voy a llegar cinco minutos tarde.",
+                "Llegaré cinco minutos tarde."
+              ]
+            },
+            {
+              "target": "¿Me mandas la dirección?",
+              "english": "Can you send me the address?",
+              "tip": "A question with 'mandas' makes a casual request to a friend.",
+              "alternatives": [
+                "¿Me envías la dirección?",
+                "¿Puedes mandarme la dirección?",
+                "¿Me puedes mandar la dirección?",
+                "¿Me puedes enviar la dirección?",
+                "¿Me pasas la dirección?",
+                "¿Me podés mandar la dirección?"
+              ]
+            },
+            {
+              "target": "Te espero en la puerta.",
+              "english": "I'll wait for you at the door.",
+              "tip": "'Te' before 'espero' names the person you're waiting for.",
+              "alternatives": [
+                "Te voy a esperar en la puerta.",
+                "Voy a esperarte en la puerta."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Settle in at a hotel",
+      "guide": "Use 'quisiera' for a polite request at the front desk. Describe a problem with 'no funciona' or say what's missing with 'falta'. When you need a hand, ask '¿Podría ayudarme?'",
+      "lessons": [
+        {
+          "title": "Check in",
+          "items": [
+            {
+              "target": "Quisiera una habitación doble.",
+              "english": "I'd like a double room.",
+              "tip": "'Quisiera' softens a request for something you want.",
+              "alternatives": [
+                "Me gustaría una habitación doble.",
+                "Quisiera un cuarto doble.",
+                "Me gustaría un cuarto doble."
+              ]
+            },
+            {
+              "target": "Es para dos noches.",
+              "english": "It's for two nights.",
+              "tip": "Use 'para' to give the number of nights in the booking.",
+              "alternatives": [
+                "Son dos noches."
+              ]
+            },
+            {
+              "target": "Aquí tiene mi pasaporte.",
+              "english": "Here's my passport.",
+              "tip": "'Aquí tiene' is a polite phrase to use as you hand something over.",
+              "alternatives": [
+                "Aquí está mi pasaporte.",
+                "Aquí tiene usted mi pasaporte.",
+                "Acá tiene mi pasaporte.",
+                "Acá está mi pasaporte."
+              ]
+            },
+            {
+              "target": "¿Está incluido el desayuno?",
+              "english": "Is breakfast included?",
+              "tip": "'Incluido' agrees with 'el desayuno'. For dinner, say 'incluida'.",
+              "alternatives": [
+                "¿El desayuno está incluido?",
+                "¿Se incluye el desayuno?",
+                "¿Incluye el desayuno?",
+                "¿El desayuno viene incluido?"
+              ]
+            },
+            {
+              "target": "¿En qué planta está la habitación?",
+              "english": "What floor is the room on?",
+              "tip": "In Spain, a floor of a building is often called a 'planta'.",
+              "alternatives": [
+                "¿En qué piso está la habitación?",
+                "¿En qué piso está el cuarto?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Get oriented",
+          "items": [
+            {
+              "target": "¿Dónde está el ascensor?",
+              "english": "Where's the elevator?",
+              "tip": "'Ascensor' is masculine, so it takes 'el'.",
+              "alternatives": [
+                "¿Dónde queda el ascensor?",
+                "¿Dónde está el elevador?",
+                "¿Dónde queda el elevador?"
+              ]
+            },
+            {
+              "target": "Es la tercera puerta a la derecha.",
+              "english": "It's the third door on the right.",
+              "tip": "'Tercera' gives the position of a feminine noun like 'puerta'.",
+              "alternatives": [
+                "Es la tercera puerta de la derecha."
+              ]
+            },
+            {
+              "target": "¿Cuál es la clave del wifi?",
+              "english": "What's the Wi-Fi password?",
+              "tip": "In this setting, 'clave' and 'contraseña' both mean password.",
+              "alternatives": [
+                "¿Cuál es la contraseña del wifi?",
+                "¿Cuál es la clave de la wifi?"
+              ]
+            },
+            {
+              "target": "¿A qué hora abren la piscina?",
+              "english": "What time do they open the pool?",
+              "tip": "The plural 'abren' lets you refer to the staff without naming them.",
+              "alternatives": [
+                "¿A qué hora se abre la piscina?",
+                "¿A qué hora abren la alberca?",
+                "¿A qué hora abren la pileta?"
+              ]
+            },
+            {
+              "target": "¿Hay toallas en la habitación?",
+              "english": "Are there towels in the room?",
+              "tip": "Ask about 'toallas' without 'las' when you need any towels at all.",
+              "alternatives": [
+                "¿La habitación tiene toallas?",
+                "¿Hay toallas en el cuarto?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Report a problem",
+          "items": [
+            {
+              "target": "La llave no funciona.",
+              "english": "The key doesn't work.",
+              "tip": "Use 'funcionar' for a device or an object that works.",
+              "alternatives": [
+                "No funciona la llave.",
+                "La llave no sirve.",
+                "No sirve la llave."
+              ]
+            },
+            {
+              "target": "No hay agua caliente.",
+              "english": "There's no hot water.",
+              "tip": "'No hay' tells someone that something is unavailable."
+            },
+            {
+              "target": "Falta una almohada.",
+              "english": "One pillow is missing.",
+              "tip": "Use 'falta' for one missing item and 'faltan' for several."
+            },
+            {
+              "target": "Hay mucho ruido en la calle.",
+              "english": "There's a lot of noise in the street.",
+              "tip": "'Mucho' agrees with the masculine noun 'ruido'.",
+              "alternatives": [
+                "En la calle hay mucho ruido."
+              ]
+            },
+            {
+              "target": "¿Sería posible cambiar de habitación?",
+              "english": "Would it be possible to change rooms?",
+              "tip": "Use 'cambiar de' when you switch to a different room.",
+              "alternatives": [
+                "¿Sería posible cambiar de cuarto?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Check out",
+          "items": [
+            {
+              "target": "¿A qué hora tengo que dejar la habitación?",
+              "english": "What time do I have to check out?",
+              "tip": "'Tengo que' plus an action tells you what you have to do.",
+              "alternatives": [
+                "¿A qué hora debo dejar la habitación?",
+                "¿A qué hora tengo que dejar el cuarto?",
+                "¿A qué hora debo dejar el cuarto?"
+              ]
+            },
+            {
+              "target": "¿Puedo dejar aquí el equipaje?",
+              "english": "Can I leave my luggage here?",
+              "tip": "'El equipaje' covers all your bags as a group.",
+              "alternatives": [
+                "¿Puedo dejar el equipaje aquí?",
+                "¿Puedo dejar las maletas aquí?",
+                "¿Puedo dejar el equipaje acá?",
+                "¿Puedo dejar las maletas acá?"
+              ]
+            },
+            {
+              "target": "Vuelvo a recogerlo a las cuatro.",
+              "english": "I'll be back to pick it up at four.",
+              "tip": "The 'lo' in 'recogerlo' refers back to 'el equipaje'.",
+              "alternatives": [
+                "Volveré a recogerlo a las cuatro.",
+                "A las cuatro vuelvo a recogerlo."
+              ]
+            },
+            {
+              "target": "¿Podría pedirme un taxi?",
+              "english": "Could you call a taxi for me?",
+              "tip": "'Podría' makes a request more tentative than 'puede'.",
+              "alternatives": [
+                "¿Me podría pedir un taxi?",
+                "¿Podría llamarme un taxi?",
+                "¿Me podría llamar un taxi?"
+              ]
+            },
+            {
+              "target": "Gracias por su ayuda.",
+              "english": "Thank you for your help.",
+              "tip": "Use 'por' to name what you're thanking someone for.",
+              "alternatives": [
+                "Gracias por ayudarme.",
+                "Gracias por tu ayuda."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tell a travel story",
+      "guide": "For a finished day like 'ayer', try 'fui' for where you went and 'vi' for what you saw. For experiences so far today, speakers in Spain often use 'he' plus a form like 'visto'. End your story with what you'll do next.",
+      "lessons": [
+        {
+          "title": "What happened yesterday",
+          "items": [
+            {
+              "target": "Ayer fui a la playa.",
+              "english": "Yesterday I went to the beach.",
+              "tip": "'Fui' is the past form of 'ir' when you say where you went.",
+              "alternatives": [
+                "Fui a la playa ayer."
+              ]
+            },
+            {
+              "target": "Nadé en el mar.",
+              "english": "I swam in the sea.",
+              "tip": "The stressed '-é' in 'nadé' marks a completed action by the speaker.",
+              "alternatives": [
+                "Yo nadé en el mar."
+              ]
+            },
+            {
+              "target": "Vi un pulpo entre las rocas.",
+              "english": "I saw an octopus among the rocks.",
+              "tip": "'Vi' is the short past form of 'ver'. It needs no written accent.",
+              "alternatives": [
+                "Entre las rocas vi un pulpo."
+              ]
+            },
+            {
+              "target": "Saqué una foto.",
+              "english": "I took a photo.",
+              "tip": "'Sacar' changes 'c' to 'qu' before 'é' to keep the hard sound.",
+              "alternatives": [
+                "Hice una foto.",
+                "Tomé una foto.",
+                "Saqué una fotografía."
+              ]
+            },
+            {
+              "target": "Volví en autobús.",
+              "english": "I came back by bus.",
+              "tip": "The final '-í' in 'volví' marks a finished trip back.",
+              "alternatives": [
+                "Regresé en autobús.",
+                "Volví en bus.",
+                "Regresé en bus.",
+                "Volví en colectivo.",
+                "Regresé en colectivo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An unexpected lunch",
+          "items": [
+            {
+              "target": "¿Qué comiste ayer?",
+              "english": "What did you eat yesterday?",
+              "tip": "The ending '-iste' marks a completed action by someone you call 'tú'."
+            },
+            {
+              "target": "Entramos en un bar pequeño.",
+              "english": "We went into a small bar.",
+              "tip": "'Entramos' looks the same in the present and the past. The story gives the time.",
+              "alternatives": [
+                "Entramos a un bar pequeño."
+              ]
+            },
+            {
+              "target": "Pedí la sopa del día.",
+              "english": "I ordered the soup of the day.",
+              "tip": "Use 'pedir' to order food. 'Preguntar' is for asking a question.",
+              "alternatives": [
+                "Yo pedí la sopa del día."
+              ]
+            },
+            {
+              "target": "Nos trajeron dos cucharas.",
+              "english": "They brought us two spoons.",
+              "tip": "'Trajeron' is the 'they' form of 'traer' for a completed action."
+            },
+            {
+              "target": "Al final compartimos la sopa.",
+              "english": "In the end we shared the soup.",
+              "tip": "'Al final' introduces the outcome of the story.",
+              "alternatives": [
+                "Compartimos la sopa al final.",
+                "Al final nos repartimos la sopa."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "So far today",
+          "items": [
+            {
+              "target": "¿Qué has hecho hoy?",
+              "english": "What have you done today?",
+              "tip": "In Spain, 'has hecho' is common for today. You'll also hear '¿Qué hiciste hoy?' in Latin America.",
+              "alternatives": [
+                "¿Qué hiciste hoy?"
+              ]
+            },
+            {
+              "target": "He visitado el castillo.",
+              "english": "I've visited the castle.",
+              "tip": "Pair 'he' with 'visitado' to talk about a visit you've made.",
+              "alternatives": [
+                "Yo he visitado el castillo.",
+                "Visité el castillo."
+              ]
+            },
+            {
+              "target": "Hemos visto la puesta de sol.",
+              "english": "We've seen the sunset.",
+              "tip": "Use 'hemos' for a group that includes you. 'Visto' stays the same.",
+              "alternatives": [
+                "Hemos visto el atardecer.",
+                "Vimos la puesta de sol.",
+                "Vimos el atardecer."
+              ]
+            },
+            {
+              "target": "Todavía no he comprado los regalos.",
+              "english": "I haven't bought the gifts yet.",
+              "tip": "Put 'todavía no' before 'he' to say something hasn't happened yet.",
+              "alternatives": [
+                "Aún no he comprado los regalos.",
+                "No he comprado los regalos todavía.",
+                "Todavía no compré los regalos.",
+                "Aún no compré los regalos.",
+                "No compré los regalos todavía."
+              ]
+            },
+            {
+              "target": "¿Has probado los churros?",
+              "english": "Have you tried the churros?",
+              "tip": "'Probar' means to taste something when you're talking about food.",
+              "alternatives": [
+                "¿Tú has probado los churros?",
+                "¿Probaste los churros?",
+                "¿Ya probaste los churros?"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A fond goodbye",
+          "items": [
+            {
+              "target": "¿Cuál fue tu parte favorita?",
+              "english": "What was your favorite part?",
+              "tip": "'Fue' comes from 'ser' here. The question asks which part was your favorite.",
+              "alternatives": [
+                "¿Qué parte te gustó más?"
+              ]
+            },
+            {
+              "target": "Lo mejor fue la música.",
+              "english": "The best part was the music.",
+              "tip": "'Lo mejor' turns 'best' into 'the best thing'.",
+              "alternatives": [
+                "La mejor parte fue la música."
+              ]
+            },
+            {
+              "target": "Me ha encantado este viaje.",
+              "english": "I've loved this trip.",
+              "tip": "The trip is what delighted you, so use singular 'ha' after 'me'.",
+              "alternatives": [
+                "Este viaje me ha encantado.",
+                "Me encantó este viaje."
+              ]
+            },
+            {
+              "target": "Mañana te mando las fotos.",
+              "english": "I'll send you the photos tomorrow.",
+              "tip": "With 'mañana', the present 'mando' can describe a firm plan.",
+              "alternatives": [
+                "Mañana te envío las fotos.",
+                "Mañana te mandaré las fotos.",
+                "Te mando las fotos mañana.",
+                "Mañana te paso las fotos."
+              ]
+            },
+            {
+              "target": "¡Ojalá volvamos pronto!",
+              "english": "I hope we come back soon!",
+              "tip": "After 'ojalá', the subjunctive form 'volvamos' expresses a wish.",
+              "alternatives": [
+                "¡Espero que volvamos pronto!",
+                "¡Ojalá regresemos pronto!"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

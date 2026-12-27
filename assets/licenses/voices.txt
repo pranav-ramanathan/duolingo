@@ -1,0 +1,27 @@
+Spanish pronunciation audio
+
+Senda generated the Spanish clips locally with Piper using the project's
+original Spanish text. The clips contain synthesized speech. The app does
+not include Piper, its voice models, or any training recordings.
+
+Spanish (Spain), es_ES-davefx-medium
+Piper voice repository: rhasspy/piper-voices
+Revision: 6992629d6fdfcf57cbf19cae34e747a532a390f6
+Model card:
+https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/davefx/medium/MODEL_CARD
+
+The Spanish model card identifies the DaveFX recordings as CC0.
+OHF-Voice voice datasets: https://github.com/OHF-Voice/voice-datasets
+
+DaveFX was fine-tuned from nl_BE-rdh-medium. The rdh model was trained
+from scratch on recordings released under CC0 1.0 Universal.
+Recording source: https://github.com/r-dh/dutch-vl-tts
+Base model card:
+https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/nl/nl_BE/rdh/medium/MODEL_CARD
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Piper's training data and commercial use notes:
+https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md
+
+The license descriptions above refer to training recordings. They do
+not state a separate license for the models or the original course text.
