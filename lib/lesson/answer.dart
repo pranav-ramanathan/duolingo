@@ -9,6 +9,8 @@ List<String> wordsOf(String text) => [
 ];
 
 final _quotes = RegExp('[‘’ʼ＇]');
+final _accentedVowels = RegExp('[áéíóúü]');
+
 // Spanish keyboards may submit decomposed characters. Ñ is a letter in its
 // own right, so fold only vowel accents for the second, lenient comparison.
 String _plain(String word) => word
@@ -50,8 +52,10 @@ String _normalize(String text, {bool markNegation = false}) => _word
     .replaceAll(_quotes, "'")
     .replaceAll(RegExp('[‐‑]'), '-');
 
-/// Use the same identity for filtering distractors and comparing answers.
-String answerKey(String text) => _plain(_normalize(text)).replaceAll("'", '');
+String _fold(String normalized) => _plain(normalized).replaceAll("'", '');
+
+/// A loose comparison for search, distractors and word alignment.
+String answerKey(String text) => _fold(_normalize(text));
 
 // Whole words only. A suffix rule for voseo would also excuse accents on
 // nouns or change the person of an unrelated verb.
@@ -199,13 +203,17 @@ class Answer {
 
   late final _typed = wordsOf(submitted);
   late final _target = wordsOf(expected);
-  late final _changes = _align(_keys(submitted), _keys(expected));
+  late final _changes = _wordChanges();
 
-  List<String> _keys(String text) {
-    final normalized = _normalize(text, markNegation: spanish);
-    if (normalized.isEmpty) return const [];
-    return (correct ? normalized : _plain(normalized).replaceAll("'", ''))
-        .split(' ');
+  List<_Change> _wordChanges() {
+    final input = _normalize(submitted, markNegation: spanish);
+    final model = _normalize(expected, markNegation: spanish);
+    // Ignore a missing accent when explaining a vocabulary error, but
+    // keep the accent visible when it is the only difference.
+    final fold = !correct && _fold(input) != _fold(model);
+    List<String> keys(String text) =>
+        text.isEmpty ? const [] : (fold ? _fold(text) : text).split(' ');
+    return _align(keys(input), keys(model));
   }
 
   late final Set<int> changedWords = {
@@ -231,6 +239,9 @@ class Answer {
     bool spanish = true,
   }) {
     String normalize(String text) => _normalize(text, markNegation: spanish);
+    Answer accepted(String model, [String? note]) =>
+        Answer._(submitted, model, true, note, spanish: spanish);
+
     final typed = normalize(submitted);
     final plain = _plain(typed);
     final input = typed.split(' ');
@@ -240,22 +251,29 @@ class Answer {
     for (final spelling in spellings) {
       final standard = normalize(spelling);
       if (standard.isEmpty) continue;
-      if (typed == standard) {
-        return Answer._(submitted, spelling, true, null, spanish: spanish);
-      }
+      if (typed == standard) return accepted(spelling);
       if (regional != null) continue;
       final model = spanish ? _regionalSpelling(spelling, input) : spelling;
       final normalized = model == spelling ? standard : normalize(model);
       if (typed == normalized) {
-        regional = Answer._(submitted, model, true, null);
+        regional = accepted(model);
         continue;
       }
       final target = _plain(normalized);
       if (plain == target) {
-        close = Answer._(submitted, model, true, 'Watch the accents');
-      } else if (plain.replaceAll("'", '') == target.replaceAll("'", '') ||
-          plain == target.replaceAll("'", ' ')) {
-        close ??= Answer._(submitted, model, true, 'Watch the apostrophe');
+        // Missing accents get a reminder. Adding or moving one can change
+        // meaning (si / sí) or the subject and tense (pago / pagó).
+        if (spanish &&
+            _accentedVowels
+                .allMatches(typed)
+                .any((mark) => normalized[mark.start] != mark[0])) {
+          continue;
+        }
+        close = accepted(model, 'Watch the accents');
+      } else if ((!spanish || target.contains("'")) &&
+          (plain.replaceAll("'", '') == target.replaceAll("'", '') ||
+              plain == target.replaceAll("'", ' '))) {
+        close ??= accepted(model, 'Watch the apostrophe');
       }
     }
     return regional ??
@@ -285,11 +303,13 @@ class Answer {
     if (!spanish) return correction;
     final right = answerKey(word);
     final wrong = answerKey(actual);
-    if (right == 'no' && wrong == 'no') {
-      return _keys(expected)[change.target] == 'no,'
+    if (word.toLowerCase() == 'no' && actual.toLowerCase() == 'no') {
+      final model = _normalize(expected, markNegation: true).split(' ');
+      return model[change.target] == 'no,'
           ? 'Pause after “no” here. It is a separate reply.'
           : 'Keep “no” with the verb to make the sentence negative.';
     }
+    if (right == wrong) return correction;
     if (right.replaceAll('ñ', 'n') == wrong.replaceAll('ñ', 'n')) {
       return '$correction Spanish “ñ” is a separate letter. It sounds like the “ny” in “canyon”.';
     }
