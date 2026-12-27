@@ -8,8 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/talk/call_stage.dart';
+import 'package:senda/talk/dialogue.dart';
 import 'package:senda/talk/talk_screen.dart';
 import 'package:senda/ui/kit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/fixtures.dart';
 
 const _channel = MethodChannel('dev.pranavr.senda/speech');
 const _prompt = '¡Buenos días! ¿Qué le pongo?';
@@ -46,16 +50,22 @@ Future<LearningState> showTalk(
   Brightness brightness = Brightness.light,
   double scale = 1,
   bool sound = true,
+  LearningState? learner,
 }) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.padding = const FakeViewPadding(top: 72, bottom: 72);
   addTearDown(tester.view.reset);
-  final course = Course.fromJson(
-    jsonDecode(File('assets/course/es.json').readAsStringSync()),
-  );
-  final state = LearningState.inMemory(courses: [course]);
-  await state.configure(sound: sound);
+  final state =
+      learner ??
+      LearningState.inMemory(
+        courses: [
+          Course.fromJson(
+            jsonDecode(File('assets/course/es.json').readAsStringSync()),
+          ),
+        ],
+      );
+  if (learner == null) await state.configure(sound: sound);
   addTearDown(state.dispose);
   await tester.pumpWidget(
     MaterialApp(
@@ -91,6 +101,14 @@ Future<void> send(WidgetTester tester, String answer) async {
   await tap(tester, find.byTooltip('Send reply'));
 }
 
+Future<void> finishScene(LearningState state, Scene scene) async {
+  final dialogue = Dialogue(scene);
+  for (final turn in scene.turns) {
+    dialogue.submit(turn.replies.last);
+  }
+  await state.completeRoleplay(scene.id, recap: dialogue.recap(call: false));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -98,6 +116,256 @@ void main() {
     final font = FontLoader('Nunito')
       ..addFont(rootBundle.load('assets/fonts/Nunito-Variable.ttf'));
     await font.load();
+  });
+
+  testWidgets('older completions open as model dialogues without extra XP', (
+    tester,
+  ) async {
+    final state = await showTalk(tester);
+    await state.completeRoleplay('library/story');
+    await tester.pumpAndSettle();
+    expect(find.text('History'), findsNothing);
+    await state.completeRoleplay('Coffee to go');
+    await tester.pumpAndSettle();
+    expect(find.text('History'), findsOneWidget);
+    await tap(tester, find.text('History'));
+    expect(find.text('library/story'), findsNothing);
+    expect(find.text('Model dialogue'), findsOneWidget);
+    await tap(tester, find.text('Model dialogue'));
+    expect(find.text('Model dialogue'), findsOneWidget);
+    expect(find.text(_prompt), findsOneWidget);
+    expect(find.text('Un café, por favor.'), findsOneWidget);
+    expect(find.text('Accepted reply'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(state.xp, 20);
+  });
+
+  testWidgets(
+    'whole dialogue playback follows saved choices and stops on cue',
+    (tester) async {
+      final spoken = <String>[];
+      final pending = Completer<bool>();
+      var interrupted = false;
+      var stops = 0;
+      audio((call) async {
+        if (call.method == 'stop') {
+          stops++;
+          return null;
+        }
+        expect(call.method, 'speak');
+        expect(call.arguments['locale'], 'es-ES');
+        spoken.add(call.arguments['text']);
+        if (interrupted) return pending.future;
+        return true;
+      });
+      final state = await showTalk(tester, sound: false);
+      final scene = Scene.parse(_assets.source).first;
+      await finishScene(state, scene);
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('History'));
+      await tap(tester, find.text(scene.title));
+      expect(find.byTooltip('Play conversation'), findsOneWidget);
+      await tap(tester, find.byTooltip('Play conversation'));
+      expect(spoken, [
+        for (final turn in scene.turns) ...[turn.prompt, turn.replies.last],
+      ]);
+      interrupted = true;
+      spoken.clear();
+      await tap(tester, find.byTooltip('Play conversation'));
+      await tap(tester, find.byTooltip('Stop playback'));
+      pending.complete(true);
+      await tester.pumpAndSettle();
+      expect(spoken, [scene.turns.first.prompt]);
+      expect(stops, 1);
+      expect(state.xp, 10);
+    },
+  );
+
+  testWidgets(
+    'a call survives restart as approved Spanish and can be retried in chat',
+    (tester) async {
+      const mistake = 'No soy de aquí, mi número es 5550123';
+      const dictation = 'QUISIERA UN CAFE!!!';
+      final responses = [
+        mistake,
+        dictation,
+        'No, gracias',
+        'Para llevar',
+        'Con tarjeta',
+      ];
+      final spoken = <Map>[];
+      audio((call) async {
+        if (call.method == 'listen') return responses.removeAt(0);
+        if (call.method == 'speak') spoken.add(call.arguments as Map);
+        return true;
+      });
+      SharedPreferences.setMockInitialValues({});
+      final learner = await LearningState.load(bundle: CourseBundle());
+      await learner.configure(sound: false);
+      await showTalk(tester, learner: learner);
+      await tap(tester, find.text('CALL SENDA'));
+      await tap(tester, find.text('TAP TO SPEAK'));
+      await tap(tester, find.text('TAP TO SPEAK'));
+      await tap(tester, find.text('Replies'));
+      await tap(tester, find.text('Con leche.'));
+      for (var i = 0; i < 3; i++) {
+        await tap(tester, find.text('TAP TO SPEAK'));
+      }
+      expect(find.text('Scene complete!'), findsOneWidget);
+      expect(find.text(mistake), findsOneWidget);
+      await tap(tester, find.text('DONE'));
+      await tester.pumpWidget(const SizedBox.shrink());
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      for (final key in prefs.getKeys()) {
+        final raw = prefs.getString(key)!;
+        expect(raw, isNot(contains(mistake)));
+        expect(raw, isNot(contains(dictation)));
+        expect(raw, isNot(contains('Con leche.')));
+      }
+
+      final reopened = await LearningState.load(bundle: CourseBundle());
+      await showTalk(tester, learner: reopened);
+      await tap(tester, find.text('History'));
+      expect(find.text('Call • 4/5 on first try'), findsOneWidget);
+      await tap(tester, find.text('Coffee to go'));
+      expect(find.text('Last call'), findsOneWidget);
+      expect(find.text('Model correction • Retried'), findsOneWidget);
+      expect(find.text('Quisiera un café.'), findsOneWidget);
+      expect(find.text(mistake), findsNothing);
+      expect(find.text(dictation), findsNothing);
+      expect(find.textContaining("At a counter, 'poner'"), findsOneWidget);
+      expect(find.text('Good morning! What can I get you?'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(spoken, isEmpty);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await tap(tester, find.byTooltip('Replay prompt').first);
+      await tap(tester, find.byTooltip('Replay reply').first);
+      expect(spoken.map((args) => args['text']), [
+        _prompt,
+        'Quisiera un café.',
+      ]);
+      expect(spoken.map((args) => args['locale']), everyElement('es-ES'));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.text('Accepted reply • With help'), findsOneWidget);
+      expect(find.text('Con leche.'), findsOneWidget);
+      await tap(tester, find.text('CHAT AGAIN'));
+      for (final answer in [
+        'Por favor, un café.',
+        'Con leche',
+        'No, gracias',
+        'Para llevar',
+        'Con tarjeta',
+      ]) {
+        await send(tester, answer);
+      }
+      expect(find.textContaining('Practiced again'), findsOneWidget);
+      expect(reopened.xp, 10);
+      await tap(tester, find.text('DONE'));
+      expect(find.text('Roleplay • 5/5 on first try'), findsOneWidget);
+      await tap(tester, find.text('Coffee to go'));
+      expect(find.text('Por favor, un café.'), findsOneWidget);
+      expect(find.text('Last roleplay'), findsOneWidget);
+      expect(find.textContaining('Retried'), findsNothing);
+    },
+  );
+
+  testWidgets('history orders by last practice and confirms clearing details', (
+    tester,
+  ) async {
+    final state = await showTalk(tester);
+    final scenes = Scene.parse(_assets.source);
+    await finishScene(state, scenes.first);
+    await finishScene(state, scenes.last);
+    await finishScene(state, scenes.first);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('History'));
+    expect(
+      tester.getTopLeft(find.text(scenes.first.title)).dy,
+      lessThan(tester.getTopLeft(find.text(scenes.last.title)).dy),
+    );
+    await tap(tester, find.text(scenes.last.title));
+    expect(find.text(scenes.last.turns.first.replies.last), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Clear recap details'));
+    await tap(tester, find.text('Cancel'));
+    expect(state.roleplayRecaps, hasLength(2));
+    await tap(tester, find.byTooltip('Clear recap details'));
+    await tap(tester, find.text('Clear details'));
+    expect(state.roleplayRecaps, isEmpty);
+    expect(state.xp, 20);
+    expect(state.completedRoleplays, hasLength(2));
+    expect(find.text('Model dialogue'), findsNWidgets(2));
+    expect(find.byTooltip('Clear recap details'), findsNothing);
+  });
+
+  testWidgets('switching learners closes history and stops a pending replay', (
+    tester,
+  ) async {
+    final pending = Completer<bool>();
+    var stops = 0;
+    audio((call) async {
+      if (call.method == 'speak') return pending.future;
+      if (call.method == 'stop') stops++;
+      return null;
+    });
+    final first = await showTalk(tester);
+    await finishScene(first, Scene.parse(_assets.source).first);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('History'));
+    await tap(tester, find.text('Coffee to go'));
+    await tap(tester, find.byTooltip('Replay reply').first);
+    final second = await showTalk(tester);
+    pending.complete(false);
+    await tester.pumpAndSettle();
+    expect(stops, 1);
+    expect(find.text('Talk'), findsOneWidget);
+    expect(find.text('History'), findsNothing);
+    expect(find.text('Last roleplay'), findsNothing);
+    expect(find.textContaining('Audio unavailable'), findsNothing);
+    expect(second.roleplayRecaps, isEmpty);
+    expect(first.roleplayRecaps, hasLength(1));
+  });
+
+  testWidgets('pausing a retry keeps the recap and promises no second payout', (
+    tester,
+  ) async {
+    final state = await showTalk(tester);
+    await finishScene(state, Scene.parse(_assets.source).first);
+    await tester.pumpAndSettle();
+    final original = state.roleplayRecaps['Coffee to go'];
+    await tap(tester, find.text('History'));
+    await tap(tester, find.text('Coffee to go'));
+    await tap(tester, find.text('CHAT AGAIN'));
+    await send(tester, 'Quisiera un café.');
+    await tap(tester, find.byTooltip('End roleplay'));
+    expect(find.textContaining('Finish the scene to earn XP'), findsNothing);
+    expect(find.textContaining('Already completed'), findsOneWidget);
+    await tap(tester, find.text('DONE'));
+    expect(state.roleplayRecaps['Coffee to go'], same(original));
+    expect(state.xp, 10);
+  });
+
+  testWidgets('switching learners also dismisses private recent turns', (
+    tester,
+  ) async {
+    const private = 'Private speech in an unfinished retry';
+    audio((call) async => call.method == 'listen' ? private : true);
+    final first = await showTalk(tester, sound: false);
+    await finishScene(first, Scene.parse(_assets.source).first);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('History'));
+    await tap(tester, find.text('Coffee to go'));
+    await tap(tester, find.text('CALL AGAIN'));
+    await tap(tester, find.text('TAP TO SPEAK'));
+    await tap(tester, find.byTooltip('Recent turns'));
+    expect(find.text(private), findsWidgets);
+    await showTalk(tester);
+    expect(find.text(private), findsNothing);
+    expect(find.text('Recent turns'), findsNothing);
+    expect(find.text('Talk'), findsOneWidget);
   });
 
   testWidgets(
@@ -359,6 +627,54 @@ void main() {
   );
 
   for (final brightness in Brightness.values) {
+    testWidgets(
+      '$brightness history supports 200% text, offline review and call retry',
+      (tester) async {
+        audio((_) async => null);
+        final state = await showTalk(
+          tester,
+          brightness: brightness,
+          scale: 2,
+          sound: false,
+        );
+        final scene = Scene.parse(_assets.source).last;
+        await finishScene(state, scene);
+        await tester.pumpAndSettle();
+        await tap(tester, find.text('History'));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await tap(tester, find.byTooltip('Clear recap details'));
+        await tap(tester, find.text('Cancel'));
+        await tester.ensureVisible(find.text(scene.title));
+        await tap(tester, find.text(scene.title));
+        expect(find.text('Last roleplay'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text(scene.turns.first.replies.last),
+          180,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .last,
+        );
+        await tester.pumpAndSettle();
+        await tap(tester, find.byTooltip('Replay reply').first);
+        expect(find.textContaining('Audio unavailable'), findsOneWidget);
+        await tester.drag(find.byType(ListView).last, const Offset(0, -12000));
+        await tester.pumpAndSettle();
+        expect(find.text(scene.turns.last.tip), findsOneWidget);
+        expect(find.text(scene.turns.last.replies.last), findsOneWidget);
+        await tap(tester, find.text('CALL AGAIN'));
+        expect(find.byType(CallStage), findsOneWidget);
+        expect(find.byTooltip('Unmute Senda'), findsOneWidget);
+        await tap(tester, find.byTooltip('End call'));
+        expect(find.text('Past conversations'), findsOneWidget);
+        expect(state.xp, 10);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets(
       '$brightness large text can switch from chat to call with the keyboard up',
       (tester) async {

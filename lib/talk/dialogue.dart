@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:senda/core/model.dart';
+
 part 'spanish_phrases.dart';
 
 class Scene {
@@ -12,6 +14,17 @@ class Scene {
 
   // LearningState scopes these keys to the course. Reordering scenes is safe.
   String get id => title;
+
+  RoleplayRecap? recapFrom(Map<String, RoleplayRecap> recaps) {
+    final recap = recaps[id];
+    if (recap == null || recap.turns.length != turns.length) return null;
+    for (final (i, answer) in recap.turns.indexed) {
+      if (answer.reply < 0 || answer.reply >= turns[i].replies.length) {
+        return null;
+      }
+    }
+    return recap;
+  }
 
   static List<Scene> parse(String source) {
     final data = jsonDecode(source);
@@ -68,13 +81,16 @@ class Turn {
   late final _allowsGroupOrders = _models.any(
     (m) => m.plain.contains('queremos ') || m.plain.contains('para los dos'),
   );
+
+  String replyFor(RecapTurn? answer) => replies[answer?.reply ?? 0];
 }
 
 class Reply {
-  const Reply._(this.text, this.accepted, [this.correction]);
+  const Reply._(this.text, this._choice, [this.correction]);
 
   final String text;
-  final bool accepted;
+  final int? _choice;
+  bool get accepted => _choice != null;
   final String? correction;
 }
 
@@ -82,6 +98,7 @@ class Exchange {
   Exchange._(this.turn);
   final Turn turn;
   final _attempts = <Reply>[];
+  bool _assisted = false;
   List<Reply> get attempts => UnmodifiableListView(_attempts);
   bool get answered => _attempts.lastOrNull?.accepted ?? false;
 
@@ -101,6 +118,24 @@ class Dialogue {
   Exchange get current => _history.last;
   bool get finished => current.answered;
   int get completed => _history.length - (finished ? 0 : 1);
+
+  void requestHelp() => current._assisted = true;
+
+  RoleplayRecap? recap({required bool call}) {
+    if (!finished) return null;
+    return RoleplayRecap(
+      call: call,
+      turns: [
+        for (final exchange in _history)
+          (
+            reply: exchange._attempts.last._choice!,
+            retried: exchange._attempts.length > 1,
+            assisted: exchange._assisted,
+            corrected: exchange._attempts.last.correction != null,
+          ),
+      ],
+    );
+  }
 
   Reply? submit(String input) {
     final text = input.trim();
@@ -264,19 +299,19 @@ class _Form {
 
 Reply _match(String input, Turn turn) {
   final actual = _Form(input, turn);
-  String? correction;
-  String? alternative;
-  for (final model in turn._models) {
-    if (actual.words == model.words) return Reply._(input, true);
-    if (actual.plain == model.plain) correction = model.text;
+  int? correction;
+  int? alternative;
+  for (final (index, model) in turn._models.indexed) {
+    if (actual.words == model.words) return Reply._(input, index);
+    if (actual.plain == model.plain) correction = index;
     if (actual.core == model.core || _transposed(actual.core, model.core)) {
-      correction ??= model.text;
+      correction ??= index;
     } else if (actual.alternative == model.alternative) {
-      alternative ??= model.text;
+      alternative ??= index;
     }
   }
-  correction ??= alternative;
-  return Reply._(input, correction != null, correction);
+  final choice = correction ?? alternative;
+  return Reply._(input, choice, choice == null ? null : turn.replies[choice]);
 }
 
 // One pair of swapped letters in a longer word, with every other word exact.

@@ -50,6 +50,38 @@ void main() {
     return state;
   }
 
+  for (final failure in [1, 2]) {
+    test(
+      'resume finishes clearing recaps after write $failure fails',
+      () async {
+        final state = await open();
+        await state.completeRoleplay(
+          'Coffee to go',
+          recap: RoleplayRecap(
+            call: true,
+            turns: [
+              (reply: 0, retried: false, assisted: true, corrected: false),
+            ],
+          ),
+        );
+        await state.configure(sound: false);
+        var writes = 0;
+        preferences.beforeWrite = () async => ++writes != failure;
+        await state.clearRoleplayRecaps();
+        expect(state.saveFailed, isTrue);
+        expect(state.roleplayRecaps, isEmpty);
+        await state.refreshDay();
+        expect(state.saveFailed, isFalse);
+        for (final value in preferences._saved.values) {
+          expect(value, isNot(contains('roleplayRecaps')));
+        }
+        final saved = await open();
+        expect(saved.completedRoleplays, {'Coffee to go'});
+        expect(saved.xp, 10);
+      },
+    );
+  }
+
   test(
     'failed creation or selection leaves the previous learner active',
     () async {

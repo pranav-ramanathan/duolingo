@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
+import 'package:senda/core/model.dart';
 import 'package:senda/ui/kit.dart';
 
 import 'dialogue.dart';
@@ -67,6 +68,117 @@ class Transcript extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Rebuild both sides from the bundled scene. A legacy completion has no
+/// personal answer choices, so it uses the first example for each turn.
+class RecapTranscript extends StatelessWidget {
+  const RecapTranscript({
+    super.key,
+    required this.scene,
+    required this.recap,
+    required this.onReplay,
+  });
+
+  final Scene scene;
+  final RoleplayRecap? recap;
+  final ValueChanged<String> onReplay;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final details = recap;
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      children: [
+        Text(scene.title, style: text.headlineMedium),
+        const SizedBox(height: 4),
+        Text(
+          details == null
+              ? 'Model dialogue'
+              : details.call
+              ? 'Last call'
+              : 'Last roleplay',
+          style: text.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          details == null
+              ? 'No reply details are saved. Here’s one way to complete the scene.'
+              : '${details.firstTry} of ${details.turns.length} replies accepted on the first try.',
+          style: text.bodySmall?.copyWith(color: InkColors.muted(context)),
+        ),
+        const SizedBox(height: 16),
+        _Goal(goal: scene.goal, compact: true),
+        for (final (index, turn) in scene.turns.indexed) ...[
+          _Prompt(
+            turn: turn,
+            review: true,
+            active: false,
+            onReplay: () => onReplay(turn.prompt),
+          ),
+          _RecapReply(
+            turn: turn,
+            answer: details?.turns[index],
+            onReplay: onReplay,
+          ),
+          _Feedback(message: turn.tip, success: true),
+        ],
+      ],
+    );
+  }
+}
+
+class _RecapReply extends StatelessWidget {
+  const _RecapReply({
+    required this.turn,
+    required this.answer,
+    required this.onReplay,
+  });
+
+  final Turn turn;
+  final RecapTurn? answer;
+  final ValueChanged<String> onReplay;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final choice = answer;
+    final reply = turn.replyFor(choice);
+    final labels = [
+      if (choice == null)
+        'Model reply'
+      else if (choice.corrected)
+        'Model correction'
+      else
+        'Accepted reply',
+      if (choice?.retried ?? false) 'Retried',
+      if (choice?.assisted ?? false) 'With help',
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, left: 36),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            labels.join(' • '),
+            textAlign: TextAlign.end,
+            style: text.titleSmall?.copyWith(color: InkColors.muted(context)),
+          ),
+          const SizedBox(height: 4),
+          _ReplyBubble(
+            text: reply,
+            accepted: true,
+            trailing: IconButton(
+              tooltip: 'Replay reply',
+              icon: const Icon(Icons.volume_up_rounded),
+              onPressed: () => onReplay(reply),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -204,32 +316,19 @@ class _ReplyLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = reply.accepted ? InkColors.blue : InkColors.orange;
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: 12, left: 36),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .15),
-              borderRadius: const BorderRadius.all(
-                Radius.circular(18),
-              ).copyWith(topRight: Radius.zero),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(reply.text, style: text.titleMedium)),
-                const SizedBox(width: 8),
-                Icon(
-                  reply.accepted ? Icons.check_rounded : Icons.refresh_rounded,
-                  semanticLabel: reply.accepted ? 'Understood' : 'Try again',
-                  size: 18,
-                ),
-              ],
+          _ReplyBubble(
+            text: reply.text,
+            accepted: reply.accepted,
+            trailing: Icon(
+              reply.accepted ? Icons.check_rounded : Icons.refresh_rounded,
+              semanticLabel: reply.accepted ? 'Understood' : 'Try again',
+              size: 18,
             ),
           ),
           if (reply.correction != null)
@@ -241,6 +340,42 @@ class _ReplyLine extends StatelessWidget {
                 textAlign: TextAlign.end,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReplyBubble extends StatelessWidget {
+  const _ReplyBubble({
+    required this.text,
+    required this.accepted,
+    required this.trailing,
+  });
+
+  final String text;
+  final bool accepted;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = accepted ? InkColors.blue : InkColors.orange;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .15),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(18),
+        ).copyWith(topRight: Radius.zero),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          const SizedBox(width: 8),
+          trailing,
         ],
       ),
     );
@@ -281,16 +416,20 @@ class ConversationSummary extends StatelessWidget {
     super.key,
     required this.dialogue,
     required this.earned,
+    required this.alreadyCompleted,
   });
   final Dialogue dialogue;
   final int earned;
+  final bool alreadyCompleted;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final result = dialogue.finished
-        ? (earned > 0 ? '+$earned XP' : 'Practiced again')
-        : 'Finish the scene to earn XP';
+    final result = switch ((dialogue.finished, alreadyCompleted)) {
+      (true, _) => earned > 0 ? '+$earned XP' : 'Practiced again',
+      (false, true) => 'Already completed',
+      (false, false) => 'Finish the scene to earn XP',
+    };
     return Column(
       children: [
         SendaFox(

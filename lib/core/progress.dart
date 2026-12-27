@@ -21,6 +21,7 @@ class _CourseProgress {
   final legendary = <String>{};
   final chests = <String>{};
   final roleplays = <String>{};
+  final roleplayRecaps = <String, RoleplayRecap>{};
   final cards = <String, _Card>{};
 
   // Earlier lessons stay playable without counting as completed.
@@ -31,6 +32,21 @@ class _CourseProgress {
         (lesson) => !completed.contains(lesson.id),
         orElse: () => lessons.last,
       );
+
+  bool rememberRoleplay(String id, RoleplayRecap? recap) {
+    if (recap == null ||
+        !recap._valid ||
+        !roleplays.contains(id) ||
+        id.startsWith('library/')) {
+      return false;
+    }
+    roleplayRecaps.remove(id);
+    roleplayRecaps[id] = recap;
+    if (roleplayRecaps.length > 36) {
+      roleplayRecaps.remove(roleplayRecaps.keys.first);
+    }
+    return true;
+  }
 
   List<Phrase> review(int? dueBy) {
     final ids = cards.keys
@@ -54,6 +70,7 @@ class _CourseProgress {
     'legendary': legendary.toList(),
     'chests': chests.toList(),
     'roleplays': roleplays.toList(),
+    if (roleplayRecaps.isNotEmpty) 'roleplayRecaps': roleplayRecaps,
     'cards': cards,
   };
 
@@ -68,6 +85,12 @@ class _CourseProgress {
     legendary.addAll(_strings(json['legendary']).where(completed.contains));
     chests.addAll(_strings(json['chests']).where(unitIds.contains));
     roleplays.addAll(_strings(json['roleplays']));
+    final recaps = json['roleplayRecaps'];
+    if (recaps is Map<String, dynamic>) {
+      for (final entry in recaps.entries) {
+        rememberRoleplay(entry.key, RoleplayRecap._restore(entry.value));
+      }
+    }
     for (final entry in _object(json['cards']).entries) {
       if (phrases.containsKey(entry.key)) {
         cards[entry.key] = _Card.restore(_object(entry.value));
