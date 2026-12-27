@@ -50,7 +50,7 @@ AnswerOption({required String label, required VoidCallback? onTap,
 | UnitHeader | Fills width, ≥70 dp high. Subtitle is the small unit identifier above the prominent title. The guidebook occupies the last 54 dp. Use 15 dp page insets to match the Android path. |
 | LessonNode | Fixed 88 × 80 dp footprint. The 92 × 88 dp current ring paints 2 dp beyond the sides and 4 dp above and below. Leave this unclipped. Supply a 28–32 dp child and a meaningful semantics label on the child or enclosing Semantics. Locked always disables taps. |
 | pathOffset | Logical offset from center in dp. Pass the full available lane width. Center and translate, negating for RTL. At 360 dp the offsets repeat 0, −42, −65, −42, 0, +42, +65, +42. |
-| LessonProgress | Fills bounded width, 16 dp high. Both progress inputs use 0.0–1.0. |
+| LessonProgress | Fills bounded width, 15 dp high. Both progress inputs use 0.0–1.0. |
 | WordTile | Intrinsic width, ≥48 × 48 dp. Use in a Wrap with 8 dp spacing and runSpacing. |
 | AnswerOption | Fills bounded width, ≥60 dp high. Optional leading icon or artwork. |
 

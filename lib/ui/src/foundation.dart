@@ -93,7 +93,7 @@ TextStyle nunito(
   color: color,
 );
 
-ThemeData sendaTheme(Brightness brightness) {
+ThemeData sendaTheme(Brightness brightness, {bool highContrast = false}) {
   final dark = brightness == Brightness.dark;
   final paper = dark ? const Color(0xFF131F24) : Colors.white;
   final ink = dark ? const Color(0xFFF1F7FB) : const Color(0xFF3C3C3C);
@@ -159,6 +159,22 @@ ThemeData sendaTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.disabled) ? muted : Colors.white,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) &&
+                !states.contains(WidgetState.disabled)
+            ? InkColors.green
+            : line,
+      ),
+      trackOutlineColor: WidgetStatePropertyAll(
+        highContrast ? muted : Colors.transparent,
+      ),
     ),
     dividerTheme: DividerThemeData(color: line, thickness: 2, space: 2),
     bottomSheetTheme: BottomSheetThemeData(

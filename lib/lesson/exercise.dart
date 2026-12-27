@@ -191,9 +191,11 @@ class _ExerciseViewState extends State<_ExerciseView>
             Expanded(
               child: LayoutBuilder(
                 builder: (context, body) {
-                  final compact =
-                      body.maxHeight < 390 ||
-                      (_locked && _prompt.kind == Exercise.choice);
+                  final choice = _prompt.kind == Exercise.choice;
+                  final compact = body.maxHeight < 390 || (_locked && choice);
+                  final choiceGap = choice && !compact
+                      ? ((body.maxHeight - 390) * .4).clamp(0.0, 30.0)
+                      : 0.0;
                   return SingleChildScrollView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
@@ -202,13 +204,14 @@ class _ExerciseViewState extends State<_ExerciseView>
                       constraints: BoxConstraints(minHeight: body.maxHeight),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisAlignment: _typing || result != null
+                        mainAxisAlignment: _typing || result != null || choice
                             ? MainAxisAlignment.start
                             : MainAxisAlignment.spaceBetween,
                         children: [
                           _question(compact),
                           Padding(
                             padding: EdgeInsets.only(
+                              top: choiceGap,
                               bottom: _canSwitch && !_typing && !_locked
                                   ? 32
                                   : 12,
@@ -274,7 +277,15 @@ class _ExerciseViewState extends State<_ExerciseView>
         Semantics(
           header: true,
           liveRegion: true,
-          child: Text(_heading, style: labels.headlineMedium),
+          child: Text(
+            _heading,
+            style: nunito(
+              22.5,
+              FontWeight.w800,
+              spacing: -.45,
+              color: InkColors.text(context),
+            ),
+          ),
         ),
         SizedBox(height: gap),
         _scene(compact, enlarged),

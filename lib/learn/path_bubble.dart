@@ -11,12 +11,10 @@ class _Callout extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  static const height = 48.0;
-  // The 8 dp pointer stops 4 dp above the 44 dp radius of the progress ring.
-  static const aboveCenter = height + 8 + 4 + 44;
+  static const height = 42.0;
+  // Tuck into the upper progress ring while clearing the star.
+  static const aboveCenter = height + 2 + 8 + 20;
   static const minCenter = aboveCenter + 4;
-  // Leave 4 dp after the previous 80 dp tap target, even at the shortest pitch.
-  static const extraSpace = minCenter - 40;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +24,7 @@ class _Callout extends StatelessWidget {
         painter: _BubblePainter(
           color: InkColors.surface(context),
           line: InkColors.line(context),
+          depth: 2,
           tipX: 36,
           above: true,
         ),
@@ -285,8 +284,10 @@ class _BubblePainter extends CustomPainter {
     required this.line,
     required this.tipX,
     required this.above,
+    this.depth = 0,
   });
 
+  final double depth;
   final Color color;
   final Color? line;
   final double tipX;
@@ -317,6 +318,9 @@ class _BubblePainter extends CustomPainter {
       canvas.translate(0, h);
       canvas.scale(1, -1);
     }
+    if (line case final lip? when depth > 0) {
+      canvas.drawPath(path.shift(Offset(0, depth)), Paint()..color = lip);
+    }
     canvas.drawPath(path, Paint()..color = color);
     if (line != null) {
       canvas.drawPath(
@@ -336,5 +340,6 @@ class _BubblePainter extends CustomPainter {
       color != oldDelegate.color ||
       line != oldDelegate.line ||
       tipX != oldDelegate.tipX ||
-      above != oldDelegate.above;
+      above != oldDelegate.above ||
+      depth != oldDelegate.depth;
 }

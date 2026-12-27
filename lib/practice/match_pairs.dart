@@ -174,19 +174,15 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
         children: [
           IconButton(
             tooltip: 'Close challenge',
-            padding: const EdgeInsets.fromLTRB(4, 4.5, 4, 3.5),
-            iconSize: 40,
+            iconSize: 26,
             icon: const Icon(Icons.close_rounded),
             color: InkColors.muted(context),
             onPressed: () => Navigator.pop(context),
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: SizedBox(
-              height: 15,
-              child: LessonProgress(
-                progress: _round.matched.length / _round.total,
-              ),
+            child: LessonProgress(
+              progress: _round.matched.length / _round.total,
             ),
           ),
           const SizedBox(width: 10),
@@ -222,7 +218,6 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
       : InkColors.text(context);
 
   Widget _board() {
-    final text = Theme.of(context).textTheme;
     return CustomScrollView(
       key: ObjectKey(_round.targets),
       slivers: [
@@ -231,11 +226,7 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
             padding: const EdgeInsets.fromLTRB(15.5, 6.75, 15.5, 10.25),
             child: Text(
               'Tap the matching pairs',
-              style: text.titleLarge?.copyWith(
-                fontSize: 22,
-                letterSpacing: -0.22,
-                color: _ink,
-              ),
+              style: nunito(22.5, FontWeight.w800, spacing: -.45, color: _ink),
             ),
           ),
         ),

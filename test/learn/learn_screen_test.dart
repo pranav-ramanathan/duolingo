@@ -99,15 +99,18 @@ void main() {
         );
         expect(prompt.top, greaterThan(header.bottom));
         expect(prompt.center.dx, tester.getCenter(target).dx);
-        // The painted pointer extends 8 dp below its button. The current
-        // lesson's progress ring extends 4 dp beyond its hit target.
-        expect(
-          prompt.bottom + 8,
-          lessThan(tester.getTopLeft(target).dy - (chest ? 0 : 4)),
-        );
+        // The lip and pointer extend below the callout body into the ring.
+        // The pointer must still clear the central lesson icon.
+        expect(prompt.bottom + 10, lessThan(tester.getCenter(target).dy - 18));
         if (row > 0) {
           final previous = tester.getRect(_lesson(0, row - 1));
-          expect(prompt.top, greaterThan(previous.bottom));
+          final pitch = tester.getCenter(target).dy - previous.center.dy;
+          expect(pitch, 105);
+          // The visible disc ends above the bottom of its 80 dp hit target.
+          expect(
+            prompt.top - (previous.center.dy + 31),
+            greaterThanOrEqualTo(2),
+          );
         }
         if (row < 3) {
           final next = tester.getCenter(_lesson(0, row + 1));

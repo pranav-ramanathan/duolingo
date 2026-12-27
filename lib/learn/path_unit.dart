@@ -33,13 +33,19 @@ class _UnitLayout {
   int get chest => unit.lessons.length;
   int get trophy => chest + 1;
 
-  double center(int row) {
-    return 48 +
-        row * 87 -
-        (row > 0 ? 7 : 0) +
-        (row >= chest ? 7 : 0) +
-        (prompt >= 0 && row >= prompt ? _Callout.extraSpace : 0);
+  double _baseCenter(int row) =>
+      48 + row * 87 - (row > 0 ? 7 : 0) + (row >= chest ? 7 : 0);
+
+  double get _promptSpace {
+    if (prompt < 0) return 0;
+    if (prompt == 0) return _Callout.minCenter - _baseCenter(0);
+    final pitch = _baseCenter(prompt) - _baseCenter(prompt - 1);
+    // Allow 31 dp for the lower disc face and 2 dp of visible clearance.
+    return math.max(0, _Callout.aboveCenter + 33 - pitch);
   }
+
+  double center(int row) =>
+      _baseCenter(row) + (row >= prompt ? _promptSpace : 0);
 
   double get extent => center(trophy) + math.max(108, 44 + dividerHeight);
 }
@@ -94,7 +100,7 @@ class _PathUnit extends StatelessWidget {
       onPreview(
         _Preview(
           // Claiming removes the OPEN prompt and its space above this chest.
-          anchor: reward ? anchor.translate(0, -_Callout.extraSpace) : anchor,
+          anchor: reward ? anchor.translate(0, -layout._promptSpace) : anchor,
           color: InkColors.yellow,
           title: reward
               ? '+${LearningState.chestReward} gems!'

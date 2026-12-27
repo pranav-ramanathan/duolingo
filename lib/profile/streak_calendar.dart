@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/ui/kit.dart';
+import 'package:senda/ui/src/foundation.dart' show accentLabel, lipFor;
 
 class StreakCalendar extends StatefulWidget {
   const StreakCalendar({super.key, required this.state});
@@ -47,110 +48,108 @@ class _StreakCalendarState extends State<StreakCalendar> {
       setState(() => _selection = DateUtils.isSameDay(today, day) ? null : day);
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text('Streak calendar', style: text.headlineSmall),
-                ),
-                if (isToday)
-                  const SizedBox(height: 48)
-                else
-                  TextButton(
-                    onPressed: () => select(today),
-                    child: const Text('TODAY'),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
+    final calendar = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              IconButton(
-                tooltip: 'Previous month',
-                onPressed: year == 1 && month == 1
-                    ? null
-                    : () => select(DateTime(year, month, 0)),
-                icon: const Icon(Icons.chevron_left_rounded),
+              Semantics(
+                header: true,
+                child: Text('Streak calendar', style: text.headlineSmall),
               ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      strings.formatMonthYear(selected),
-                      textAlign: TextAlign.center,
-                      style: text.titleMedium,
-                    ),
-                    Text(
-                      summary,
-                      textAlign: TextAlign.center,
-                      style: text.titleSmall?.copyWith(
-                        color: InkColors.muted(context),
-                      ),
-                    ),
-                  ],
+              if (!isToday)
+                TextButton(
+                  onPressed: () => select(today),
+                  child: const Text('TODAY'),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Next month',
-                onPressed: isCurrentMonth
-                    ? null
-                    : () {
-                        final next = DateTime(year, month + 2, 0);
-                        select(next.isAfter(today) ? today : next);
-                      },
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
             ],
           ),
-          const SizedBox(height: 12),
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: Text(
-                      strings.narrowWeekdays[(strings.firstDayOfWeekIndex + i) %
-                          7],
-                      style: text.labelMedium?.copyWith(
-                        color: InkColors.muted(context),
-                      ),
-                      textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'Previous month',
+              onPressed: year == 1 && month == 1
+                  ? null
+                  : () => select(DateTime(year, month, 0)),
+              icon: const Icon(Icons.chevron_left_rounded),
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    strings.formatMonthYear(selected),
+                    textAlign: TextAlign.center,
+                    style: text.titleMedium,
+                  ),
+                  Text(
+                    summary,
+                    textAlign: TextAlign.center,
+                    style: text.titleSmall?.copyWith(
+                      color: InkColors.muted(context),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          for (var week = 1 - offset; week <= days; week += 7)
-            Row(
-              children: [
-                for (var day = week; day < week + 7; day++)
-                  Expanded(
-                    child: day < 1 || day > days
-                        ? const SizedBox.shrink()
-                        : _Day(
-                            date: DateTime(year, month, day),
-                            xp: activity[day - 1],
-                            selected: day == selected.day,
-                            onSelect: isCurrentMonth && day > today.day
-                                ? null
-                                : select,
-                          ),
+            IconButton(
+              tooltip: 'Next month',
+              onPressed: isCurrentMonth
+                  ? null
+                  : () {
+                      final next = DateTime(year, month + 2, 0);
+                      select(next.isAfter(today) ? today : next);
+                    },
+              icon: const Icon(Icons.chevron_right_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              for (var i = 0; i < 7; i++)
+                Expanded(
+                  child: Text(
+                    strings.narrowWeekdays[(strings.firstDayOfWeekIndex + i) %
+                        7],
+                    style: text.labelMedium?.copyWith(
+                      color: InkColors.muted(context),
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-              ],
-            ),
-          const SizedBox(height: 8),
-          Semantics(
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (var week = 1 - offset; week <= days; week += 7)
+          Row(
+            children: [
+              for (var day = week; day < week + 7; day++)
+                Expanded(
+                  child: day < 1 || day > days
+                      ? const SizedBox.shrink()
+                      : _Day(
+                          date: DateTime(year, month, day),
+                          xp: activity[day - 1],
+                          selected: day == selected.day,
+                          onSelect: isCurrentMonth && day > today.day
+                              ? null
+                              : select,
+                        ),
+                ),
+            ],
+          ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Semantics(
             liveRegion: true,
             child: Row(
               children: [
@@ -172,6 +171,29 @@ class _StreakCalendarState extends State<StreakCalendar> {
                 ),
               ],
             ),
+          ),
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            left: 16,
+            right: 16,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: InkColors.line(context), width: 2),
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+          // Keep 48 dp-wide targets on the seven-column grid at 360 dp.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: calendar,
           ),
         ],
       ),
@@ -208,15 +230,20 @@ class _Day extends StatelessWidget {
         child: ExcludeSemantics(
           child: Center(
             child: Container(
-              width: 40,
-              height: 40,
-              margin: const EdgeInsets.symmetric(vertical: 4),
+              width: 36,
+              height: 36,
+              margin: const EdgeInsets.symmetric(vertical: 6),
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: active ? InkColors.orange : null,
                 border: selected
-                    ? Border.all(color: InkColors.text(context), width: 2)
+                    ? Border.all(
+                        color: active && !MediaQuery.highContrastOf(context)
+                            ? lipFor(InkColors.orange)
+                            : InkColors.text(context),
+                        width: 2,
+                      )
                     : null,
               ),
               child: FittedBox(
@@ -225,7 +252,7 @@ class _Day extends StatelessWidget {
                   strings.formatDecimal(date.day),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: active
-                        ? const Color(0xff522000)
+                        ? accentLabel(context, InkColors.orange)
                         : available
                         ? InkColors.text(context)
                         : InkColors.muted(context),

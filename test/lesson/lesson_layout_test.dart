@@ -131,6 +131,34 @@ void main() {
     });
   }
 
+  testWidgets('choices stay near the prompt and hints underline words only', (
+    tester,
+  ) async {
+    final phrase = course.lessons.first.items.first;
+    await open(tester, phrase, mode: LessonMode.normal);
+    final prompt = find.text('Un café, por favor.');
+    final choices = find.byType(AnswerOption);
+    expect(choices.first.hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(choices.first).dy - tester.getBottomLeft(prompt).dy,
+      lessThanOrEqualTo(105),
+    );
+
+    final underlined = <String>[];
+    final plain = <String>[];
+    final span = tester.widget<Text>(prompt).textSpan!;
+    expect(span.toPlainText(), phrase.target);
+    span.visitChildren((part) {
+      if (part case TextSpan(:final text?, :final style)) {
+        (style?.decoration == TextDecoration.underline ? underlined : plain)
+            .add(text);
+      }
+      return true;
+    });
+    expect(underlined, ['Un', 'café', 'por', 'favor']);
+    expect(plain.join(), ' ,  .');
+  });
+
   testWidgets(
     'the progress rail, word bank and input switch fit above navigation',
     (tester) async {
@@ -138,8 +166,8 @@ void main() {
       final progress = find.byType(LessonProgress);
       final exit = find.widgetWithIcon(IconButton, Icons.close_rounded);
       expectTarget(tester, exit);
-      expect(tester.getRect(exit), const Rect.fromLTWH(8, 26, 48, 48));
-      expect(tester.getRect(progress), const Rect.fromLTWH(64, 42, 212, 16));
+      expect(tester.getRect(exit), const Rect.fromLTWH(6, 35.5, 48, 48));
+      expect(tester.getRect(progress), const Rect.fromLTWH(60, 52, 216, 15));
       expect(tester.getSemantics(progress).value, '0%');
 
       final keyboard = find.byTooltip('Use keyboard');

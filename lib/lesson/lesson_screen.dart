@@ -10,6 +10,7 @@ import 'package:senda/core/model.dart';
 import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
+import 'package:senda/ui/src/foundation.dart' show nunito;
 
 import 'answer.dart';
 import 'lesson_session.dart';
@@ -282,18 +283,17 @@ class _LessonHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 2, 16, 10),
+    padding: const EdgeInsets.fromLTRB(6, 11.5, 16, 10),
     child: Row(
       children: [
         IconButton(
           tooltip: 'Exit lesson',
           icon: const Icon(Icons.close_rounded),
           color: InkColors.muted(context),
-          padding: const EdgeInsets.all(4),
-          iconSize: 40,
+          iconSize: 26,
           onPressed: onExit,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         Expanded(child: LessonProgress(progress: progress)),
         const SizedBox(width: 16),
         if (seconds case final remaining?) ...[
@@ -309,13 +309,7 @@ class _LessonHeader extends StatelessWidget {
         ] else
           Semantics(
             label: 'Unlimited attempts',
-            child: const Row(
-              children: [
-                SendaIcon(Glyph.energy, size: 26),
-                SizedBox(width: 3),
-                SendaIcon(Glyph.infinity, size: 23),
-              ],
-            ),
+            child: const EnergyBadge(width: 52),
           ),
       ],
     ),

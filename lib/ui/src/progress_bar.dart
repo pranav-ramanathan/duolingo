@@ -22,7 +22,7 @@ class LessonProgress extends StatelessWidget {
       child: ClipRRect(
         borderRadius: _pill,
         child: SizedBox(
-          height: 16,
+          height: 15,
           width: double.infinity,
           child: ColoredBox(
             color: InkColors.line(context),

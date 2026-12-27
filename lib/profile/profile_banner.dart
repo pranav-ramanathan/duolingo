@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:senda/app/system_bars.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/ui/kit.dart';
 
@@ -9,32 +11,39 @@ class ProfileBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final night = Theme.of(context).brightness == Brightness.dark;
-    return CustomPaint(
-      painter: _Hills(night),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          const SizedBox(
-            width: double.infinity,
-            height: 176,
-            child: Center(child: SendaFox(size: 172, pose: FoxPose.wave)),
-          ),
-          PositionedDirectional(
-            top: 12,
-            end: 16,
-            child: IconButton.filled(
-              tooltip: 'Settings',
-              onPressed: openSettings,
-              style: IconButton.styleFrom(
-                fixedSize: const Size.square(48),
-                foregroundColor: InkColors.text(context),
-                backgroundColor: InkColors.surface(context),
+    final brightness = Theme.of(context).brightness;
+    final topInset = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: systemBarsFor(brightness),
+      child: CustomPaint(
+        painter: _Hills(brightness == Brightness.dark, topInset),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: const SizedBox(
+                width: double.infinity,
+                height: 176,
+                child: Center(child: SendaFox(size: 172, pose: FoxPose.wave)),
               ),
-              icon: const Icon(Icons.settings_outlined, size: 26),
             ),
-          ),
-        ],
+            PositionedDirectional(
+              top: topInset + 12,
+              end: 16,
+              child: IconButton.filled(
+                tooltip: 'Settings',
+                onPressed: openSettings,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(48),
+                  foregroundColor: InkColors.text(context),
+                  backgroundColor: InkColors.surface(context),
+                ),
+                icon: const Icon(Icons.settings_outlined, size: 26),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -42,14 +51,15 @@ class ProfileBanner extends StatelessWidget {
 
 /// A daylight valley or a moonlit one, with the fox on the near ridge.
 class _Hills extends CustomPainter {
-  const _Hills(this.night);
+  const _Hills(this.night, this.topInset);
 
   final bool night;
+  final double topInset;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    final h = size.height;
+    final h = size.height - topInset;
     final sky = night ? const Color(0xff243364) : const Color(0xff9fe1ff);
     final paint = Paint();
     void draw(Path path, Color color) =>
@@ -58,6 +68,7 @@ class _Hills extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, paint..color = sky);
+    canvas.translate(0, topInset);
     final sun = Offset(w * .16, 44);
     canvas.drawCircle(sun, 26, paint..color = const Color(0x35ffffff));
     canvas.drawCircle(
@@ -164,5 +175,6 @@ class _Hills extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Hills oldDelegate) => oldDelegate.night != night;
+  bool shouldRepaint(_Hills oldDelegate) =>
+      oldDelegate.night != night || oldDelegate.topInset != topInset;
 }

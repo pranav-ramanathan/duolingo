@@ -123,7 +123,7 @@ void main() {
         expect(tester.getSize(find.byKey(_node)), const Size(88, 80));
         expect(
           tester.getSize(find.byType(LessonProgress)),
-          const Size(330, 16),
+          const Size(330, 15),
         );
         expect(tester.getSize(find.byType(WordTile)), const Size(48, 48));
         expect(tester.getSize(find.byType(AnswerOption)), const Size(330, 60));

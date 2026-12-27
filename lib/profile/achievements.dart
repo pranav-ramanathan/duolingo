@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/ui/kit.dart';
+import 'package:senda/ui/src/foundation.dart' show accentLabel;
 
 import 'profile_sheet.dart';
 
@@ -346,7 +347,7 @@ class _Medallion extends StatelessWidget {
                   award.earned ? Icons.check_rounded : Icons.lock_rounded,
                   size: size * .21,
                   color: award.earned
-                      ? const Color(0xff153f00)
+                      ? accentLabel(context, InkColors.green)
                       : InkColors.text(context),
                 ),
               ),
