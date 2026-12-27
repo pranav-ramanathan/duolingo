@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Run the same host checks locally and in CI."""
+
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def run(*command):
+    print("+", *command, flush=True)
+    result = subprocess.run(command)
+    if result.returncode:
+        sys.exit(result.returncode)
+
+
+def lint_profile():
+    # Inspect the checked-in profile without running the AVD provisioning tool.
+    source = Path("verification/device/GalaxyS24.java")
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", source.read_text(), flags=re.DOTALL)
+    statements = [line.strip() for line in code.splitlines()]
+    expected = [
+        'static final String NAME = "Duolingo_Galaxy_S24";',
+        'static final String PROFILE = "duolingo_galaxy_s24";',
+        "panel.setXDimension(1080);",
+        "panel.setYDimension(2340);",
+        "panel.setDiagonalLength(6.2);",
+        "panel.setPixelDensity(Density.XXHIGH);",
+        "hw.setButtonType(ButtonType.SOFT);",
+    ]
+    for statement in expected:
+        key = re.split(r"[=(]", statement, maxsplit=1)[0].strip()
+        if [line for line in statements if line.startswith(key)] != [statement]:
+            sys.exit(f"{source}: expected exactly one setting: {statement}")
+    print("S24 profile source lint passed.", flush=True)
+
+
+if __name__ == "__main__":
+    # Python 3.12+ also fails discovery when a suite contains zero tests.
+    if sys.version_info < (3, 12):
+        sys.exit("Use Python 3.12 or later to run verification.")
+    os.chdir(Path(__file__).resolve().parents[1])
+    os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", TZ="UTC")
+    run("node", "tools/verify/vendor.mjs")
+    lint_profile()
+    for suite in ("visual", "performance"):
+        run(sys.executable, "-m", "unittest", "discover", "-s", f"verification/{suite}", "-v")
