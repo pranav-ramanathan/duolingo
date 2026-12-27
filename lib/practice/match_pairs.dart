@@ -130,7 +130,8 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
             : Column(
                 children: [
                   _timerBar(),
-                  Expanded(child: LayoutBuilder(builder: _board)),
+                  Expanded(child: _board()),
+                  _statusBar(),
                 ],
               ),
       ),
@@ -141,38 +142,107 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
     final time =
         '${_remaining ~/ 60}:${(_remaining % 60).toString().padLeft(2, '0')}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(6, 11.5, 15, 0),
       child: Row(
         children: [
           IconButton(
             tooltip: 'Close challenge',
-            icon: Icon(
-              Icons.close_rounded,
-              size: 32,
-              color: InkColors.muted(context),
-            ),
+            padding: const EdgeInsets.fromLTRB(4, 4.5, 4, 3.5),
+            iconSize: 40,
+            icon: const Icon(Icons.close_rounded),
+            color: InkColors.muted(context),
             onPressed: () => Navigator.pop(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Expanded(
-            child: LessonProgress(
-              progress: _round.matched.length / _round.total,
+            child: SizedBox(
+              height: 15,
+              child: LessonProgress(
+                progress: _round.matched.length / _round.total,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          const SendaIcon(Glyph.timer, size: 24),
-          const SizedBox(width: 4),
+          const SizedBox(width: 10),
+          SendaIcon(Glyph.timer, size: _snap(22.5)),
+          const SizedBox(width: 3),
           Semantics(
-            label: '$_remaining seconds left',
+            label: _remaining == 1
+                ? '1 second left'
+                : '$_remaining seconds left',
             excludeSemantics: true,
-            child: Text(time, style: Theme.of(context).textTheme.titleMedium),
+            child: Text(
+              time,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _board(BuildContext context, BoxConstraints box) {
+  // Snap the row pitch to prevent fractional pixels accumulating over five rows.
+  double _snap(double dp) {
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return (dp * ratio).round() / ratio;
+  }
+
+  Color get _ink =>
+      Theme.of(context).brightness == Brightness.light &&
+          !MediaQuery.highContrastOf(context)
+      ? const Color(0xFF4B4B4B)
+      : InkColors.text(context);
+
+  Widget _board() {
+    final text = Theme.of(context).textTheme;
+    return CustomScrollView(
+      key: ObjectKey(_round.targets),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(15.5, 6.75, 15.5, 10.25),
+            child: Text(
+              'Tap the matching pairs',
+              style: text.titleLarge?.copyWith(
+                fontSize: 22,
+                letterSpacing: -0.22,
+                color: _ink,
+              ),
+            ),
+          ),
+        ),
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final (i, phrase) in _round.targets.indexed) ...[
+                  if (i > 0) const SizedBox(height: 15),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: _tile(phrase, target: true)),
+                        SizedBox(width: _snap(22.5)),
+                        Expanded(
+                          child: _tile(_round.translations[i], target: false),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _statusBar() {
     final text = Theme.of(context).textTheme;
     final status = switch (_round.streak) {
       _ when _round.mismatch.isNotEmpty => 'Try again',
@@ -180,58 +250,33 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
       0 => 'Find the translation',
       final count => '$count in a row',
     };
-    return SingleChildScrollView(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: box.maxHeight),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Tap the matching pairs', style: text.headlineMedium),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Column(
-                  children: [
-                    for (final (i, phrase) in _round.targets.indexed) ...[
-                      if (i > 0) const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(child: _tile(phrase, target: true)),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: _tile(_round.translations[i], target: false),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      status,
-                      textAlign: TextAlign.center,
-                      style: text.titleMedium,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${_round.matched.length} of ${_round.total} pairs  ·  ${_round.xp} XP',
-                    style: text.bodyMedium?.copyWith(
-                      color: InkColors.muted(context),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ],
+    return Container(
+      margin: const EdgeInsets.fromLTRB(15, 0, 15, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      constraints: const BoxConstraints(minHeight: 45),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: InkColors.line(context),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              status,
+              textAlign: TextAlign.center,
+              style: text.titleMedium,
+            ),
           ),
-        ),
+          Text(
+            '${_round.matched.length} of ${_round.total} pairs  ·  ${_round.xp} XP',
+            style: text.bodyMedium?.copyWith(height: 1.25),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
@@ -242,7 +287,8 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
     final matched = _round.matched.contains(phrase.id);
     final selected = _round.selection == tile;
     final wrong = _round.mismatch.contains(tile);
-    final line = InkColors.line(context);
+    final line = controlLine(context);
+    final depth = _snap(1.75);
     final accent = matched
         ? InkColors.green
         : selected
@@ -260,21 +306,27 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
           ? 'Try again'
           : null,
       onTap: matched ? null : () => _pick(tile),
-      minHeight: 68,
+      minHeight: _snap(67.5),
+      radius: const BorderRadius.all(Radius.circular(15)),
       fill: accent == line
           ? surface
           : Color.alphaBlend(accent.withValues(alpha: .14), surface),
       border: accent,
       lip: accent,
-      depth: matched ? 0 : 3,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      depth: matched ? 0 : depth,
+      insets: EdgeInsets.only(top: matched ? depth : 0),
+      padding: const EdgeInsets.all(8),
       child: Center(
         heightFactor: 1,
         child: Text(
           label,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: matched ? InkColors.muted(context) : InkColors.text(context),
+            fontSize: 16.5,
+            height: 1.25,
+            fontWeight: FontWeight.w500,
+            fontVariations: const [FontVariation.weight(500)],
+            color: matched ? InkColors.muted(context) : _ink,
             decoration: matched ? TextDecoration.lineThrough : null,
           ),
         ),
