@@ -27,14 +27,15 @@ void main() {
     await font.load();
   });
 
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<LearningState> launch(
     WidgetTester tester, {
     bool dark = false,
     double scale = 1,
   }) async {
-    SharedPreferences.setMockInitialValues({});
     final state = await LearningState.load(bundle: bundle);
-    await state.configure(dark: dark);
+    if (dark) await state.configure(dark: true);
     tester.view
       ..devicePixelRatio = 3
       ..physicalSize = const Size(1080, 2340)
@@ -57,6 +58,21 @@ void main() {
     );
     await tester.pumpAndSettle();
     return state;
+  }
+
+  Future<void> answerStoryQuestions(WidgetTester tester) async {
+    for (final (turns, answer) in [
+      (2, 'Her train leaves soon.'),
+      (3, 'It has a white star.'),
+      (5, 'Under Ana'),
+    ]) {
+      for (var i = 0; i < turns; i++) {
+        await tapText(tester, 'CONTINUE');
+      }
+      await tapText(tester, answer);
+      await tapText(tester, 'CHECK');
+      expect(find.text('Correct!'), findsOneWidget);
+    }
   }
 
   testWidgets(
@@ -83,6 +99,10 @@ void main() {
         expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
         expect(tester.getSemantics(button).flagsCollection.isButton, isTrue);
       }
+      expect(
+        tester.getBottomLeft(find.bySemanticsLabel('Match Pairs')).dy,
+        lessThan(tester.getTopLeft(find.byTooltip('Practice')).dy),
+      );
       await tapText(tester, 'Stories');
       expect(find.text('0 of 12 complete'), findsOneWidget);
       expect(find.text('¿Dónde estoy?'), findsNothing);
@@ -93,18 +113,7 @@ void main() {
       );
       await tapIcon(tester, 'Play line 1 slowly');
       expect(host.requests.last['rate'], .7);
-      for (final (turns, answer) in [
-        (2, 'Her train leaves soon.'),
-        (3, 'It has a white star.'),
-        (5, 'Under Ana'),
-      ]) {
-        for (var i = 0; i < turns; i++) {
-          await tapText(tester, 'CONTINUE');
-        }
-        await tapText(tester, answer);
-        await tapText(tester, 'CHECK');
-        expect(find.text('Correct!'), findsOneWidget);
-      }
+      await answerStoryQuestions(tester);
       expect(state.xp, 10);
       await tapText(tester, 'FINISH');
       expect(find.text('3 of 3 correct'), findsOneWidget);
@@ -124,10 +133,15 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await (await SharedPreferences.getInstance()).reload();
-      final restored = await LearningState.load(bundle: bundle);
-      addTearDown(restored.dispose);
+      final restored = await launch(tester);
       expect(restored.completedRoleplays, {'library/story-01'});
-      await restored.completeRoleplay('library/story-01');
+      await tapIcon(tester, 'Practice');
+      await tapText(tester, 'Stories');
+      expect(find.text('1 of 12 complete'), findsOneWidget);
+      await tapText(tester, 'La maleta azul');
+      await answerStoryQuestions(tester);
+      await tapText(tester, 'FINISH');
+      expect(find.text('XP already earned'), findsOneWidget);
       expect(restored.todayXp, 20);
       expect(restored.goalProgress, 1);
       expect(restored.onboarded, isTrue);

@@ -10,6 +10,8 @@ part 'course.dart';
 part 'progress.dart';
 part 'storage.dart';
 
+typedef StreakRepair = ({DateTime missedDay, int restoredStreak});
+
 class LearningState extends ChangeNotifier {
   LearningState._(Course course, this._now, this._preferences)
     : courses = List.unmodifiable([course]),
@@ -48,6 +50,9 @@ class LearningState extends ChangeNotifier {
   final DateTime Function() _now;
   final _days = SplayTreeMap<int, _Day>();
   final _freezePurchases = <int>[];
+  // Claim month -> missed day. Real study after a clock change counts, but
+  // never refunds a freeze or makes a spent repair available again.
+  final _repairs = <(int, int), int>{};
   int _lastSeen;
 
   final SharedPreferences? _preferences;
@@ -93,6 +98,7 @@ class LearningState extends ChangeNotifier {
   int get xp => _days.values.fold(0, (sum, day) => sum + day.xp);
   int xpOn(DateTime date) => _days[_dayNumber(date)]?.xp ?? 0;
   int get todayXp => _days[_today]?.xp ?? 0;
+  bool get studiedToday => _days[_today]?.frozen == false;
   int get lessonsToday => _days[_today]?.lessons ?? 0;
   int get perfectToday => _days[_today]?.perfect ?? 0;
   double get goalProgress => min(1.0, todayXp / goal);
@@ -254,6 +260,9 @@ class LearningState extends ChangeNotifier {
     final pending = <int>[];
     var skipped = last + 1;
     for (final purchased in _freezePurchases) {
+      while (_isRepaired(skipped)) {
+        skipped++;
+      }
       if (skipped >= today || purchased >= skipped) break;
       pending.add(skipped++);
     }
@@ -265,15 +274,54 @@ class LearningState extends ChangeNotifier {
 
   int get streak {
     final today = _today;
-    var cursor = _days.containsKey(today)
-        ? today
-        : today - 1 - _pendingFreezes(today).length;
+    return _streakThrough(
+      _days.containsKey(today) ? today : today - 1,
+      _pendingFreezes(today),
+    );
+  }
+
+  int _streakThrough(int cursor, List<int> pending) {
     var count = 0;
-    while (_days.containsKey(cursor)) {
-      if (!_days[cursor]!.frozen) count++;
+    while (true) {
+      final day = _days[cursor];
+      if (day != null) {
+        if (!day.frozen) count++;
+      } else if (!_isRepaired(cursor) && !pending.contains(cursor)) {
+        return count;
+      }
       cursor--;
     }
-    return count;
+  }
+
+  // Only yesterday can be repaired, so the claim was on the following date.
+  bool _isRepaired(int day) => _repairs[_monthOf(day + 1)] == day;
+
+  bool get streakRepairUsedThisMonth => _repairs.containsKey(_monthOf(_today));
+  StreakRepair? get streakRepair => _repairFor(_today);
+
+  StreakRepair? _repairFor(int today) {
+    final yesterday = today - 1;
+    if (_days.containsKey(yesterday) || _repairs.containsKey(_monthOf(today))) {
+      return null;
+    }
+    final pending = _pendingFreezes(today);
+    if (pending.contains(yesterday)) return null;
+    final previous = _streakThrough(yesterday - 1, pending);
+    if (previous == 0) return null;
+    final date = _civilDate(yesterday);
+    return (
+      missedDay: DateTime(date.year, date.month, date.day),
+      restoredStreak: previous + (_days[today]?.frozen == false ? 1 : 0),
+    );
+  }
+
+  Future<bool> repairStreak(StreakRepair offer) async {
+    final today = _today;
+    if (_repairFor(today) != offer) return false;
+    _applyFreezes(today);
+    _repairs[_monthOf(today)] = today - 1;
+    await _commit();
+    return true;
   }
 
   bool _applyFreezes(int today) {

@@ -44,6 +44,9 @@ Future<void> completeRoleplay(String id, {int xp = 10})
 List<Phrase> get dueItems
 bool get saveFailed
 int xpOn(DateTime date)
+bool get studiedToday, streakRepairUsedThisMonth
+StreakRepair? get streakRepair // ({DateTime missedDay, int restoredStreak})
+Future<bool> repairStreak(StreakRepair offer)
 int get streakFreezes
 static const int freezeCost = 50
 static const int maxFreezes = 2
@@ -85,6 +88,14 @@ or a passed checkpoint. Earlier, current and out-of-range units leave the
 path unchanged. Earlier lessons remain playable and earn credit only when
 studied. The optional unit ID lives in course progress alongside actual lesson
 completions. Older saves without it resume at the first unfinished lesson.
+
+One free repair is available per local calendar month. After automatic freezes,
+only an uncovered yesterday that reconnects to earlier study is eligible.
+The offer includes today's study if present. Confirm the current offer to
+bridge the gap without adding activity, XP, a streak day or quest progress.
+The confirmation month pays for the repair, even on the first of a month.
+Duplicate and stale offers return false. Studying on a repaired date after
+travel counts as real activity and leaves the repair spent.
 
 If a write fails, `saveFailed` stays true until the next successful write.
 `refreshDay()` retries failed writes. If the device cannot open preferences,

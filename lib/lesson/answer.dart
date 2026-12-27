@@ -35,6 +35,93 @@ String _normalize(String text) => wordsOf(text)
 /// Use the same identity for filtering distractors and comparing answers.
 String answerKey(String text) => _plain(_normalize(text)).replaceAll("'", '');
 
+// Whole words only. A suffix rule for voseo would also excuse accents on
+// nouns or change the person of an unrelated verb.
+const _regionalForms = {
+  'icono': 'ícono',
+  'iconos': 'íconos',
+  'avísame': 'avisame',
+  'bájate': 'bajate',
+  'fíjate': 'fijate',
+  'llévate': 'llevate',
+  'acuerdas': 'acordás',
+  'andas': 'andás',
+  'animas': 'animás',
+  'apuntas': 'apuntás',
+  'cambias': 'cambiás',
+  'confirmas': 'confirmás',
+  'dices': 'decís',
+  'encargas': 'encargás',
+  'envías': 'enviás',
+  'eres': 'sos',
+  'escuchas': 'escuchás',
+  'guardas': 'guardás',
+  'hablas': 'hablás',
+  'haces': 'hacés',
+  'llamas': 'llamás',
+  'llevas': 'llevás',
+  'mandas': 'mandás',
+  'necesitas': 'necesitás',
+  'opinas': 'opinás',
+  'oyes': 'oís',
+  'pareces': 'parecés',
+  'pasas': 'pasás',
+  'piensas': 'pensás',
+  'prestas': 'prestás',
+  'puedes': 'podés',
+  'quieres': 'querés',
+  'recomiendas': 'recomendás',
+  'recuerdas': 'recordás',
+  'sumas': 'sumás',
+  'tienes': 'tenés',
+  'tocas': 'tocás',
+  'usas': 'usás',
+  'vienes': 'venís',
+  'vives': 'vivís',
+};
+
+// The course also uses some of these words as nouns and third-person
+// verbs, e.g. "el recibo de compra" and "la piscina abre".
+const _initialCommands = {
+  'abre': 'abrí',
+  'baja': 'bajá',
+  'busca': 'buscá',
+  'compra': 'comprá',
+  'cruza': 'cruzá',
+  'disculpa': 'disculpá',
+  'dobla': 'doblá',
+  'gira': 'girá',
+  'haz': 'hacé',
+  'localiza': 'localizá',
+  'perdona': 'perdoná',
+  'pulsa': 'pulsá',
+  'toma': 'tomá',
+};
+
+// Preserve the learner's valid regional words in a correction, even when
+// another word in the same answer really is missing an accent.
+String _regionalSpelling(String spelling, List<String> input) {
+  var index = 0;
+  return spelling.replaceAllMapped(_word, (match) {
+    final word = match[0]!;
+    final i = index++;
+    if (i >= input.length) return word;
+    final typed = input[i];
+    final target = word.toLowerCase();
+    if (_regionalForms[target] == typed ||
+        _regionalForms[typed] == target ||
+        (i == 0 &&
+            !spelling.contains('?') &&
+            (_initialCommands[target] == typed ||
+                _initialCommands[typed] == target))) {
+      return word[0] == target[0]
+          ? typed
+          : typed[0].toUpperCase() + typed.substring(1);
+    }
+    return word;
+  });
+}
+
 typedef _Change = ({int from, int until, int target, int end});
 
 /// Align whole words by longest common subsequence. A replacement can span
@@ -123,24 +210,40 @@ class Answer {
   }) {
     final typed = _normalize(submitted);
     final plain = _plain(typed);
+    final input = typed.split(' ');
     final spellings = [expected, ...alternatives];
+    Answer? regional;
     Answer? close;
     for (final spelling in spellings) {
       final standard = _normalize(spelling);
       if (standard.isEmpty) continue;
       if (typed == standard) {
-        return Answer._(submitted, spelling, true, null);
+        return Answer._(submitted, spelling, true, null, spanish: spanish);
       }
-      final target = _plain(standard);
+      if (regional != null) continue;
+      final model = spanish ? _regionalSpelling(spelling, input) : spelling;
+      final normalized = model == spelling ? standard : _normalize(model);
+      if (typed == normalized) {
+        regional = Answer._(submitted, model, true, null);
+        continue;
+      }
+      final target = _plain(normalized);
       if (plain == target) {
-        close = Answer._(submitted, spelling, true, 'Watch the accents');
+        close = Answer._(submitted, model, true, 'Watch the accents');
       } else if (plain.replaceAll("'", '') == target.replaceAll("'", '') ||
           plain == target.replaceAll("'", ' ')) {
-        close ??= Answer._(submitted, spelling, true, 'Watch the apostrophe');
+        close ??= Answer._(submitted, model, true, 'Watch the apostrophe');
       }
     }
-    return close ??
-        Answer._(submitted, expected, false, null, spanish: spanish);
+    return regional ??
+        close ??
+        Answer._(
+          submitted,
+          spanish ? _regionalSpelling(expected, input) : expected,
+          false,
+          null,
+          spanish: spanish,
+        );
   }
 
   String get explanation {

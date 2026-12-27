@@ -27,6 +27,81 @@ void main() {
     expect(Answer.grade('cafe\u0301', 'café').note, isNull);
   });
 
+  test('gives regional Spanish spellings and verb forms full credit', () {
+    for (final (typed, expected) in [
+      ('Buscá el ícono del micrófono.', 'Busca el icono del micrófono.'),
+      ('Localiza el icono del micrófono.', 'Localiza el ícono del micrófono.'),
+      ('¿Qué talla usás?', '¿Qué talla usas?'),
+      ('¿Qué talle usas?', '¿Qué talle usás?'),
+      ('¿Cómo te llamás?', '¿Cómo te llamas?'),
+      ('Avisame si cambia el pronóstico.', 'Avísame si cambia el pronóstico.'),
+      ('Avísame si el pronóstico cambia.', 'Avisame si el pronóstico cambia.'),
+      ('¿Me podés enviar la dirección?', '¿Me puedes enviar la dirección?'),
+      ('¿Vivís por aquí?', '¿Vives por aquí?'),
+      ('¿Me enviás la dirección?', '¿Me envías la dirección?'),
+    ]) {
+      final answer = Answer.grade(typed, expected);
+      expect(answer.correct, isTrue, reason: typed);
+      expect(answer.note, isNull, reason: typed);
+      expect(answer.changedWords, isEmpty, reason: typed);
+      expect(answer.correction, isNull, reason: typed);
+    }
+  });
+
+  test('only flags the missing accent alongside a valid regional form', () {
+    final answer = Answer.grade(
+      'BUSCA\u0301 el i\u0301cono del microfono.',
+      'Busca el icono del micrófono.',
+    );
+    expect(answer.correct, isTrue);
+    expect(answer.note, 'Watch the accents');
+    expect(answer.changedWords, {4});
+    final correction = answer.correction!;
+    expect(
+      answer.expected.substring(correction.start, correction.end),
+      'micrófono',
+    );
+    expect(Answer.grade('Que talla usás', '¿Qué talla usas?').changedWords, {
+      0,
+    });
+    expect(
+      Answer.grade('Podes repetirlo', '¿Podés repetirlo?').note,
+      'Watch the accents',
+    );
+  });
+
+  test('keeps alternatives, language and verb agreement distinct', () {
+    final exact = Answer.grade(
+      'Vivís cerca',
+      '¿Vives cerca?',
+      alternatives: ['¡Vivís cerca!'],
+    );
+    expect(exact.expected, '¡Vivís cerca!');
+    expect(Answer.grade('Vivís', 'Vives', spanish: false).correct, isFalse);
+    for (final wrong in [
+      '¿Me puede enviar la dirección?',
+      '¿Me podés enviar las direcciones?',
+      '¿No me podés enviar la dirección?',
+      '¿Me podéis enviar la dirección?',
+    ]) {
+      expect(
+        Answer.grade(wrong, '¿Me puedes enviar la dirección?').correct,
+        isFalse,
+        reason: wrong,
+      );
+    }
+    expect(Answer.grade('La tienda abrí', 'La tienda abre').correct, isFalse);
+    expect(
+      Answer.grade('¿Abrí la tienda?', '¿Abre la tienda?').correct,
+      isFalse,
+    );
+    final mistake = Answer.grade(
+      '¿Me podés enviar las direcciones?',
+      '¿Me puedes enviar la dirección?',
+    );
+    expect(mistake.changedWords, {3, 4});
+  });
+
   test('distinguishes Spanish ñ and explains gender and vowel changes', () {
     final enye = Answer.grade('Manana', 'Mañana');
     expect(enye.correct, isFalse);

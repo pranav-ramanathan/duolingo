@@ -136,7 +136,11 @@ void main() {
       expect(host.stops, 1);
       await host.complete(tester, 0);
       expect(find.text('PLAY'), findsOneWidget);
+      await tapText(tester, '1×');
+      expect(host.requests, hasLength(1));
+      expect(find.text('PLAY'), findsOneWidget);
       await tapText(tester, 'PLAY');
+      expect(host.requests.last['rate'], .7);
       await tapIcon(tester, 'Replay line');
       await host.complete(tester, 1);
       expect(find.text('PAUSE'), findsOneWidget);

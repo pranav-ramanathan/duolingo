@@ -142,6 +142,16 @@ int _dayNumber(DateTime time) {
       Duration.millisecondsPerDay;
 }
 
+DateTime _civilDate(int day) => DateTime.fromMillisecondsSinceEpoch(
+  day * Duration.millisecondsPerDay,
+  isUtc: true,
+);
+
+(int, int) _monthOf(int day) {
+  final date = _civilDate(day);
+  return (date.year, date.month);
+}
+
 class _Day {
   _Day({this.frozen = false});
 
