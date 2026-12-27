@@ -30,6 +30,7 @@ import java.util.Locale
 internal class SpeechChannel(
     private val activity: Activity,
     messenger: BinaryMessenger,
+    private val spanish: SpanishInput = OfflineSpanish,
 ) : MethodChannel.MethodCallHandler {
     private val main = Handler(Looper.getMainLooper())
     private val channel = MethodChannel(messenger, "dev.pranavr.senda/speech")
@@ -316,13 +317,22 @@ internal class SpeechChannel(
     ) : Request(result, null), RecognitionListener {
         var permissionCode: Int? = null
         private var recognizer: SpeechRecognizer? = null
+        private var cancelSpanish: (() -> Unit)? = null
+        private var providerStarted = false
+
+        private fun hasPermission() =
+            activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+        private fun hasSystemRecognizer() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            try {
+                SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
+            } catch (_: RuntimeException) {
+                false
+            }
 
         override fun start() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return finish()
-            if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED
-            ) return startIfReady()
-            if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) return finish()
+            if (locale.language != "es" && !hasSystemRecognizer()) return finish()
+            if (hasPermission()) return startIfReady()
 
             // Ignore a late permission result after cancellation or replacement.
             val code = 0x5300 + (permissionSequence++ and 0xff)
@@ -332,49 +342,85 @@ internal class SpeechChannel(
         }
 
         fun startIfReady() = runIfCurrent {
-            if (!resumed || permissionCode != null || recognizer != null) return@runIfCurrent
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-                !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity) ||
-                activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
-                PackageManager.PERMISSION_GRANTED ||
-                !acquireFocus(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
-            ) return@runIfCurrent finish()
+            if (!resumed || permissionCode != null || recognizer != null || cancelSpanish != null) {
+                return@runIfCurrent
+            }
+            if (!hasPermission() || !acquireFocus(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)) {
+                return@runIfCurrent finish()
+            }
 
             deadline(20_000)
-            val local = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
-            recognizer = local
-            local.setRecognitionListener(this)
-            local.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
-                putExtra(
-                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
-                )
-                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            })
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !hasSystemRecognizer()) {
+                return@runIfCurrent startSpanish()
+            }
+            try {
+                val local = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+                recognizer = local
+                local.setRecognitionListener(this)
+                local.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+                    putExtra(
+                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+                    )
+                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                })
+            } catch (_: SecurityException) {
+                finish()
+            } catch (_: RuntimeException) {
+                startSpanish()
+            }
+        }
+
+        private fun startSpanish() {
+            if (current !== this || cancelSpanish != null) return
+            if (locale.language != "es" || providerStarted || !resumed || !hasPermission()) return finish()
+            releaseSystem(false)
+            cancelSpanish = spanish.listen(activity.applicationContext) { text ->
+                main.post { finish(text) }
+            }
         }
 
         override fun onResults(results: Bundle?) = runIfCurrent {
+            if (recognizer == null) return@runIfCurrent
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull()?.trim()
             finish(text?.takeIf { it.isNotEmpty() })
         }
 
-        override fun release(successful: Boolean) {
+        private fun releaseSystem(successful: Boolean) {
             val local = recognizer ?: return
             recognizer = null
             if (!successful) runCatching { local.cancel() }
             runCatching { local.destroy() }
         }
 
-        override fun onError(error: Int) = finish()
-        override fun onReadyForSpeech(params: Bundle?) = Unit
-        override fun onBeginningOfSpeech() = Unit
+        override fun release(successful: Boolean) {
+            releaseSystem(successful)
+            cancelSpanish?.invoke()
+            cancelSpanish = null
+        }
+
+        override fun onError(error: Int) = runIfCurrent {
+            if (recognizer == null) return@runIfCurrent
+            when (error) {
+                // A configured but uninstalled Android recognition service can fail to bind.
+                SpeechRecognizer.ERROR_CLIENT,
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+                SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
+                SpeechRecognizer.ERROR_SERVER_DISCONNECTED,
+                SpeechRecognizer.ERROR_SERVER -> startSpanish()
+                else -> finish()
+            }
+        }
+
+        override fun onReadyForSpeech(params: Bundle?) { providerStarted = true }
+        override fun onBeginningOfSpeech() { providerStarted = true }
         override fun onRmsChanged(rmsdB: Float) = Unit
         override fun onBufferReceived(buffer: ByteArray?) = Unit
-        override fun onEndOfSpeech() = Unit
+        override fun onEndOfSpeech() { providerStarted = true }
         override fun onPartialResults(partialResults: Bundle?) = Unit
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
     }

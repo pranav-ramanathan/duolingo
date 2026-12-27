@@ -9,10 +9,20 @@ Stream<LicenseEntry> appLicenses(AssetBundle assets) async* {
     final text = await assets.loadString(asset);
     yield LicenseEntryWithLineBreaks([package], text);
   }
-  const voices = 'assets/licenses/voices.txt';
   final manifest = await AssetManifest.loadFromAssetBundle(assets);
-  if (manifest.listAssets().contains(voices)) {
-    final text = await assets.loadString(voices);
-    yield LicenseEntryWithLineBreaks(['Senda voices'], text);
+  final bundled = manifest.listAssets();
+  for (final (packages, asset) in const [
+    (['Senda voices'], 'assets/licenses/voices.txt'),
+    (
+      ['Vosk Android', 'Vosk Spanish model', 'Java Native Access'],
+      'assets/licenses/offline-speech.txt',
+    ),
+  ]) {
+    if (bundled.contains(asset)) {
+      yield LicenseEntryWithLineBreaks(
+        packages,
+        await assets.loadString(asset),
+      );
+    }
   }
 }
