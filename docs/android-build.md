@@ -1,0 +1,99 @@
+# Build Senda for Android
+
+Senda uses the application ID `dev.pranavr.senda`. It targets Android API 36
+and runs on API 24 or newer. The commands below build an APK on macOS or
+Linux without an emulator or a connected device.
+
+## Prepare a checkout
+
+Use Python 3.9 or newer, Flutter 3.35.3 (Dart 3.9.2) on `PATH`, JDK 21 and
+the Android SDK command-line tools. Set `JAVA_HOME` and `ANDROID_HOME` if
+needed. On macOS the script can find JDK 21 with `/usr/libexec/java_home`
+and uses `~/Library/Android/sdk` by default. The Linux SDK default is
+`~/Android/Sdk`.
+
+From the project root, run
+
+```sh
+scripts/android-build bootstrap
+flutter analyze
+flutter test
+```
+
+Bootstrap installs missing platform tools, API 36, Build Tools 35.0.0 and
+NDK 27.0.12077973 through `cmdline-tools/latest/bin/sdkmanager`. Review
+any SDK license prompts. It then runs `flutter pub get --enforce-lockfile`,
+which generates the machine-specific `android/local.properties`. With an
+existing SDK, Dart analysis and tests only need the locked packages.
+
+Both APK commands include bootstrap. The first build downloads Gradle and
+Android dependencies. The checked-in wrapper verifies the Gradle 8.12 binary
+distribution with its [SHA-256 checksum](https://docs.gradle.org/current/userguide/gradle_wrapper.html#sec:verification).
+No separate Gradle installation is needed.
+
+## Debug
+
+```sh
+scripts/android-build debug
+```
+
+The output is `build/app/outputs/flutter-apk/app-debug.apk`. Android supplies
+the debug signing key. Debug builds and IDE sync leave the release signing
+configuration unloaded, even when signing files are present. Debug and
+profile builds allow internet access for Flutter tooling. The release
+manifest omits that permission and disables Android backup. Speech input
+uses an optional microphone and requires runtime permission. Speech
+services are supplied by the device.
+
+## Release
+
+For an update to an existing distribution, restore the original signing
+directory from a secure backup before building. Android checks the
+[signing identity](https://developer.android.com/studio/publish/app-signing)
+when installing an update. Debug and release builds share the application
+ID and use different keys.
+
+Only for a new signing identity, run
+
+```sh
+scripts/android-build init-signing
+```
+
+This creates `~/.config/senda/release/senda.p12` and a random password in
+`~/.config/senda/release/password`. The key alias is `senda`. Keep the
+directories at mode `0700` and the files at `0600`. Back up both files
+together in encrypted storage, outside the repository. Repeating the
+command checks the existing pair and leaves it intact. An incomplete pair
+requires restoration.
+
+```sh
+scripts/android-build release
+```
+
+Use this command for releases. A direct Gradle or Flutter release build
+fails the signing check. The script validates the private files, clears
+inherited signing permission and sets `SENDA_SIGN_RELEASE` only for its
+release build subprocess. Keep that flag out of shell profiles and IDE
+settings. It carries no password. Gradle also requires a single release
+task and rejects mixed or IDE requests. The release command disables
+Gradle daemon reuse and configuration caching for that build.
+
+The script uses
+[`apksigner`](https://developer.android.com/tools/apksigner) to verify the
+signature and checks that the certificate matches the Senda key. The
+verified APK is `build/app/outputs/flutter-apk/app-release.apk`. Set the
+version and increment the build number after `+` in `pubspec.yaml` for
+each published update.
+
+## Test signing isolation
+
+After bootstrap, run
+
+```sh
+python3 -B android/tests/test_signing.py -v
+```
+
+The tests use a temporary home with synthetic signing files. They check
+the Gradle model for debug and IDE requests, exercise the standalone
+signing check, and simulate the build script's external commands. They
+do not build an APK, use a device or read the developer's release key.
