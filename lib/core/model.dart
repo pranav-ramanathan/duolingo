@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'course.dart';
 part 'progress.dart';
+part 'roleplay_recap.dart';
 part 'storage.dart';
 
 typedef StreakRepair = ({DateTime missedDay, int restoredStreak});
@@ -75,6 +76,7 @@ class LearningState extends ChangeNotifier {
   int _activation = 0;
   bool _switching = false;
   bool _saveFailed = false;
+  bool _replaceBackup = false;
   bool _disposed = false;
 
   String _name = 'Learner';
@@ -160,6 +162,8 @@ class LearningState extends ChangeNotifier {
   Set<String> get legendary => Set.unmodifiable(_progress.legendary);
   Set<String> get claimedChests => Set.unmodifiable(_progress.chests);
   Set<String> get completedRoleplays => Set.unmodifiable(_progress.roleplays);
+  Map<String, RoleplayRecap> get roleplayRecaps =>
+      Map.unmodifiable(_progress.roleplayRecaps);
   Set<String> get mistakes => Set.unmodifiable(
     _progress.cards.keys.where((id) => _progress.cards[id]!.missed),
   );
@@ -250,11 +254,24 @@ class LearningState extends ChangeNotifier {
     await _commit();
   }
 
-  Future<void> completeRoleplay(String id, {int xp = 10}) async {
+  Future<void> completeRoleplay(
+    String id, {
+    int xp = 10,
+    RoleplayRecap? recap,
+  }) async {
     final key = id.trim();
-    if (!_canEdit || key.isEmpty || !_progress.roleplays.add(key)) return;
-    _record(_today, xp);
+    if (!_canEdit || key.isEmpty) return;
+    final first = _progress.roleplays.add(key);
+    if (first) _record(_today, xp);
+    final updated = _progress.rememberRoleplay(key, recap);
+    if (!first && !updated) return;
     await _commit();
+  }
+
+  Future<void> clearRoleplayRecaps() async {
+    if (!_canEdit || _progress.roleplayRecaps.isEmpty) return;
+    _progress.roleplayRecaps.clear();
+    await _commit(replaceBackup: true);
   }
 
   _Day _record(int today, int points) {
@@ -445,11 +462,21 @@ class LearningState extends ChangeNotifier {
     }
   }
 
-  Future<void> _commit() {
+  Future<void> _commit({bool replaceBackup = false}) {
     if (_learners.preferences != null) {
-      final save = Perf.start(PerfOp.modelSave);
-      _writes =
-          _writes?.then((_) => _persist(this, save)) ?? _persist(this, save);
+      final trace = Perf.start(PerfOp.modelSave);
+      Future<void> save() async {
+        // Clearing history must also reach the recovery slot. A failed
+        // first write leaves both writes pending for the next save.
+        _replaceBackup |= replaceBackup;
+        await _persist(this, trace);
+        if (_replaceBackup && !saveFailed) {
+          _replaceBackup = false;
+          await _persist(this);
+        }
+      }
+
+      _writes = _writes?.then((_) => save()) ?? save();
     }
     notifyListeners();
     return _writes ?? Future.value();

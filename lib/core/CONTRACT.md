@@ -48,7 +48,9 @@ Future<void> configure({String? name, int? goal, bool? sound, bool? dark,
 Future<bool> claimChest(String unitId)
 
 // Additional APIs
-Future<void> completeRoleplay(String id, {int xp = 10})
+Future<void> completeRoleplay(String id, {int xp = 10, RoleplayRecap? recap})
+Map<String, RoleplayRecap> get roleplayRecaps
+Future<void> clearRoleplayRecaps()
 List<Phrase> get dueItems
 bool get saveFailed
 int xpOn(DateTime date)
@@ -83,6 +85,26 @@ and its existing save keys. A null name reserves an unreadable profile. Adding
 or switching waits for pending saves and returns false if saving fails.
 On success, follow `activeLearner` and dispose the old state after its screens
 unmount. Callbacks from the previous visit can no longer change progress.
+
+### Conversation recaps
+
+The optional `courses.es.roleplayRecaps` map lives beside `roleplays` in
+each profile. Existing v1 saves load without conversion. Missing or invalid
+details leave the original completion and XP intact. Talk displays a model
+dialogue when only the completion ID is available. Library IDs beginning
+with `library/` do not participate in recaps.
+
+Each completed scene can keep its latest call or chat, up to 36 scenes in
+order of last practice. A retry replaces the recap without recording activity
+or awarding XP twice. The only per-turn data is the zero-based approved
+reply index and three flags for retry, help and model wording. There are at
+most eight turns with indices 0–15. Keep the order of existing turns and
+replies stable when adding Spanish content. Typed text, dictated text,
+recordings and failed answers never enter these records.
+
+`clearRoleplayRecaps()` removes the active learner’s details from both
+alternating save slots. It retains completion IDs, XP and all other progress.
+The usual save failure indicator and retry on resume apply to both writes.
 
 `reviewItems` includes every attempted phrase, with mistakes first and the
 earliest due dates next. `dueItems` includes only mistakes and phrases due
