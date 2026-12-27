@@ -12,16 +12,26 @@ _DART_COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 _XML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _SYSTEM_BARS_RE = re.compile(r"\bSystemUiOverlayStyle\s*(?:\.(?:light|dark)\b|\()")
 _LOAD_STRING_RE = re.compile(r"\brootBundle\s*\.\s*loadString\s*\(([^)]*)\)", re.DOTALL)
-_LARGE_ASSET_RE = re.compile(r"""['"]assets/(?:conversations|course)/[^'"]*['"]""")
+_LARGE_ASSET_RE = re.compile(r"""['"]assets/(?:conversations|course|library)/[^'"]*['"]""")
 _CONST_ASSET_RE = re.compile(
-    r"""(?:const|final)\s+(?:String\s+)?([A-Za-z_]\w*)\s*=\s*['"](assets/(?:conversations|course)/[^'"]*)['"]"""
+    r"""(?:const|final)\s+(?:String\s+)?([A-Za-z_]\w*)\s*=\s*['"](assets/(?:conversations|course|library)/[^'"]*)['"]"""
 )
 _SETUP_ALL_RE = re.compile(r"\bsetUpAll\s*\(")
 _SENDA_PERF_RE = re.compile(r"\bSENDA_PERF\b")
 _RELEASE_GUARD_RE = re.compile(
     r"\bdart\.vm\.product\b|\bkReleaseMode\b|\bkDebugMode\b|\bkProfileMode\b"
-    r"|bool\.fromEnvironment\s*\(\s*['\"]SENDA_PERF['\"]\s*\)"
+    r"|bool\.fromEnvironment\s*\(\s*['\"]SENDA_PERF['\"]"
+    r"(?:\s*,\s*defaultValue\s*:\s*false\s*,?)?\s*\)"
 )
+_PERF_DEFAULT_TRUE_RE = re.compile(
+    r"bool\.fromEnvironment\s*\(\s*['\"]SENDA_PERF['\"][^)]*\bdefaultValue\s*:\s*true\b",
+    re.DOTALL,
+)
+_NETWORK_API_RE = re.compile(
+    r"\b(?:HttpClient|HttpServer|WebSocket|InternetAddress)\b|\bSocket\s*\.\s*connect\b"
+)
+_CONFLICT_MARKER_RE = re.compile(r"^(?:<{7} |={7}$|>{7} )", re.MULTILINE)
+_PUBSPEC_ASSET_LINE_RE = re.compile(r"^\s*(?:-\s*|asset:\s*)(assets/[^\s#]+)")
 _PERF_RECORDER_PATH = "lib/perf/src/recorder.dart"
 
 
@@ -160,9 +170,16 @@ def check_release_and_lint_guards(root: Path) -> list[str]:
 
     for path in _iter_dart_files(root, "lib"):
         rel = path.relative_to(root)
+        cleaned = _strip_preserving_lines(path.read_text(encoding="utf-8"), _DART_COMMENT_RE)
+        default_true = _PERF_DEFAULT_TRUE_RE.search(cleaned)
+        if default_true:
+            line = _line_number(cleaned, default_true.start())
+            violations.append(
+                f"{rel.as_posix()}:{line}: SENDA_PERF must not default to true in release builds"
+            )
+            continue
         if rel.as_posix() == _PERF_RECORDER_PATH:
             continue
-        cleaned = _strip_preserving_lines(path.read_text(encoding="utf-8"), _DART_COMMENT_RE)
         match = _SENDA_PERF_RE.search(cleaned)
         if match and not _RELEASE_GUARD_RE.search(cleaned):
             line = _line_number(cleaned, match.start())
@@ -174,6 +191,125 @@ def check_release_and_lint_guards(root: Path) -> list[str]:
     return violations
 
 
+def check_ci_scripts_and_workflows(root: Path) -> list[str]:
+    """Verify CI scripts and workflows retain required lint, format, analyze, and test gates."""
+    violations: list[str] = []
+
+    check_app = root / "scripts/check-app"
+    if check_app.is_file():
+        lines = [
+            line.strip()
+            for line in check_app.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        for required in (
+            "verification/lint_invariants.py",
+            "flutter pub get --enforce-lockfile",
+            "flutter analyze --no-pub",
+            "flutter test --no-pub",
+        ):
+            if not any(required in line for line in lines):
+                violations.append(f"scripts/check-app: missing '{required}' enforcement")
+
+    verify_script = root / "scripts/verify"
+    if not verify_script.is_file():
+        violations.append("scripts/verify: missing verify script")
+    else:
+        verify_text = verify_script.read_text(encoding="utf-8")
+        for required in (
+            "tools/verify/vendor.mjs",
+            "verification/lint_invariants.py",
+            "verification/test_lint_invariants.py",
+        ):
+            if required not in verify_text:
+                violations.append(f"scripts/verify: missing '{required}' invocation")
+
+    for wf_rel, expected_cmd in (
+        (".github/workflows/verify.yml", "./scripts/verify"),
+        (".github/workflows/android.yml", "./scripts/check-app"),
+    ):
+        wf = root / wf_rel
+        if not wf.is_file():
+            violations.append(f"{wf_rel}: missing workflow file")
+        elif expected_cmd not in wf.read_text(encoding="utf-8"):
+            violations.append(f"{wf_rel}: missing '{expected_cmd}' step")
+
+    return violations
+
+
+def check_pubspec_assets(root: Path) -> list[str]:
+    """Verify every asset path declared in pubspec.yaml exists on disk."""
+    pubspec = root / "pubspec.yaml"
+    if not pubspec.is_file():
+        return ["pubspec.yaml: missing pubspec.yaml"]
+    violations: list[str] = []
+    for idx, raw_line in enumerate(pubspec.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = raw_line.split("#", 1)[0]
+        match = _PUBSPEC_ASSET_LINE_RE.match(stripped)
+        if not match:
+            continue
+        asset_rel = match.group(1).strip("'\"")
+        if asset_rel.endswith("/"):
+            target_dir = root / asset_rel.rstrip("/")
+            if not target_dir.is_dir() or not any(p.is_file() for p in target_dir.rglob("*")):
+                violations.append(
+                    f"pubspec.yaml:{idx}: asset directory '{asset_rel}' is missing or empty"
+                )
+        else:
+            if not (root / asset_rel).is_file():
+                violations.append(f"pubspec.yaml:{idx}: missing asset file '{asset_rel}'")
+    return violations
+
+
+def check_offline_network_apis(root: Path) -> list[str]:
+    """Reject dart:io networking APIs in lib/ to preserve the offline-only guarantee."""
+    violations: list[str] = []
+    for path in _iter_dart_files(root, "lib"):
+        rel = path.relative_to(root)
+        cleaned = _strip_preserving_lines(path.read_text(encoding="utf-8"), _DART_COMMENT_RE)
+        for match in _NETWORK_API_RE.finditer(cleaned):
+            line = _line_number(cleaned, match.start())
+            violations.append(
+                f"{rel.as_posix()}:{line}: networking API '{match.group(0)}' is forbidden "
+                "(app must remain offline-only)"
+            )
+    return violations
+
+
+def check_conflict_markers(root: Path) -> list[str]:
+    """Reject unresolved git merge conflict markers in source, test, and CI files."""
+    violations: list[str] = []
+    text_suffixes = {
+        ".dart",
+        ".py",
+        ".sh",
+        ".yml",
+        ".yaml",
+        ".xml",
+        ".kts",
+        ".gradle",
+        ".properties",
+        ".md",
+        ".txt",
+        ".json",
+        "",
+    }
+    for subdir in ("lib", "test", "verification", "scripts", "android", ".github"):
+        base = root / subdir
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in text_suffixes:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            match = _CONFLICT_MARKER_RE.search(text)
+            if match:
+                rel = path.relative_to(root)
+                line = _line_number(text, match.start())
+                violations.append(f"{rel.as_posix()}:{line}: unresolved git conflict marker")
+    return violations
+
+
 def check_repo(root: Path) -> list[str]:
     """Run all regression-lint checks against root and return violation messages."""
     violations: list[str] = []
@@ -182,6 +318,10 @@ def check_repo(root: Path) -> list[str]:
     violations.extend(check_format_enforced(root))
     violations.extend(check_widget_test_assets(root))
     violations.extend(check_release_and_lint_guards(root))
+    violations.extend(check_ci_scripts_and_workflows(root))
+    violations.extend(check_pubspec_assets(root))
+    violations.extend(check_offline_network_apis(root))
+    violations.extend(check_conflict_markers(root))
     return violations
 
 
