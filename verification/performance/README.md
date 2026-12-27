@@ -14,10 +14,30 @@ python3 benchmark.py report out/after.json --baseline out/before.json
 ```
 
 Place run options before the series name. Defaults are five measured attempts,
-zero warmups and no timeout. `--timeout SECONDS` limits each invocation. The tool
-launches the argument list directly with closed stdin, sends child output to
-stderr and reserves stdout for JSON. Monotonic wall time includes process startup
-and exit. Successful warmups go in `warmups_ms` and never enter the ranking.
+zero warmups and no timeout. The tool launches the argument list directly with
+closed stdin, sends child output to stderr and reserves stdout for JSON.
+Monotonic wall time includes process startup and exit. Successful warmups go in
+`warmups_ms` and never enter the ranking.
+
+`--timeout SECONDS` limits the wait for each direct child. A worker blocks on
+process exit so the parent can enforce the deadline without polling. On timeout,
+the harness kills and reaps that child before starting the next attempt.
+
+## Short-command timing check
+
+On an Apple silicon Mac with Python 3.12.11, each round ran `/bin/sleep 0.017`
+first without a timeout and then with `--timeout 1`, using the previous
+(`7702a09`) and updated harnesses in turn. After one warmup round, all 100
+rounds succeeded. The table gives median wall time in milliseconds with the
+observed range.
+
+| Wait method | No timeout | One-second timeout |
+| --- | --- | --- |
+| Previous (polling with a timeout) | 23.071 (19.780–25.584) | 38.844 (20.323–42.695) |
+| Blocking wait | 23.549 (19.956–33.928) | 23.645 (19.946–30.782) |
+
+These are host measurements. Scheduling and process startup vary, so the
+regression test checks for polling sleeps without imposing a speed threshold.
 
 ## Import app measurements
 

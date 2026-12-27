@@ -1,11 +1,14 @@
 """CLI contract tests. All app-like timings here are synthetic test inputs."""
 
 import json
+import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +78,45 @@ if not marker.exists():
             data = self.cli("run", "--repeat", "1", "--timeout", "0.05", "error", "--",
                             *command, status=1)
             self.assertTrue(data["series"]["error"]["failures"][0]["error"])
+
+    def test_timeout_does_not_add_polling_sleeps(self):
+        measure = runpy.run_path(str(HERE / "benchmark.py"))["measure"]
+        command = [sys.executable, "-c", "import time; time.sleep(0.017)"]
+        # Only the child should sleep. A wall-clock threshold would depend on CI load.
+        with patch("time.sleep", side_effect=AssertionError("parent polled for exit")):
+            record = measure(command, repeat=1, warmup=0, timeout=2)
+        self.assertEqual(record["failures"], [])
+        self.assertEqual(len(record["samples_ms"]), 1)
+
+    def test_large_finite_timeout_allows_a_short_command(self):
+        data = self.cli("run", "--repeat", "1", "--timeout", "1e10", "host", "--",
+                        sys.executable, "-c", "pass")
+        self.assertTrue(data["ok"])
+
+    @unittest.skipUnless(os.name == "posix", "signal zero probes a PID on POSIX")
+    def test_timeout_reaps_child_before_next_attempt(self):
+        script = """import os, time
+from pathlib import Path
+pid = Path("warmup.pid")
+if not pid.exists():
+    pid.write_text(str(os.getpid()))
+    time.sleep(3)
+    pid.unlink()
+    raise SystemExit("warmup was not killed")
+try:
+    os.kill(int(pid.read_text()), 0)
+except ProcessLookupError:
+    pass
+else:
+    raise SystemExit("warmup still running or unreaped")
+"""
+        data = self.cli("run", "--repeat", "1", "--warmup", "1", "--timeout", "0.5",
+                        "host", "--", sys.executable, "-c", script, status=1)
+        record = data["series"]["host"]
+        failure, = record["failures"]
+        self.assertEqual(failure["phase"], "warmup")
+        self.assertEqual(failure["error"], "timed out after 0.5 s")
+        self.assertEqual(len(record["samples_ms"]), 1)
 
     def test_longest_first_nearest_rank_and_merge(self):
         a = self.fixture("a.json", {"frame": {"samples_ms": list(range(20, 0, -1))},
