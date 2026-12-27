@@ -138,50 +138,52 @@ class _MonthHeader extends StatelessWidget {
 
   void _badges(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    _details(
-      context,
-      title: '$_month badges',
-      body: Column(
-        children: [
-          const Text(
-            'Earn XP on different days to unlock a badge at each milestone. A streak freeze protects your streak. Only days with XP count here.',
-          ),
-          const SizedBox(height: 12),
-          for (final (index, days) in Activity.monthTargets.indexed)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  SendaIcon(
-                    _badgesInOrder[index],
-                    size: 42,
-                    muted: days > activity.monthDays,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '$days days',
-                      textAlign: TextAlign.start,
-                      style: text.titleMedium,
+    unawaited(
+      _details(
+        context,
+        title: '$_month badges',
+        body: Column(
+          children: [
+            const Text(
+              'Earn XP on different days to unlock a badge at each milestone. A streak freeze protects your streak. Only days with XP count here.',
+            ),
+            const SizedBox(height: 12),
+            for (final (index, days) in Activity.monthTargets.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    SendaIcon(
+                      _badgesInOrder[index],
+                      size: 42,
+                      muted: days > activity.monthDays,
                     ),
-                  ),
-                  if (activity.monthDays >= days)
-                    Icon(
-                      Icons.check_circle_rounded,
-                      color: _success(context),
-                      semanticLabel: 'Earned',
-                    )
-                  else
-                    Text(
-                      '${activity.monthDays} / $days',
-                      style: text.titleSmall!.copyWith(
-                        color: InkColors.muted(context),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '$days days',
+                        textAlign: TextAlign.start,
+                        style: text.titleMedium,
                       ),
                     ),
-                ],
+                    if (activity.monthDays >= days)
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: _success(context),
+                        semanticLabel: 'Earned',
+                      )
+                    else
+                      Text(
+                        '${activity.monthDays} / $days',
+                        style: text.titleSmall!.copyWith(
+                          color: InkColors.muted(context),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

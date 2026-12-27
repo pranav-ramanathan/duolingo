@@ -90,7 +90,7 @@ class _DepthButtonState extends State<DepthButton>
     if (_reduceMotion) {
       _travel.value = 1;
     } else {
-      _travel.forward();
+      unawaited(_travel.forward());
     }
   }
 
@@ -100,20 +100,20 @@ class _DepthButtonState extends State<DepthButton>
     if (_reduceMotion) {
       _travel.reset();
     } else if (event is! PointerUpEvent || _travel.isCompleted) {
-      _travel.reverse();
+      unawaited(_travel.reverse());
     }
   }
 
   // A fast tap should still reach full depth before the face springs back.
   void _finishPress(AnimationStatus status) {
     if (status == AnimationStatus.completed && _pointer == null) {
-      _travel.reverse();
+      unawaited(_travel.reverse());
     }
   }
 
   void _activate() {
     if (!_enabled) return;
-    if (!_reduceMotion && _travel.isDismissed) _travel.forward();
+    if (!_reduceMotion && _travel.isDismissed) unawaited(_travel.forward());
     unawaited(
       widget.selected == null
           ? HapticFeedback.lightImpact()

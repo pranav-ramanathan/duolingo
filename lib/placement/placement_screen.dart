@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -135,14 +137,14 @@ class _PlacementScreenState extends State<PlacementScreen> {
     return PopScope<Object?>(
       canPop: !_active,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _exit();
+        if (!popped) unawaited(_exit());
       },
       child: FocusScope(
         autofocus: true,
         onKeyEvent: (_, event) {
           if (event is KeyDownEvent &&
               event.logicalKey == LogicalKeyboardKey.escape) {
-            _exit();
+            unawaited(_exit());
             return KeyEventResult.handled;
           }
           return KeyEventResult.ignored;

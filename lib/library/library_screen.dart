@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
@@ -43,10 +45,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool get _radio => widget.type == 'radio';
 
   void _open(Episode episode) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => EpisodePlayer(episode: episode, state: widget.state),
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => EpisodePlayer(episode: episode, state: widget.state),
+        ),
       ),
     );
   }

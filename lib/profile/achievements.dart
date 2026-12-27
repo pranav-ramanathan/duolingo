@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/core/model.dart';
@@ -256,45 +258,47 @@ class _Badge extends StatelessWidget {
   }
 
   void _details(BuildContext context) {
-    showProfileSheet<void>(
-      context,
-      title: award.title,
-      builder: (context) {
-        final text = Theme.of(context).textTheme;
-        return Column(
-          children: [
-            _Medallion(award, size: 112),
-            const SizedBox(height: 16),
-            Text(
-              award.description,
-              style: text.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            if (!award.earned) ...[
-              LinearProgressIndicator(
-                value: award.progress / award.target,
-                borderRadius: BorderRadius.circular(8),
-                minHeight: 12,
-                color: award.color,
-                backgroundColor: InkColors.line(context),
-                semanticsLabel: 'Achievement progress',
+    unawaited(
+      showProfileSheet<void>(
+        context,
+        title: award.title,
+        builder: (context) {
+          final text = Theme.of(context).textTheme;
+          return Column(
+            children: [
+              _Medallion(award, size: 112),
+              const SizedBox(height: 16),
+              Text(
+                award.description,
+                style: text.bodyLarge,
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              if (!award.earned) ...[
+                LinearProgressIndicator(
+                  value: award.progress / award.target,
+                  borderRadius: BorderRadius.circular(8),
+                  minHeight: 12,
+                  color: award.color,
+                  backgroundColor: InkColors.line(context),
+                  semanticsLabel: 'Achievement progress',
+                ),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                award.status,
+                style: text.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ActionButton(
+                label: 'Got it',
+                onPressed: () => Navigator.pop(context),
+              ),
             ],
-            Text(
-              award.status,
-              style: text.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ActionButton(
-              label: 'Got it',
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

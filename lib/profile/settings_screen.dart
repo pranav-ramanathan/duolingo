@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:senda/app/course_overview.dart';
 import 'package:senda/art/fox.dart';
@@ -89,8 +91,8 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('Play lesson audio automatically.'),
             value: state.sound,
             onChanged: (enabled) {
-              state.configure(sound: enabled);
-              if (!enabled) Speech.stop();
+              unawaited(state.configure(sound: enabled));
+              if (!enabled) unawaited(Speech.stop());
             },
           ),
           SwitchListTile(
@@ -174,18 +176,20 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _info(BuildContext context, String title, String body) {
-    showProfileSheet<void>(
-      context,
-      title: title,
-      builder: (context) => Column(
-        children: [
-          Text(body, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 20),
-          ActionButton(
-            label: 'Got it',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+    unawaited(
+      showProfileSheet<void>(
+        context,
+        title: title,
+        builder: (context) => Column(
+          children: [
+            Text(body, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 20),
+            ActionButton(
+              label: 'Got it',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
       ),
     );
   }
