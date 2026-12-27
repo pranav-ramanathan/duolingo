@@ -60,8 +60,12 @@ String answerKey(String text) => _fold(_normalize(text));
 // Whole words only. A suffix rule for voseo would also excuse accents on
 // nouns or change the person of an unrelated verb.
 const _regionalForms = {
+  'chofer': 'chófer',
+  'choferes': 'chóferes',
   'icono': 'ícono',
   'iconos': 'íconos',
+  'tú': 'vos',
+  'acuérdate': 'acordate',
   'avísame': 'avisame',
   'bájate': 'bajate',
   'fíjate': 'fijate',
@@ -71,6 +75,7 @@ const _regionalForms = {
   'animas': 'animás',
   'apuntas': 'apuntás',
   'cambias': 'cambiás',
+  'cierres': 'cerrés',
   'confirmas': 'confirmás',
   'dices': 'decís',
   'encargas': 'encargás',
@@ -84,6 +89,7 @@ const _regionalForms = {
   'llevas': 'llevás',
   'mandas': 'mandás',
   'necesitas': 'necesitás',
+  'olvides': 'olvidés',
   'opinas': 'opinás',
   'oyes': 'oís',
   'pareces': 'parecés',
@@ -106,10 +112,12 @@ const _regionalForms = {
 // verbs, e.g. "el recibo de compra" and "la piscina abre".
 const _initialCommands = {
   'abre': 'abrí',
+  'atraviesa': 'atravesá',
   'baja': 'bajá',
   'busca': 'buscá',
   'compra': 'comprá',
   'cruza': 'cruzá',
+  'detente': 'detenete',
   'disculpa': 'disculpá',
   'dobla': 'doblá',
   'gira': 'girá',
@@ -117,7 +125,10 @@ const _initialCommands = {
   'localiza': 'localizá',
   'perdona': 'perdoná',
   'pulsa': 'pulsá',
+  'sigue': 'seguí',
   'toma': 'tomá',
+  'trae': 'traé',
+  'tuerce': 'torcé',
 };
 
 // Preserve the learner's valid regional words in a correction, even when
