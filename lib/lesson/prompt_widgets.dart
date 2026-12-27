@@ -1,0 +1,309 @@
+part of 'lesson_screen.dart';
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _BubbleOutline(InkColors.line(context)),
+    child: Padding(padding: const EdgeInsets.all(2), child: child),
+  );
+}
+
+class _BubbleOutline extends CustomPainter {
+  const _BubbleOutline(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    const r = 16.0;
+    final cy = h / 2;
+    final path = Path()
+      ..moveTo(0, cy - 10)
+      ..lineTo(0, r)
+      ..quadraticBezierTo(0, 0, r, 0)
+      ..lineTo(w - r, 0)
+      ..quadraticBezierTo(w, 0, w, r)
+      ..lineTo(w, h - r)
+      ..quadraticBezierTo(w, h, w - r, h)
+      ..lineTo(r, h)
+      ..quadraticBezierTo(0, h, 0, h - r)
+      ..lineTo(0, cy + 4)
+      ..lineTo(-12, cy + 4)
+      ..quadraticBezierTo(-15, cy + 4, -12, cy + 1)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BubbleOutline oldDelegate) => color != oldDelegate.color;
+}
+
+class _PhraseText extends StatelessWidget {
+  const _PhraseText({
+    required this.text,
+    required this.onHint,
+    required this.play,
+    required this.active,
+  });
+
+  final String text;
+  final VoidCallback? onHint;
+  final VoidCallback? play;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final phrase = Text(
+      text,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        fontSize: 18,
+        height: 1.45,
+        decoration: onHint == null ? null : TextDecoration.underline,
+        decorationStyle: TextDecorationStyle.dashed,
+        decorationColor: InkColors.line(context),
+        decorationThickness: 2,
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(play == null ? 12 : 2, 8, 12, 8),
+      child: Row(
+        children: [
+          if (play != null)
+            IconButton(
+              tooltip: 'Play audio',
+              onPressed: play,
+              color: active ? const Color(0xFF008AC9) : InkColors.blue,
+              iconSize: 32,
+              icon: const Icon(Icons.volume_up_rounded),
+            ),
+          Expanded(
+            child: InkWell(
+              onTap: onHint,
+              borderRadius: BorderRadius.circular(10),
+              child: Semantics(
+                hint: onHint == null ? null : 'Show translation and tip',
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: phrase,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AudioButtons extends StatelessWidget {
+  const _AudioButtons({
+    required this.active,
+    required this.compact,
+    required this.play,
+  });
+
+  final _Audio? active;
+  final bool compact;
+  final void Function({bool slow}) play;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(bool slow) {
+      final selected = active == (slow ? _Audio.slow : _Audio.normal);
+      final ink = selected ? const Color(0xFF008AC9) : InkColors.blue;
+      return Expanded(
+        child: Tooltip(
+          message: slow ? 'Play slowly' : 'Play audio',
+          child: InkWell(
+            onTap: () => play(slow: slow),
+            borderRadius: BorderRadius.circular(14),
+            child: ColoredBox(
+              color: selected
+                  ? InkColors.blue.withValues(alpha: .12)
+                  : Colors.transparent,
+              child: Center(
+                child: slow
+                    ? CustomPaint(
+                        size: const Size(51, 36),
+                        painter: _SlowAudio(ink),
+                      )
+                    : Icon(Icons.volume_up_rounded, color: ink, size: 48),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: compact ? 60 : 90,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          button(false),
+          VerticalDivider(
+            width: 2,
+            thickness: 2,
+            color: InkColors.line(context),
+          ),
+          button(true),
+        ],
+      ),
+    );
+  }
+}
+
+class _SlowAudio extends CustomPainter {
+  const _SlowAudio(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    canvas.drawPath(
+      Path()
+        ..moveTo(1, 21)
+        ..cubicTo(2, 4, 25, 4, 27, 17)
+        ..lineTo(1, 21),
+      paint,
+    );
+    canvas.drawCircle(const Offset(32, 14), 5, paint);
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(
+      Path()
+        ..moveTo(3, 24)
+        ..lineTo(25, 21)
+        ..quadraticBezierTo(32, 20, 32, 14)
+        ..moveTo(10, 24)
+        ..lineTo(8, 29)
+        ..moveTo(21, 23)
+        ..lineTo(24, 27),
+      paint,
+    );
+    paint.strokeWidth = 3;
+    for (final radius in [9.0, 15.0]) {
+      canvas.drawArc(
+        Rect.fromCircle(center: const Offset(34, 14), radius: radius),
+        -.76,
+        1.52,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SlowAudio oldDelegate) => color != oldDelegate.color;
+}
+
+class _WordBank extends StatelessWidget {
+  const _WordBank({
+    required this.words,
+    required this.selected,
+    required this.locked,
+    required this.onSelect,
+    required this.onRemove,
+  });
+
+  final List<String> words;
+  final List<int> selected;
+  final bool locked;
+  final ValueChanged<int> onSelect;
+  final ValueChanged<int> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = InkColors.line(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CustomPaint(
+          painter: _Rules(line),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: locked ? 56 : 168),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final i in selected)
+                    WordTile(
+                      key: ValueKey('answer-$i'),
+                      label: words[i],
+                      selected: locked,
+                      onTap: locked ? null : () => onRemove(i),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (!locked) ...[
+          const SizedBox(height: 20),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (i, word) in words.indexed)
+                DecoratedBox(
+                  key: ValueKey('tile-$i'),
+                  decoration: BoxDecoration(
+                    color: line,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Visibility(
+                    visible: !selected.contains(i),
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: WordTile(label: word, onTap: () => onSelect(i)),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Rules extends CustomPainter {
+  const _Rules(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    for (var y = 55.0; y <= size.height; y += 56) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Rules oldDelegate) => color != oldDelegate.color;
+}

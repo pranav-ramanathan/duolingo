@@ -1,0 +1,224 @@
+import 'dart:collection';
+import 'dart:convert';
+
+class Scene {
+  Scene._(this.title, this.goal, this.turns);
+
+  final String title;
+  final String goal;
+  final List<Turn> turns;
+
+  // LearningState scopes these keys to the course. Reordering scenes is safe.
+  String get id => title;
+
+  static List<Scene> parse(String source) {
+    final data = jsonDecode(source);
+    final scenes = [
+      for (final item in _items(data, 'scenes'))
+        Scene._(_text(item, 'title'), _text(item, 'goal'), [
+          for (final turn in _items(item, 'turns')) Turn._(turn),
+        ]),
+    ];
+    if (scenes.map((scene) => scene.id).toSet().length != scenes.length) {
+      throw const FormatException('Scene titles must be unique.');
+    }
+    return scenes;
+  }
+}
+
+List<dynamic> _items(Object? value, String key) {
+  final items = value is Map ? value[key] : null;
+  if (items is List && items.isNotEmpty) return items;
+  throw FormatException('Missing $key.');
+}
+
+String _text(Object? value, String key) {
+  final text = value is Map ? value[key] : null;
+  if (text is String && text.trim().isNotEmpty) return text.trim();
+  throw FormatException('Missing $key.');
+}
+
+class Turn {
+  Turn._(Object? data)
+    : prompt = _text(data, 'prompt'),
+      translation = _text(data, 'translation'),
+      hint = _text(data, 'hint'),
+      tip = _text(data, 'tip'),
+      replies = [
+        for (final reply in _items(data, 'replies'))
+          if (reply is String && _words(reply).isNotEmpty)
+            reply.trim()
+          else
+            throw const FormatException('Invalid reply.'),
+      ];
+
+  final String prompt;
+  final String translation;
+  final String hint;
+  final String tip;
+  final List<String> replies;
+}
+
+class Reply {
+  const Reply._(this.text, this.accepted, [this.correction]);
+
+  final String text;
+  final bool accepted;
+  final String? correction;
+}
+
+class Exchange {
+  Exchange._(this.turn);
+  final Turn turn;
+  final _attempts = <Reply>[];
+  List<Reply> get attempts => UnmodifiableListView(_attempts);
+  bool get answered => _attempts.lastOrNull?.accepted ?? false;
+
+  String get clarification => _attempts.length < 2
+      ? 'Could you try that again? ${turn.hint}'
+      : 'Try saying “${turn.replies.first}”';
+}
+
+/// Chat and call share one transcript. A retry stays with its original prompt.
+class Dialogue {
+  Dialogue(this.scene) : _history = [Exchange._(scene.turns.first)];
+
+  final Scene scene;
+  final List<Exchange> _history;
+
+  List<Exchange> get history => UnmodifiableListView(_history);
+  Exchange get current => _history.last;
+  bool get finished => current.answered;
+  int get completed => _history.length - (finished ? 0 : 1);
+
+  Reply? submit(String input) {
+    final text = input.trim();
+    if (finished || text.isEmpty) return null;
+    final reply = _match(text, current.turn.replies);
+    current._attempts.add(reply);
+    if (reply.accepted && _history.length < scene.turns.length) {
+      _history.add(Exchange._(scene.turns[_history.length]));
+    }
+    return reply;
+  }
+}
+
+final _separator = RegExp(r"[^\p{L}\p{M}\p{N}]+", unicode: true);
+final _marks = RegExp(r'[\u0300-\u036f]');
+const _letters = {
+  'á': 'a',
+  'é': 'e',
+  'í': 'i',
+  'ó': 'o',
+  'ú': 'u',
+  'ü': 'u',
+  'ñ': 'n',
+};
+
+// On-device recognition can produce digits, abbreviations or a clock time.
+const _spoken = {
+  '2': 'dos',
+  '3': 'tres',
+  '5': 'cinco',
+  '7': 'siete',
+  '9': 'nueve',
+  '12': 'doce',
+  'v': 'uve',
+  'kg': 'kilo',
+};
+
+String _words(String value) =>
+    value.toLowerCase().replaceAll(_separator, ' ').trim();
+
+final _greeting = RegExp(
+  r'^(hola |buenos dias |buenas tardes |buenas noches )+',
+);
+final _subject = RegExp(
+  r'^yo (?=(quiero|quisiera|me llamo|me levanto|soy|vengo|vivo|voy|pago|'
+  r'busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero) )',
+);
+final _courtesy = RegExp(r'( por favor| muchas gracias| gracias)+$');
+final _thanks = RegExp(
+  r'^(muchas )?gracias( por (tu ayuda|su ayuda|ayudarme))?$',
+);
+final _clock = RegExp(r'\b0?([579])[:.](00|30)\b');
+
+String _plain(String words) => words
+    .replaceAll(_marks, '')
+    .replaceAllMapped(RegExp('[áéíóúüñ]'), (match) => _letters[match[0]]!);
+
+// "Quisiera" can introduce a verb. At a counter "me pone" and "me
+// trae" can only replace it when what follows is a thing being ordered.
+final _request = RegExp(
+  r'^(quiero |quisiera |me gustaria |'
+  r'(me (pone|da|trae|puede (poner|dar|traer))|podria (ponerme|darme|traerme)) '
+  r'(?=(un|una|unos|unas|medio|media|dos|tres) ))',
+);
+
+// Match whole replies. A negation, a different quantity, or unrelated words
+// must never pass just because the learner used one expected noun.
+String _core(String text, {required bool thanking}) {
+  final spoken = text.replaceAllMapped(
+    _clock,
+    (m) => '${_spoken[m[1]]}${m[2] == '30' ? ' y media' : ''}',
+  );
+  final words = _plain(
+    _words(spoken),
+  ).replaceFirst(_greeting, '').replaceFirst(_subject, '');
+  if (thanking) return words.replaceFirst(_thanks, 'gracias');
+  return words
+      .replaceFirst(_courtesy, '')
+      .split(' ')
+      .map((word) => _spoken[word] ?? word)
+      .join(' ');
+}
+
+Reply _match(String input, List<String> variants) {
+  final words = _words(input);
+  final thanking = variants.every(
+    (v) => _words(v).split(' ').contains('gracias'),
+  );
+  final core = _core(input, thanking: thanking);
+  String? correction;
+  String? alternative;
+  for (final variant in variants) {
+    final model = _words(variant);
+    if (words == model) return Reply._(input, true);
+    if (_plain(words) == _plain(model)) correction = variant;
+    final expected = _core(variant, thanking: thanking);
+    if (core == expected || _transposed(core, expected)) {
+      correction ??= variant;
+    } else if (core.replaceFirst(_request, '@') ==
+        expected.replaceFirst(_request, '@')) {
+      alternative ??= variant;
+    }
+  }
+  correction ??= alternative;
+  return Reply._(input, correction != null, correction);
+}
+
+// One pair of swapped letters in a longer word, with every other word exact.
+bool _transposed(String actual, String expected) {
+  if (actual.length != expected.length) return false;
+  final words = actual.split(' ');
+  final targets = expected.split(' ');
+  if (words.length != targets.length) return false;
+  var swapped = false;
+  for (var i = 0; i < words.length; i++) {
+    final a = words[i], b = targets[i];
+    if (a == b) continue;
+    if (swapped || a.length < 5 || a.length != b.length) return false;
+    var j = 0;
+    while (a[j] == b[j]) {
+      j++;
+    }
+    if (j + 1 >= a.length ||
+        a[j] != b[j + 1] ||
+        a[j + 1] != b[j] ||
+        a.substring(j + 2) != b.substring(j + 2)) {
+      return false;
+    }
+    swapped = true;
+  }
+  return swapped;
+}

@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:senda/lesson/answer.dart';
+
+void main() {
+  test('accepts natural punctuation, case and any supplied translation', () {
+    final answer = Answer.grade(
+      '  BUEN   día. ',
+      '¡Buenos días!',
+      alternatives: ['Buen día', 'Hola'],
+    );
+    expect(answer.correct, isTrue);
+    expect(answer.expected, 'Buen día');
+    expect(answer.note, isNull);
+    expect(Answer.grade('That’s all', "That's all.").note, isNull);
+  });
+
+  test('accepts accents and elisions with a specific spelling reminder', () {
+    for (final typed in ['thats all', 'that s all', 'That’ s all']) {
+      final answer = Answer.grade(typed, "That's all.");
+      expect(answer.correct, isTrue);
+      expect(answer.note, contains('apostrophe'));
+    }
+    final answer = Answer.grade('Donde esta el cafe?', '¿Dónde está el café?');
+    expect(answer.correct, isTrue);
+    expect(answer.note, contains('accent'));
+    expect(Answer.grade('cafe\u0301', 'café').correct, isTrue);
+    expect(Answer.grade('cafe\u0301', 'café').note, isNull);
+  });
+
+  test('distinguishes Spanish ñ and explains gender and vowel changes', () {
+    final enye = Answer.grade('Manana', 'Mañana');
+    expect(enye.correct, isFalse);
+    expect(enye.explanation, contains('ñ'));
+    expect(Answer.grade('man\u0303ana', 'mañana').correct, isTrue);
+    expect(
+      Answer.grade('Una café', 'Un café').explanation,
+      contains('masculine'),
+    );
+    expect(
+      Answer.grade('El mesa', 'La mesa').explanation,
+      contains('feminine'),
+    );
+    expect(Answer.grade('casa', 'cosa').explanation, contains('vowel'));
+  });
+
+  test('keeps meaningful boundaries, repeated words and non-Latin words', () {
+    expect(wordsOf('¡Sí, sí! ¿Qué tal? That’s all. 水'), [
+      'Sí',
+      'sí',
+      'Qué',
+      'tal',
+      'That’s',
+      'all',
+      '水',
+    ]);
+    for (final wrong in ['.?!', 'estoybien', 'bien estoy', 'Estoy muy bien']) {
+      expect(Answer.grade(wrong, 'Estoy bien').correct, isFalse);
+    }
+    expect(Answer.grade('sí', 'Sí, sí').correct, isFalse);
+    expect(Answer.grade('水', 'お茶').correct, isFalse);
+  });
+
+  test('preserves the shared English article and trailing please', () {
+    final answer = Answer.grade(
+      'A slice of toast, please.',
+      'A coffee, please.',
+    );
+    expect(answer.explanation, 'Use “coffee” in place of “slice of toast”.');
+    expect(answer.changedWords, {1, 2, 3});
+    expect(answer.correction, (start: 2, end: 8));
+  });
+
+  test(
+    'aligns accented phrases and repeated words without blaming the suffix',
+    () {
+      final answer = Answer.grade(
+        'Un té con limón, por favor.',
+        'Un café, por favor.',
+      );
+      expect(answer.explanation, 'Use “café” in place of “té con limón”.');
+      expect(answer.changedWords, {1, 2, 3});
+      final repeated = Answer.grade(
+        'Un café café con leche',
+        'Un café con leche',
+      );
+      expect(repeated.explanation, 'Leave out “café”.');
+      expect(repeated.changedWords, {2});
+      expect(repeated.correction, isNull);
+      final missing = Answer.grade('Si, un café.', 'Sí, sí, un café.');
+      expect(missing.explanation, 'Add “sí” before “un”.');
+      expect(missing.changedWords, isEmpty);
+      expect(missing.correction, (start: 4, end: 6));
+      final accent = Answer.grade(
+        'Dos cafes, por favor.',
+        'Dos cafés, por favor.',
+      );
+      expect(accent.changedWords, {1});
+    },
+  );
+
+  test('explains the first mismatch, including missing and extra words', () {
+    final mistake = Answer.grade(
+      'Quiero una vaso de té',
+      'Quiero un vaso de café',
+    );
+    expect(mistake.correct, isFalse);
+    expect(mistake.explanation, contains('“una”'));
+    expect(mistake.explanation, contains('“un”'));
+    expect(mistake.explanation, isNot(contains('“té”')));
+    expect(
+      Answer.grade('Yo agua', 'Yo bebo agua').explanation,
+      contains('“bebo”'),
+    );
+    expect(Answer.grade('Un té más', 'Un té').explanation, contains('“más”'));
+    expect(
+      Answer.grade('Abre', 'Abre la puerta').explanation,
+      contains('“la puerta”'),
+    );
+  });
+}
