@@ -221,6 +221,74 @@ void main() {
     }
   });
 
+  test('accepts the same quantity in digits, including a compound number', () {
+    for (final (typed, expected) in [
+      ('2 vasos de agua.', 'Dos vasos de agua.'),
+      ('Quiero 3 manzanas.', 'Quiero tres manzanas.'),
+      ('¿Has dicho 8?', '¿Has dicho ocho?'),
+      ('Tengo el asiento 12.', 'Tengo el asiento doce.'),
+      ('250 gramos de queso.', 'Doscientos cincuenta gramos de queso.'),
+      ('Son 800 euros mensuales.', 'Son ochocientos euros mensuales.'),
+      ('Mi abuela tiene 70 años.', 'Mi abuela tiene setenta años.'),
+    ]) {
+      final answer = Answer.grade(typed, expected);
+      expect(answer.correct, isTrue, reason: typed);
+      expect(answer.note, isNull, reason: typed);
+      expect(answer.changedWords, isEmpty, reason: typed);
+    }
+    final accent = Answer.grade(
+      'La linea 2 esta cortada.',
+      'La línea dos está cortada.',
+    );
+    expect(accent.note, 'Watch the accents');
+    expect(accent.changedWords, {1, 3});
+    expect(
+      Answer.grade('No quiero 3 manzanas.', 'Quiero tres manzanas.').correct,
+      isFalse,
+    );
+    expect(
+      Answer.grade('2 euros', 'Two euros', spanish: false).correct,
+      isFalse,
+    );
+  });
+
+  test('rejects altered quantities even when punctuation hides the change', () {
+    for (final quantity in [
+      'tres',
+      '3',
+      '20',
+      '02',
+      '+2',
+      '-2',
+      '−2',
+      '- 2',
+      '2%',
+      '2 €',
+      '2,5',
+      '2.0',
+      '2/3',
+      '2:00',
+      '1+1',
+      '2 2',
+      '2 o 3',
+    ]) {
+      expect(
+        Answer.grade('$quantity vasos de agua.', 'Dos vasos de agua.').correct,
+        isFalse,
+        reason: quantity,
+      );
+    }
+    for (final wrong in ['2,50', '200 50', '200', 'doscientos 50', '25']) {
+      expect(
+        Answer.grade('$wrong gramos', 'Doscientos cincuenta gramos').correct,
+        isFalse,
+        reason: wrong,
+      );
+    }
+    expect(Answer.grade('1 café', 'Un café').correct, isFalse);
+    expect(Answer.grade('Tengo 2 anos', 'Tengo dos años').correct, isFalse);
+  });
+
   test('preserves the shared English article and trailing please', () {
     final answer = Answer.grade(
       'A slice of toast, please.',
