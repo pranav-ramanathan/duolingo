@@ -9,16 +9,34 @@ import 'fixtures.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final date = DateTime(2026, 3, 8);
-  Future<LearningState> open(int units) async {
+  Future<LearningState> open(int units, {DateTime? today}) async {
     final state = await LearningState.load(
       bundle: CourseBundle(units: units),
-      now: () => date,
+      now: () => today ?? date,
     );
     addTearDown(state.dispose);
     return state;
   }
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test(
+    'placement preserves a monthly repair without adding a study day',
+    () async {
+      final earlier = await open(36, today: DateTime(2026, 3, 6));
+      await finish(earlier);
+      final state = await open(36);
+      expect(await state.repairStreak(state.streakRepair!), isTrue);
+      await state.configure(startingUnit: 12);
+      final restored = await open(36);
+      expect(restored.currentLesson.id, 'es/12/0');
+      expect(restored.streakRepairUsedThisMonth, isTrue);
+      expect(restored.studiedToday, isFalse);
+      expect(restored.streak, 1);
+      expect(restored.todayXp, 0);
+      expect(restored.completed, {'es/0/0'});
+    },
+  );
 
   test(
     'a confirmed start opens earlier material without paying for it',
