@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../art/fox.dart';
 import '../art/icons.dart';
 import '../core/model.dart';
+import '../profile/settings_screen.dart' show showLearners;
 import '../ui/kit.dart';
 
 class Onboarding extends StatefulWidget {
@@ -19,6 +20,8 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
   late final _goal = RestorableInt(widget.state.goal);
   final _name = RestorableTextEditingController();
   bool _saving = false;
+
+  bool get _named => widget.state.learners.length > 1;
 
   @override
   String get restorationId => 'onboarding';
@@ -50,7 +53,7 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
     FocusManager.instance.primaryFocus?.unfocus();
     await widget.state.configure(
       goal: quick ? null : _goal.value,
-      name: quick ? null : _name.value.text.trim(),
+      name: quick || _named ? null : _name.value.text.trim(),
       onboarded: true,
     );
   }
@@ -70,6 +73,7 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
               child: _started.value
                   ? _setup(context)
                   : _Welcome(
+                      learner: _named ? widget.state : null,
                       start: _saving
                           ? null
                           : () => setState(() => _started.value = true),
@@ -117,7 +121,9 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
                   const _Prompt(),
                   const SizedBox(height: 16),
                   Text(
-                    'Earn XP with lessons and practice.',
+                    _named
+                        ? 'Choose a goal for ${widget.state.name}.'
+                        : 'Earn XP with lessons and practice.',
                     style: text.bodyLarge?.copyWith(
                       color: InkColors.muted(context),
                     ),
@@ -137,22 +143,24 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
                           : () => setState(() => _goal.value = xp),
                     ),
                   ],
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: _name.value,
-                    enabled: !_saving,
-                    textCapitalization: TextCapitalization.words,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.done,
-                    maxLength: 24,
-                    decoration: InputDecoration(
-                      labelText: 'Name (optional)',
-                      floatingLabelStyle: text.titleMedium?.copyWith(
-                        color: InkColors.muted(context),
+                  if (!_named) ...[
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: _name.value,
+                      enabled: !_saving,
+                      textCapitalization: TextCapitalization.words,
+                      keyboardType: TextInputType.name,
+                      textInputAction: TextInputAction.done,
+                      maxLength: 24,
+                      decoration: InputDecoration(
+                        labelText: 'Name (optional)',
+                        floatingLabelStyle: text.titleMedium?.copyWith(
+                          color: InkColors.muted(context),
+                        ),
+                        counterText: '',
                       ),
-                      counterText: '',
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -169,8 +177,9 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
 }
 
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.start, required this.quick});
+  const _Welcome({required this.start, required this.quick, this.learner});
 
+  final LearningState? learner;
   final VoidCallback? start;
   final VoidCallback? quick;
 
@@ -203,7 +212,9 @@ class _Welcome extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Learn Spanish for free,\none lesson at a time.',
+                      learner == null
+                          ? 'Learn Spanish for free,\none lesson at a time.'
+                          : 'Learning as ${learner!.name}',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontSize: 18,
@@ -225,6 +236,13 @@ class _Welcome extends StatelessWidget {
             outlined: true,
             onPressed: quick,
           ),
+          if (learner != null)
+            TextButton(
+              onPressed: start == null
+                  ? null
+                  : () => showLearners(context, learner!),
+              child: const Text('Switch learner'),
+            ),
         ],
       ),
     );

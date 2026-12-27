@@ -57,6 +57,7 @@ class _SendaShellState extends State<SendaShell> with RestorationMixin {
   void _open(_Tab tab) {
     if (tab == _current.value) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() {
       _visited.add(tab);
       _current.value = tab;
