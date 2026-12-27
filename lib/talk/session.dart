@@ -36,6 +36,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   late final _dialogue = Dialogue(widget.scene);
   late final _course = widget.state.course;
   late bool _call = widget.startInCall;
+  late bool _usedCall = widget.startInCall;
   late bool _muted = !widget.state.sound;
   final _draft = TextEditingController();
   final _chat = ScrollController();
@@ -136,7 +137,12 @@ class _ConversationScreenState extends State<ConversationScreen>
     setState(_stop);
     if (_dialogue.finished) {
       final before = widget.state.xp;
-      unawaited(widget.state.completeRoleplay(widget.scene.id));
+      unawaited(
+        widget.state.completeRoleplay(
+          widget.scene.id,
+          recap: _dialogue.recap(call: _usedCall),
+        ),
+      );
       _earned = widget.state.xp - before;
       _end();
       return;
@@ -167,6 +173,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   Future<void> _help({bool suggestions = false}) async {
     FocusScope.of(context).unfocus();
     setState(_stop);
+    _dialogue.requestHelp();
     final reply = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -302,6 +309,7 @@ class _ConversationScreenState extends State<ConversationScreen>
             setState(() {
               _stop();
               _call = true;
+              _usedCall = true;
               _typing = _draft.text.isNotEmpty;
             });
             if (!_muted) _play(_prompt);

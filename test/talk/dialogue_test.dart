@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:senda/core/model.dart';
 import 'package:senda/talk/dialogue.dart';
 
 final scenes = Scene.parse(
@@ -17,6 +19,54 @@ Dialogue atTurn(String title, int number) {
 }
 
 void main() {
+  test('only finished scenes export approved indices and coaching flags', () {
+    final game = Dialogue(scenes.first);
+    game.submit('Private note 739');
+    game.requestHelp();
+    game.submit('  QUISIERA un CAFÉ!!! ');
+    game.submit('Con leche');
+    game.submit('Sin azucar');
+    game.submit('Para llevar');
+    expect(game.recap(call: true), isNull);
+    game.submit('Con tarjeta');
+    final recap = game.recap(call: true)!;
+    expect(recap.call, isTrue);
+    expect(recap.turns.first, (
+      reply: 1,
+      retried: true,
+      assisted: true,
+      corrected: false,
+    ));
+    expect(recap.turns[1], (
+      reply: 2,
+      retried: false,
+      assisted: false,
+      corrected: false,
+    ));
+    expect(recap.turns[2], (
+      reply: 3,
+      retried: false,
+      assisted: false,
+      corrected: true,
+    ));
+    expect(jsonEncode(recap), isNot(contains('Private note')));
+    expect(jsonEncode(recap), isNot(contains('QUISIERA')));
+    expect(jsonEncode(recap), isNot(contains('azucar')));
+    expect(game.history.first.attempts.first.text, 'Private note 739');
+  });
+
+  test('an incompatible or incomplete recap falls back to a model', () {
+    final scene = scenes.first;
+    final turn = (reply: 12, retried: false, assisted: false, corrected: false);
+    for (final length in [1, scene.turns.length]) {
+      final stale = RoleplayRecap(
+        call: false,
+        turns: List.filled(length, turn),
+      );
+      expect(scene.recapFrom({scene.id: stale}), isNull);
+    }
+  });
+
   test(
     'Spanish accepts every published reply and finishes each scene once',
     () {
@@ -45,6 +95,13 @@ void main() {
         expect(game.completed, scene.turns.length);
         expect(game.submit(scene.turns.last.replies.first), isNull);
         expect(game.history.last.attempts, hasLength(2));
+        final recap = game.recap(call: false)!;
+        expect(scene.recapFrom({scene.id: recap}), same(recap));
+        for (final (index, answer) in recap.turns.indexed) {
+          final choices = scene.turns[index].replies;
+          expect(choices[answer.reply], choices.last);
+          expect(answer.retried, isTrue);
+        }
       }
     },
   );
