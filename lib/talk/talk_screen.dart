@@ -1,0 +1,379 @@
+import 'package:flutter/material.dart';
+import 'package:senda/art/fox.dart';
+import 'package:senda/core/model.dart';
+import 'package:senda/ui/kit.dart';
+
+import 'dialogue.dart';
+import 'landscape.dart';
+import 'session.dart';
+
+/// Embedded in the shell. A practice session opens above the bottom tabs.
+class TalkScreen extends StatelessWidget {
+  const TalkScreen({super.key, required this.state});
+
+  final LearningState state;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: state,
+    builder: (context, _) =>
+        _Catalogue(key: ValueKey(state.course.code), state: state),
+  );
+}
+
+class _Catalogue extends StatefulWidget {
+  const _Catalogue({super.key, required this.state});
+  final LearningState state;
+
+  @override
+  State<_Catalogue> createState() => _CatalogueState();
+}
+
+class _CatalogueState extends State<_Catalogue> {
+  AssetBundle? _assets;
+  late Future<List<Scene>> _scenes;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final assets = DefaultAssetBundle.of(context);
+    if (_assets != assets) {
+      _assets = assets;
+      _load();
+    }
+  }
+
+  void _load() {
+    final code = widget.state.course.code;
+    _scenes = _assets!
+        .loadString('assets/conversations/$code.json', cache: false)
+        .then(Scene.parse);
+  }
+
+  void _open(Scene scene, {required bool call}) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => ConversationScreen(
+          scene: scene,
+          state: widget.state,
+          startInCall: call,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Scene>>(
+    future: _scenes,
+    builder: (context, result) {
+      if (result.hasError) {
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const SendaFox(size: 108, pose: FoxPose.think),
+                Text(
+                  'We couldn’t open the ${widget.state.course.name} scenes.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () => setState(_load),
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      final scenes = result.data;
+      if (scenes == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final done = widget.state.completedRoleplays;
+      final remaining = scenes.where((s) => !done.contains(s.id));
+      final next = remaining.firstOrNull ?? scenes.first;
+      final text = Theme.of(context).textTheme;
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            itemCount: scenes.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('Talk', style: text.headlineLarge),
+                        ),
+                        Text(
+                          widget.state.course.name,
+                          style: text.titleMedium?.copyWith(
+                            color: InkColors.muted(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _CallPreview(
+                      scene: next,
+                      onCall: () => _open(next, call: true),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text('Roleplay', style: text.headlineMedium),
+                          Text(
+                            '${scenes.length - remaining.length}/${scenes.length} done',
+                            style: text.titleSmall?.copyWith(
+                              color: InkColors.muted(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Pick a guided scene to chat or tap the phone to call.',
+                      style: text.bodySmall?.copyWith(
+                        color: InkColors.muted(context),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                );
+              }
+              final scene = scenes[index - 1];
+              return _SceneTile(
+                scene: scene,
+                done: done.contains(scene.id),
+                onChat: () => _open(scene, call: false),
+                onCall: () => _open(scene, call: true),
+              );
+            },
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _CallPreview extends StatelessWidget {
+  const _CallPreview({required this.scene, required this.onCall});
+
+  final Scene scene;
+  final VoidCallback onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.brightness == Brightness.dark
+        ? Colors.white
+        : const Color(0xFF12395B);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Landscape(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Video call',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            color: color,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          scene.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: color,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Offline • No camera',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Flexible(
+                    flex: 5,
+                    child: FittedBox(child: SendaFox(size: 150)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ActionButton(
+                label: 'Call Senda',
+                leading: const Icon(Icons.call_rounded),
+                color: Colors.white,
+                onPressed: onCall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SceneTile extends StatelessWidget {
+  const _SceneTile({
+    required this.scene,
+    required this.done,
+    required this.onChat,
+    required this.onCall,
+  });
+
+  final Scene scene;
+  final bool done;
+  final VoidCallback onChat;
+  final VoidCallback onCall;
+
+  (IconData, Color) get _art {
+    final title = scene.title.toLowerCase();
+    bool has(String pattern) => RegExp(pattern).hasMatch(title);
+    if (has('coffee|breakfast')) {
+      return (Icons.local_cafe_rounded, InkColors.orange);
+    }
+    if (has('train|ticket|station')) {
+      return (Icons.train_rounded, InkColors.blue);
+    }
+    if (has('fruit|apple')) return (Icons.apple_rounded, InkColors.red);
+    if (has('book club')) return (Icons.menu_book_rounded, InkColors.purple);
+    if (has('room|hotel')) return (Icons.hotel_rounded, InkColors.purple);
+    if (has('lunch|dinner')) {
+      return (Icons.restaurant_rounded, InkColors.orange);
+    }
+    if (has('cat')) return (Icons.pets_rounded, InkColors.purple);
+    if (has('walk')) return (Icons.directions_walk_rounded, InkColors.green);
+    if (has('rain')) return (Icons.umbrella_rounded, InkColors.blue);
+    if (has('octopus')) return (Icons.waves_rounded, InkColors.blue);
+    return (Icons.people_alt_rounded, InkColors.blue);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = _art;
+    final text = Theme.of(context).textTheme;
+    final line = InkColors.line(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        clipBehavior: Clip.antiAlias,
+        color: InkColors.surface(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: line, width: 2),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: done ? 'Completed. Chat about' : 'Chat about',
+                child: InkWell(
+                  onTap: onChat,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 4, 14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: color.withValues(alpha: .18),
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 28,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? color
+                                : Color.lerp(color, Colors.black, .36),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      scene.title,
+                                      style: text.titleMedium,
+                                    ),
+                                  ),
+                                  if (done)
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 4),
+                                      child: Icon(
+                                        Icons.check_circle_rounded,
+                                        color: InkColors.green,
+                                        size: 20,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                scene.goal,
+                                style: text.bodySmall?.copyWith(
+                                  color: InkColors.muted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: IconButton(
+                tooltip: 'Call Senda · ${scene.title}',
+                onPressed: onCall,
+                icon: const Icon(Icons.call_rounded),
+                style: IconButton.styleFrom(
+                  foregroundColor: Theme.of(
+                    context,
+                  ).textButtonTheme.style?.foregroundColor?.resolve({}),
+                  backgroundColor: InkColors.blue.withValues(alpha: .12),
+                  minimumSize: const Size.square(48),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
