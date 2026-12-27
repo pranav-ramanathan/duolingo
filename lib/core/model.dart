@@ -66,7 +66,7 @@ class LearningState extends ChangeNotifier {
 
   final _Learners _learners;
   final int learnerId;
-  Future<void> _writes = Future<void>.value();
+  Future<void>? _writes;
   int _revision = 0;
   int _activation = 0;
   bool _switching = false;
@@ -431,10 +431,10 @@ class LearningState extends ChangeNotifier {
 
   Future<void> _commit() {
     if (_learners.preferences != null) {
-      _writes = _writes.then((_) => _persist(this));
+      _writes = _writes?.then((_) => _persist(this)) ?? _persist(this);
     }
     notifyListeners();
-    return _writes;
+    return _writes ?? Future.value();
   }
 
   void _setSaveFailed(bool failed) {
