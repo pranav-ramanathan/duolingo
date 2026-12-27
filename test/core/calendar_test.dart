@@ -143,4 +143,37 @@ void main() {
       expect(await state.claimGoal(), isTrue);
     },
   );
+
+  test(
+    'rebases an impossible future review date after a backward clock correction',
+    () async {
+      now = DateTime(2027, 3, 8);
+      await finish(state);
+      now = DateTime(2026, 3, 8);
+      final lesson = state.course.lessons.first;
+      await state.complete(
+        lesson,
+        correct: lesson.items.map((item) => item.id).toSet(),
+        missed: {},
+        xp: 10,
+      );
+      now = DateTime(2026, 3, 11);
+      expect(state.dueItems.length, lesson.items.length);
+    },
+  );
+
+  test('normal early practice keeps the scheduled review interval', () async {
+    now = DateTime(2026, 3, 8);
+    await finish(state);
+    final lesson = state.course.lessons.first;
+    await state.complete(
+      lesson,
+      correct: lesson.items.map((item) => item.id).toSet(),
+      missed: {},
+      xp: 10,
+    );
+    expect(state.dueItems, isEmpty);
+    now = DateTime(2026, 3, 9);
+    expect(state.dueItems.length, lesson.items.length);
+  });
 }

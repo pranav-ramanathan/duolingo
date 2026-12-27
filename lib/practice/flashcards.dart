@@ -54,12 +54,14 @@ class _FlashcardsState extends State<_Flashcards>
   }
 
   void _reset({int offset = 0, bool switchMode = false}) {
+    final target = _index + offset;
+    if (target < 0 || target >= widget.items.length) return;
     FocusManager.instance.primaryFocus?.unfocus();
     _stop();
     _stopListening();
     _input.clear();
     setState(() {
-      _index += offset;
+      _index = target;
       if (switchMode) _recall = !_recall;
       _revealed = false;
       _noSpeech = false;

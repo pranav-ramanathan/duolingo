@@ -437,6 +437,8 @@ void main() {
     'duplicate repair month',
     'missing Spanish progress',
     'null Spanish progress',
+    'malformed chest ID',
+    'malformed daily claim ID',
   ]) {
     test(
       'a $damage save recovers the last complete profile and remains writable',
@@ -445,6 +447,7 @@ void main() {
         await finish(state);
         await finish(state);
         expect(await state.claimChest('es/0'), isTrue);
+        expect(await state.claimGoal(), isTrue);
         await state.configure(name: 'Earlier');
         await state.configure(name: 'Newest');
         final key = prefs.getKeys().singleWhere(
@@ -467,6 +470,26 @@ void main() {
             ...raw,
             'courses': {'es': null},
           }),
+          'malformed chest ID' => jsonEncode({
+            ...raw,
+            'courses': {
+              'es': {
+                ...(raw['courses'] as Map<String, dynamic>)['es']
+                    as Map<String, dynamic>,
+                'chests': ['es/x'],
+              },
+            },
+          }),
+          'malformed daily claim ID' => jsonEncode({
+            ...raw,
+            'days': {
+              for (final entry in (raw['days'] as Map<String, dynamic>).entries)
+                entry.key: {
+                  ...entry.value as Map<String, dynamic>,
+                  'claims': ['goa1'],
+                },
+            },
+          }),
           _ => throw StateError(damage),
         };
         await prefs.setString(key, broken);
@@ -476,16 +499,48 @@ void main() {
         expect(recovered.completed, {'es/0/0', 'es/0/1'});
         expect(recovered.learnedWords.length, 4);
         expect(recovered.claimedChests, {'es/0'});
+        expect(recovered.goalClaimed, isTrue);
         expect(await recovered.claimChest('es/0'), isFalse);
+        expect(await recovered.claimGoal(), isFalse);
         await finish(recovered);
         final saved = await open();
         expect(saved.name, 'Earlier');
         expect(saved.xp, 30);
-        expect(saved.gems, 20);
+        expect(saved.gems, 30);
         expect(saved.completed, {'es/0/0', 'es/0/1', 'es/1/0'});
       },
     );
   }
+
+  test(
+    'writing with a shorter course bundle preserves later valid progress',
+    () async {
+      bundle = CourseBundle(units: 14);
+      final full = await open();
+      for (final unit in full.course.units.take(13)) {
+        await finish(full);
+        await finish(full);
+        expect(await full.claimChest(unit.id), isTrue);
+      }
+      expect(full.completed.length, 26);
+      expect(full.learnedWords.length, 52);
+      expect(full.gems, 260);
+
+      bundle = CourseBundle(units: 12);
+      final shorter = await open();
+      await shorter.configure(sound: false);
+
+      bundle = CourseBundle(units: 14);
+      final restored = await open();
+      expect(restored.sound, isFalse);
+      expect(restored.completed.length, 26);
+      expect(restored.learnedWords.length, 52);
+      expect(restored.currentLesson.id, 'es/13/0');
+      expect(restored.claimedChests.length, 13);
+      expect(restored.gems, 260);
+      expect(await restored.claimChest('es/12'), isFalse);
+    },
+  );
 
   test(
     'unusable saves open a clean profile without touching unrelated keys',

@@ -46,6 +46,8 @@ class _ConversationScreenState extends State<ConversationScreen>
   bool _typing = false;
   bool _captions = true;
   bool _review = false;
+  bool _saving = false;
+  bool _awarded = false;
   int _earned = 0;
   String? _notice;
   _Audio _audio = _Audio.idle;
@@ -140,21 +142,23 @@ class _ConversationScreenState extends State<ConversationScreen>
   }
 
   void _submit(String input) {
-    if (_review || _recap || widget.state.course.code != _course.code) return;
+    if (_review ||
+        _recap ||
+        _saving ||
+        widget.state.course.code != _course.code) {
+      return;
+    }
     final reply = _dialogue.submit(input);
     if (reply == null) return;
     _draft.clear();
     setState(_stop);
     if (_dialogue.finished) {
-      final before = widget.state.xp;
-      unawaited(
-        widget.state.completeRoleplay(
-          widget.scene.id,
-          recap: _dialogue.recap(call: _usedCall),
-        ),
-      );
-      _earned = widget.state.xp - before;
-      _end();
+      FocusScope.of(context).unfocus();
+      setState(() {
+        _saving = true;
+        _review = true;
+      });
+      unawaited(_saveRoleplay());
       return;
     }
     if (_chat.hasClients) _chat.jumpTo(0);
@@ -170,7 +174,31 @@ class _ConversationScreenState extends State<ConversationScreen>
     if (call && !_muted) _play(_prompt);
   }
 
+  Future<void> _saveRoleplay() async {
+    if (_awarded) return;
+    _awarded = true;
+    final before = widget.state.xp;
+    await widget.state.completeRoleplay(
+      widget.scene.id,
+      recap: _dialogue.recap(call: _usedCall),
+    );
+    if (!mounted) return;
+    setState(() {
+      _earned = widget.state.xp - before;
+      _saving = false;
+    });
+  }
+
+  Future<void> _retrySave() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    await widget.state.refreshDay();
+    if (!mounted) return;
+    setState(() => _saving = false);
+  }
+
   void _end() {
+    if (_saving) return;
     FocusScope.of(context).unfocus();
     setState(_stop);
     if (!_hasReplies || _review) {
@@ -316,11 +344,11 @@ class _ConversationScreenState extends State<ConversationScreen>
       ),
     );
     return PopScope(
-      canPop: _review || !_hasReplies,
+      canPop: !_saving && (_review || !_hasReplies),
       onPopInvokedWithResult: (popped, _) {
         if (popped) {
           _stop();
-        } else {
+        } else if (!_saving) {
           _end();
         }
       },
@@ -368,7 +396,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   AppBar _header() => AppBar(
     leading: IconButton(
       tooltip: _review ? 'Done' : 'End roleplay',
-      onPressed: _end,
+      onPressed: _saving ? null : _end,
       icon: const Icon(Icons.close_rounded),
     ),
     title: Text(_review ? 'Transcript' : widget.scene.title),
@@ -429,11 +457,16 @@ class _ConversationScreenState extends State<ConversationScreen>
           onReplay: _play,
           scrollController: _review ? null : _chat,
           summary: _review
-              ? ConversationSummary(
-                  dialogue: _dialogue,
-                  earned: _earned,
-                  alreadyCompleted: widget.state.completedRoleplays.contains(
-                    widget.scene.id,
+              ? ListenableBuilder(
+                  listenable: widget.state,
+                  builder: (context, _) => ConversationSummary(
+                    dialogue: _dialogue,
+                    earned: _earned,
+                    alreadyCompleted: widget.state.completedRoleplays.contains(
+                      widget.scene.id,
+                    ),
+                    saving: _saving,
+                    saveFailed: widget.state.saveFailed,
                   ),
                 )
               : null,
@@ -465,7 +498,34 @@ class _ConversationScreenState extends State<ConversationScreen>
               }),
               child: const Text('Resume practice'),
             ),
-          ActionButton(label: 'Done', onPressed: _end),
+          ListenableBuilder(
+            listenable: widget.state,
+            builder: (context, _) {
+              final showRetry =
+                  !_saving && _dialogue.finished && widget.state.saveFailed;
+              return Column(
+                children: [
+                  if (showRetry) ...[
+                    const Text(
+                      'Progress is in memory. Saving to this device failed.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    ActionButton(
+                      label: 'Retry save',
+                      color: InkColors.blue,
+                      onPressed: _retrySave,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  ActionButton(
+                    label: _saving ? 'Saving…' : 'Done',
+                    onPressed: _saving ? null : _end,
+                  ),
+                ],
+              );
+            },
+          ),
         ] else ...[
           _tools(),
           if (_call && !_typing) _callBar() else _composer(),

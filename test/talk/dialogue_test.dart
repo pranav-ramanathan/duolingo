@@ -231,4 +231,62 @@ void main() {
     expect(game.submit('Me levanto a las 7:30.')?.accepted, isFalse);
     expect(game.submit('Me levanto a las 7:45.')?.accepted, isFalse);
   });
+
+  test(
+    'normalizes equivalent Spanish quantities and times across all scenes',
+    () {
+      for (final (number, turn, spoken, numeric) in [
+        (
+          14,
+          1,
+          'Doscientos cincuenta gramos de queso.',
+          '250 gramos de queso.',
+        ),
+        (
+          14,
+          5,
+          'También quiero seis lonchas de jamón.',
+          'También quiero 6 lonchas de jamón.',
+        ),
+        (17, 6, 'A las seis y media me va bien.', 'A las 6:30 me va bien.'),
+        (18, 2, 'El martes a las once.', 'El martes a las 11:00.'),
+        (22, 1, 'A los ocho años.', 'A los 8 años.'),
+        (24, 3, 'Cien euros por persona.', '100 euros por persona.'),
+        (
+          26,
+          1,
+          'Mi abuela cumplía ochenta años.',
+          'Mi abuela cumplía 80 años.',
+        ),
+        (29, 6, 'Podría empezar el quince.', 'Podría empezar el 15.'),
+        (
+          36,
+          6,
+          'En cualquier caso, te llamaré a las diez.',
+          'En cualquier caso, te llamaré a las 10:00.',
+        ),
+      ]) {
+        final scene = scenes[number - 1];
+        final game = Dialogue(scene);
+        for (final prior in scene.turns.take(turn - 1)) {
+          game.submit(prior.replies.first);
+        }
+        expect(game.submit(numeric)?.accepted, isTrue, reason: numeric);
+        expect(game.completed, turn, reason: spoken);
+      }
+      final late = scenes.last;
+      final wrong = Dialogue(late);
+      for (final prior in late.turns.take(5)) {
+        wrong.submit(prior.replies.first);
+      }
+      expect(
+        wrong.submit('En cualquier caso, te llamaré a las 10:30.')?.accepted,
+        isFalse,
+      );
+      expect(
+        wrong.submit('En cualquier caso, te llamaré a las 11:00.')?.accepted,
+        isFalse,
+      );
+    },
+  );
 }

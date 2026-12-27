@@ -4,8 +4,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/core/model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'fixtures.dart';
+
+class _FaultStore extends InMemorySharedPreferencesStore {
+  _FaultStore() : super.empty();
+  bool fail = false;
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async {
+    if (fail) return false;
+    return super.setValue(type, key, value);
+  }
+}
 
 class _ControlledPreferences extends Fake implements SharedPreferences {
   final Map<String, String> _saved = {};
@@ -263,6 +276,58 @@ void main() {
       final restored = await open();
       expect(restored.xp, 10);
       expect(restored.name, 'Existing learner');
+    },
+  );
+
+  test(
+    'refreshDay waits for an in-flight write and retries once if it fails',
+    () async {
+      final state = await open();
+      await state.configure(name: 'Ana');
+      final gate = Completer<bool>();
+      final started = Completer<void>();
+      preferences.beforeWrite = () {
+        preferences.beforeWrite = null;
+        started.complete();
+        return gate.future;
+      };
+      final finishing = finish(state, xp: 15);
+      await started.future;
+      final refresh = state.refreshDay();
+      gate.complete(false);
+      await Future.wait([finishing, refresh]);
+      expect(state.saveFailed, isFalse);
+      expect((await open()).xp, 15);
+    },
+  );
+
+  test(
+    'same-process load reloads persisted SharedPreferences after a failed write',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final platform = _FaultStore();
+      SharedPreferencesStorePlatform.instance = platform;
+      final first = await LearningState.load(
+        bundle: bundle,
+        now: () => DateTime(2026, 3, 8),
+      );
+      addTearDown(first.dispose);
+      await first.configure(name: 'Inés', onboarded: true);
+      platform.fail = true;
+      await finish(first, xp: 15);
+      expect(first.saveFailed, isTrue);
+      expect(first.xp, 15);
+
+      platform.fail = false;
+      final reloaded = await LearningState.load(
+        bundle: bundle,
+        now: () => DateTime(2026, 3, 8),
+      );
+      addTearDown(reloaded.dispose);
+      expect(reloaded.name, 'Inés');
+      expect(reloaded.xp, 0);
+      expect(reloaded.completed, isEmpty);
+      expect(reloaded.saveFailed, isFalse);
     },
   );
 }

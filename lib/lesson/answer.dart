@@ -1,3 +1,5 @@
+import 'package:senda/core/spanish_numbers.dart';
+
 // Keep elisions and hyphenated words on one tile, including curly quotes.
 final _word = RegExp(
   r"[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['‘’ʼ＇‐‑-][\p{L}\p{N}\p{M}]+)*",
@@ -282,8 +284,12 @@ class Answer {
     String expected, {
     Iterable<String> alternatives = const [],
     bool spanish = true,
+    bool spoken = false,
   }) {
-    String normalize(String text) => _normalize(text, markNegation: spanish);
+    String normalize(String text) => _normalize(
+      spanish && spoken ? normalizeSpanishSpokenNumbers(text) : text,
+      markNegation: spanish,
+    );
     Answer accepted(String model, [String? note]) =>
         Answer._(submitted, model, true, note, spanish: spanish);
 

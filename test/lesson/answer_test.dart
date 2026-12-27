@@ -346,4 +346,46 @@ void main() {
       contains('“la puerta”'),
     );
   });
+
+  test('normalizes spoken Spanish numbers and times only in speech mode', () {
+    expect(
+      Answer.grade(
+        'También quiero 6 lonchas de jamón.',
+        'También quiero seis lonchas de jamón.',
+        spoken: true,
+      ).correct,
+      isTrue,
+    );
+    expect(
+      Answer.grade(
+        'En cualquier caso, te llamaré a las 10:00.',
+        'En cualquier caso, te llamaré a las diez.',
+        spoken: true,
+      ).correct,
+      isTrue,
+    );
+    expect(
+      Answer.grade(
+        'También quiero 5 lonchas de jamón.',
+        'También quiero seis lonchas de jamón.',
+        spoken: true,
+      ).correct,
+      isFalse,
+    );
+    expect(
+      Answer.grade(
+        'En cualquier caso, te llamaré a las 10:30.',
+        'En cualquier caso, te llamaré a las diez.',
+        spoken: true,
+      ).correct,
+      isFalse,
+    );
+    expect(
+      Answer.grade(
+        'En cualquier caso, te llamaré a las 10:00.',
+        'En cualquier caso, te llamaré a las diez.',
+      ).correct,
+      isFalse,
+    );
+  });
 }
