@@ -9,14 +9,23 @@ typedef PairTile = ({Phrase phrase, bool target});
 /// Candidates arrive in priority order so a recent mistake wins a tie.
 class PairRound {
   PairRound(Iterable<Phrase> candidates) {
+    final ids = <String>{};
     final left = <String>{};
     final right = <String>{};
     for (final phrase in candidates) {
-      final target = answerKey(phrase.target);
+      final spellings = [
+        phrase.target,
+        ...phrase.alternatives,
+      ].map(answerKey).toSet();
       final translation = answerKey(phrase.english);
-      if (left.contains(target) || right.contains(translation)) continue;
+      if (ids.contains(phrase.id) ||
+          spellings.any(left.contains) ||
+          right.contains(translation)) {
+        continue;
+      }
       _deck.add(phrase);
-      left.add(target);
+      ids.add(phrase.id);
+      left.addAll(spellings);
       right.add(translation);
       if (_deck.length == 10) break;
     }

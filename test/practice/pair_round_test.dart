@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/practice/pair_round.dart';
@@ -18,6 +21,62 @@ void main() {
     expect(round.targets, unorderedEquals([_bread, _milk, _water]));
     expect(round.translations, unorderedEquals(round.targets));
     expect(round.translations, isNot(orderedEquals(round.targets)));
+  });
+
+  test('an accepted alternative cannot be a second correct tile', () {
+    const morning = Phrase(
+      id: 'morning',
+      target: '¡Buenos días!',
+      english: 'Good morning!',
+      alternatives: ['¡Buen día!'],
+      tip: '',
+    );
+    const day = Phrase(
+      id: 'day',
+      target: 'Buen dia',
+      english: 'Good day',
+      tip: '',
+    );
+    for (final (first, second) in [(morning, day), (day, morning)]) {
+      final round = PairRound([first, second, _water]);
+      expect(round.targets, unorderedEquals([first, _water]));
+      expect(round.translations, unorderedEquals([first, _water]));
+    }
+  });
+
+  test('a repeated ID cannot make a round impossible to finish', () {
+    final round = PairRound([
+      _milk,
+      const Phrase(id: 'milk', target: 'Queso', english: 'Cheese', tip: ''),
+      _bread,
+    ]);
+    expect(round.targets, unorderedEquals([_milk, _bread]));
+    for (final item in round.targets) {
+      round.pick(item, target: true);
+      round.pick(item, target: false);
+    }
+    expect(round.done, isTrue);
+  });
+
+  test('every Spanish lesson deals and scores all its phrases', () {
+    final course = Course.fromJson(
+      jsonDecode(File('assets/course/es.json').readAsStringSync()),
+    );
+    for (final lesson in course.lessons) {
+      final round = PairRound(lesson.items);
+      expect(round.targets, unorderedEquals(lesson.items), reason: lesson.id);
+      expect(
+        round.translations,
+        unorderedEquals(lesson.items),
+        reason: lesson.id,
+      );
+      for (final phrase in lesson.items) {
+        round.pick(phrase, target: false);
+        round.pick(phrase, target: true);
+      }
+      expect(round.done, isTrue, reason: lesson.id);
+      expect(round.xp, 2 * lesson.items.length, reason: lesson.id);
+    }
   });
 
   test('reselect, deselect and tap either column first without a penalty', () {

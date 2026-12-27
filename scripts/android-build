@@ -107,9 +107,14 @@ def bootstrap():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("command", choices=["bootstrap", "debug", "init-signing", "release"])
-    command = parser.parse_args().command
+    parser.add_argument("--universal", action="store_true",
+                        help="include ARM32 and x86_64 alongside ARM64 in a release APK")
+    args = parser.parse_args()
+    command = args.command
+    if args.universal and command != "release":
+        parser.error("--universal requires release")
     os.chdir(ROOT)
     # Only the release Flutter child may opt in, even if the caller exported the flag.
     os.environ.pop(RELEASE_OPT_IN, None)
@@ -126,6 +131,8 @@ def main():
         env[RELEASE_OPT_IN] = "1"
         env["GRADLE_OPTS"] += " -Dorg.gradle.configuration-cache=false"
         build.append("--no-android-gradle-daemon")
+        if not args.universal:
+            build.append("--target-platform=android-arm64")
     subprocess.run(build, env=env, check=True)
     apk = ROOT / "build/app/outputs/flutter-apk" / f"app-{command}.apk"
     report = subprocess.check_output([signer, "verify", "--print-certs", apk], text=True)

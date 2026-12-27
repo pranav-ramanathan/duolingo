@@ -73,7 +73,7 @@
     },
     {
       "title": "The book club",
-      "goal": "Introduce yourself as Alex, a newcomer from London who likes mysteries.",
+      "goal": "You're Alex from London, new to the club. You live in Madrid and like mystery novels.",
       "turns": [
         {
           "prompt": "¡Hola! ¿Es tu primera vez en el club?",
@@ -141,7 +141,7 @@
     },
     {
       "title": "The guest list",
-      "goal": "Check in for a drawing workshop as Alex Vega and clear up a spelling mix-up.",
+      "goal": "Check in as Alex Vega for the drawing workshop. Confirm the V and agree to see the room.",
       "turns": [
         {
           "prompt": "Buenas tardes. ¿Viene al taller de dibujo?",
@@ -214,7 +214,7 @@
     },
     {
       "title": "A walk to the market",
-      "goal": "Find the market by the river and check which way to turn.",
+      "goal": "Walk to the market by the river. Check the right turn after crossing and say thanks.",
       "turns": [
         {
           "prompt": "Hola, ¿necesitas ayuda?",
@@ -229,7 +229,7 @@
             "¿Dónde queda el mercado?"
           ],
           "hint": "Say you're looking for the market.",
-          "tip": "'Busco' takes the place you're looking for directly."
+          "tip": "Put the place right after 'busco', as in 'busco el mercado'."
         },
         {
           "prompt": "¿El mercado de la plaza o el del río?",
@@ -290,7 +290,7 @@
     },
     {
       "title": "Fruit for a picnic",
-      "goal": "Buy ripe strawberries and three green apples for today's picnic. Bring your own bag.",
+      "goal": "Buy half a kilo of strawberries for today and three green apples. Use your bag. Pay cash.",
       "turns": [
         {
           "prompt": "¡Buenos días! ¿Qué fruta quiere?",
@@ -364,7 +364,7 @@
     },
     {
       "title": "Where's the cat?",
-      "goal": "Call a friend while you look after Leo the cat. Find his food and send a photo.",
+      "goal": "You're at a friend's house. Find the cat food. Leo's under the table. Send a photo now.",
       "turns": [
         {
           "prompt": "Gracias por cuidar de Leo. ¿Ya estás en mi casa?",
@@ -436,7 +436,7 @@
     },
     {
       "title": "A walk before work",
-      "goal": "Find a time for a morning walk with a friend and agree on a meeting place.",
+      "goal": "You get up at 7 and start work at 9. Meet at the park entrance at 7:30 tomorrow morning.",
       "turns": [
         {
           "prompt": "¿A qué hora te levantas entre semana?",
@@ -507,7 +507,7 @@
     },
     {
       "title": "A ticket to Seville",
-      "goal": "Book a round trip to Seville, leave tomorrow morning and come back on Sunday.",
+      "goal": "Book a round trip to Seville. Take the 9 a.m. train tomorrow and return on Sunday.",
       "turns": [
         {
           "prompt": "¿Adónde quiere viajar?",
@@ -540,7 +540,7 @@
             "Un pasaje de ida y vuelta.",
             "Viaje redondo."
           ],
-          "hint": "Ask for a return journey too.",
+          "hint": "Ask for a round trip.",
           "tip": "Add 'y vuelta' to include the journey back."
         },
         {
@@ -595,7 +595,7 @@
     },
     {
       "title": "Lunch on the terrace",
-      "goal": "Choose a starter and a main course from the set menu, then share dessert.",
+      "goal": "Ask about the set menu. You both want salad and roast chicken. Share one slice.",
       "turns": [
         {
           "prompt": "Buenas tardes. ¿Mesa para dos?",
@@ -607,7 +607,7 @@
             "Sí, para dos en la terraza, por favor.",
             "Sí, ¿podemos comer afuera?"
           ],
-          "hint": "Confirm the party size and ask to sit on the terrace.",
+          "hint": "Say yes to a table for two and ask to sit on the terrace.",
           "tip": "'En la terraza' tells the server which seating area you'd like."
         },
         {
@@ -678,7 +678,7 @@
     },
     {
       "title": "Rain changes the plan",
-      "goal": "Accept a Saturday outing, switch to an indoor activity and agree on a time.",
+      "goal": "Say yes to Saturday. Meet at the museum entrance at 5, no earlier. Ask for the address.",
       "turns": [
         {
           "prompt": "¿Te apetece dar un paseo el sábado?",
@@ -760,7 +760,7 @@
     },
     {
       "title": "A room with a problem",
-      "goal": "Call the front desk from room twelve, report a problem and arrange a room change.",
+      "goal": "Room 12 has no hot water. Move to the second floor. Ask for help with your suitcase.",
       "turns": [
         {
           "prompt": "Recepción, buenas noches. ¿En qué puedo ayudarle?",
@@ -786,7 +786,7 @@
             "En el cuarto doce.",
             "Estoy en el cuarto doce."
           ],
-          "hint": "Give your room number, twelve.",
+          "hint": "Say you're in room twelve.",
           "tip": "'La doce' is short for 'la habitación doce'."
         },
         {
@@ -842,7 +842,7 @@
     },
     {
       "title": "An octopus by the rocks",
-      "goal": "Tell a friend about yesterday's trip to the beach and promise to send a photo.",
+      "goal": "Cold swim at the beach. No fish, just an octopus among the rocks. Send its photo tomorrow.",
       "turns": [
         {
           "prompt": "¿Qué hiciste ayer?",
@@ -878,7 +878,7 @@
             "No, vi un pulpo.",
             "No vi peces, pero vi un pulpo."
           ],
-          "hint": "Say you saw an octopus instead of fish.",
+          "hint": "Say no, then say you saw an octopus.",
           "tip": "Switch 'viste' to 'vi' when you describe what you saw."
         },
         {
@@ -912,7 +912,7 @@
     },
     {
       "title": "The twins in the photo",
-      "goal": "Show a friend a photo of your twin nieces. Point out Inés, describe the twins and say when you see them.",
+      "goal": "You see your twin nieces on Sundays. Inés on the right looks like her dad. Sofía is shyer.",
       "turns": [
         {
           "prompt": "¿Quiénes son estas dos niñas?",
@@ -966,8 +966,8 @@
             "Sofía es más tímida que Inés.",
             "No, Sofía es más tímida."
           ],
-          "hint": "Say Sofía is shyer.",
-          "tip": "If the other person is clear, you can stop after 'más tímida'."
+          "hint": "Say no and explain that Sofía is shyer.",
+          "tip": "In 'No, es más tímida', the question already tells us you're comparing Sofía with Inés."
         },
         {
           "prompt": "¿Las ves a menudo?",
@@ -984,7 +984,7 @@
     },
     {
       "title": "Sandwiches for the hike",
-      "goal": "Buy a quarter kilo of mild cheese in thin slices and six slices of ham. Ask for separate packages.",
+      "goal": "Buy 250 g of mild cheese in thin slices and six slices of ham. Ask for separate packages.",
       "turns": [
         {
           "prompt": "¿Qué le pongo para los bocadillos?",
@@ -1056,7 +1056,7 @@
     },
     {
       "title": "An autumn walk",
-      "goal": "Help a friend pack for an autumn walk in the hills. Explain the forecast and suggest what to bring.",
+      "goal": "You prefer autumn. It's cool. Check your phone. Morning fog, then sun. Suggest a sweater.",
       "turns": [
         {
           "prompt": "¿Cuándo prefieres ir a la sierra?",
@@ -1121,14 +1121,14 @@
             "Llévate un jersey.",
             "Llévate también un suéter."
           ],
-          "hint": "Recommend taking a sweater too.",
+          "hint": "Tell your friend to take a sweater too.",
           "tip": "'Llévate' suggests your friend should take something along when leaving."
         }
       ]
     },
     {
       "title": "The closed metro line",
-      "goal": "Get to the hospital during a metro closure. Find the replacement bus, check your ticket and confirm where to get off.",
+      "goal": "Find the hospital bus. Check your ticket. Ask how many stops. Exit before the bridge.",
       "turns": [
         {
           "prompt": "La línea dos está cortada. ¿Adónde va?",
@@ -1160,7 +1160,7 @@
             "¿Puedo usar este billete?",
             "¿Me vale este boleto?"
           ],
-          "hint": "Ask whether your ticket works on the bus.",
+          "hint": "Ask if you can use this ticket on the bus.",
           "tip": "'Este' agrees with masculine 'billete' or 'boleto'."
         },
         {
@@ -1200,7 +1200,7 @@
     },
     {
       "title": "A viewing after work",
-      "goal": "Call about a studio. Check the rent and bills, ask about your dog and arrange a visit for Thursday after six.",
+      "goal": "Ask about monthly rent, bills and dogs. Arrange to see the studio Thursday at 6:30.",
       "turns": [
         {
           "prompt": "Buenas tardes. ¿Qué anuncio le interesa?",
@@ -1266,13 +1266,13 @@
             "A las seis y media me va bien."
           ],
           "hint": "Accept the visit on Thursday at six thirty.",
-          "tip": "The agent asks if the time suits you with 'le va bien'. Switch to 'me va bien' in your reply."
+          "tip": "In 'a las seis y media me va bien', 'me' tells the agent that the time suits you."
         }
       ]
     },
     {
       "title": "An earlier dental visit",
-      "goal": "Move Tuesday's dental appointment to Monday because a tooth hurts. Take the five o'clock slot and ask for a text.",
+      "goal": "A back tooth has hurt since yesterday. Move Tuesday at 11 to Monday at 5. Ask for a text.",
       "turns": [
         {
           "prompt": "Clínica dental, buenos días. ¿En qué puedo ayudarle?",
@@ -1304,7 +1304,7 @@
             "Me duele una muela.",
             "Sí, tengo dolor de muelas."
           ],
-          "hint": "Explain that you have a toothache.",
+          "hint": "Say a back tooth hurts.",
           "tip": "With 'doler', the tooth is the subject and 'me' tells who feels the pain."
         },
         {
@@ -1315,8 +1315,8 @@
             "Me duele desde ayer.",
             "Tengo dolor desde ayer."
           ],
-          "hint": "Say it started yesterday.",
-          "tip": "'Desde' can introduce 'ayer' by itself. You only need 'hace' with a duration like 'dos días'."
+          "hint": "Say you've had the pain since yesterday.",
+          "tip": "Use 'desde ayer' for pain that began yesterday and continues today."
         },
         {
           "prompt": "El lunes tengo un hueco a las cinco. ¿Le viene bien?",
@@ -1344,7 +1344,7 @@
     },
     {
       "title": "A sweater that doesn't fit",
-      "goal": "Exchange a sweater that's too big for a smaller green one. Show the receipt and try on the replacement.",
+      "goal": "Exchange your oversized sweater. Show your receipt. Try on a green one a size smaller.",
       "turns": [
         {
           "prompt": "Buenas, ¿qué desea?",
@@ -1354,7 +1354,7 @@
             "Quisiera cambiar este suéter.",
             "Me gustaría cambiar este jersey."
           ],
-          "hint": "Ask to exchange your sweater.",
+          "hint": "Politely ask to exchange this sweater.",
           "tip": "For clothing, 'cambiar' means to exchange and 'devolver' means to return."
         },
         {
@@ -1416,7 +1416,7 @@
     },
     {
       "title": "An exam during your shift",
-      "goal": "Swap your Friday afternoon shift for a coworker's Saturday morning shift. Explain why and agree to ask your boss.",
+      "goal": "Swap Friday afternoon for Saturday morning due to an exam. Ask your boss and report back.",
       "turns": [
         {
           "prompt": "¿Qué turno tienes el viernes?",
@@ -1488,7 +1488,7 @@
     },
     {
       "title": "Two more for dinner",
-      "goal": "Accept a birthday invitation for yourself and your partner, Lara. Mention she's vegetarian and offer to bring dessert.",
+      "goal": "Ask to bring your partner Lara. She's vegetarian. You love chicken. Bring chocolate cake.",
       "turns": [
         {
           "prompt": "El sábado celebro mi cumpleaños en casa. ¿Te apuntas?",
@@ -1531,7 +1531,7 @@
             "A mí me gusta mucho.",
             "Me encanta."
           ],
-          "hint": "Say you love chicken.",
+          "hint": "Say you love it, or stress that you love chicken.",
           "tip": "'A mí' draws attention to your taste after talking about Lara's."
         },
         {
@@ -1553,14 +1553,14 @@
             "Una tarta de chocolate.",
             "Una torta de chocolate."
           ],
-          "hint": "Say you'll bring a chocolate cake.",
+          "hint": "Say you and Lara will bring a chocolate cake.",
           "tip": "The host uses 'traer' for food coming to the party. As guests going there, you can say 'vamos a llevar'."
         }
       ]
     },
     {
       "title": "The first bike ride",
-      "goal": "Tell a friend how you learned to ride at eight. Describe your Saturday routine, a fall and your first ride to the fountain.",
+      "goal": "Age 8. Saturday rides in the park. Dad helped. You fell but reached the fountain unhurt.",
       "turns": [
         {
           "prompt": "¿A qué edad aprendiste a montar en bici?",
@@ -1592,7 +1592,7 @@
             "Iba los sábados.",
             "Sí, todos los sábados."
           ],
-          "hint": "Mention your Saturday routine.",
+          "hint": "Say you went every Saturday.",
           "tip": "'Todos los sábados' pairs naturally with 'iba' for repeated trips."
         },
         {
@@ -1632,7 +1632,7 @@
     },
     {
       "title": "Lost and found",
-      "goal": "Identify your blue backpack with white stripes. Say where you left it, what was inside and where you wrote your name.",
+      "goal": "Blue backpack under bus seat. Noticed on exit. White stripes. Keys, signed notebook cover.",
       "turns": [
         {
           "prompt": "Oficina de objetos perdidos. ¿Qué ha perdido?",
@@ -1704,7 +1704,7 @@
     },
     {
       "title": "Two nights in Granada",
-      "goal": "Plan a Friday-to-Sunday trip to Granada. Set a budget, choose transport, split the bookings and make a rainy-day plan.",
+      "goal": "Granada by bus, Fri to Sun. Max €100 each. Find lodging. Visit the cathedral if it rains.",
       "turns": [
         {
           "prompt": "Tengo un fin de semana libre. ¿Adónde vamos?",
@@ -1776,7 +1776,7 @@
     },
     {
       "title": "Where will the choir sing?",
-      "goal": "Discuss the courtyard and the hall with another singer. Suggest trying both and agree on a day to decide.",
+      "goal": "Favor the free but noisy courtyard. The hall may be too small. Try both. Decide Friday.",
       "turns": [
         {
           "prompt": "Tenemos que elegir dónde ensayar. ¿Qué sitio prefieres?",
@@ -1819,7 +1819,7 @@
             "No sé si cabemos todos.",
             "Me preocupa que no haya espacio para todos."
           ],
-          "hint": "Politely raise a doubt about everyone fitting.",
+          "hint": "Say you're not sure you'll all fit in the hall.",
           "tip": "'Quepamos' includes you and the other singers."
         },
         {
@@ -1848,7 +1848,7 @@
     },
     {
       "title": "Two cakes in the dark",
-      "goal": "Tell a friend what happened on your grandmother's eightieth birthday and when the power came back.",
+      "goal": "Gran's 80th. You'd bought a cake. Uncle had one. A wish per cake. Candles out, lights on.",
       "turns": [
         {
           "prompt": "¿Qué celebraban el sábado en casa de tu abuela?",
@@ -1913,14 +1913,14 @@
             "Volvió justo cuando sopló.",
             "Apenas sopló, volvió la luz."
           ],
-          "hint": "Say the power returned as soon as she blew.",
-          "tip": "After 'en cuanto', use 'sopló' for the one puff that ended the story."
+          "hint": "Say the lights came back as she blew. Leave out 'the candles'.",
+          "tip": "In 'en cuanto sopló', the context tells us she blew out the candles."
         }
       ]
     },
     {
       "title": "A backpack at the workshop",
-      "goal": "Claim your missing backpack at the workshop desk. Identify it by the strap and notebook, then thank the attendant.",
+      "goal": "Your navy backpack is missing a strap. Your initials are on the graph paper notebook.",
       "turns": [
         {
           "prompt": "Buenas tardes. ¿Qué ha perdido?",
@@ -1963,7 +1963,7 @@
             "Llevo un cuaderno cuadriculado.",
             "Dentro tiene un cuaderno cuadriculado."
           ],
-          "hint": "Tell the attendant about the notebook with graph paper.",
+          "hint": "Say there's a notebook with graph paper inside.",
           "tip": "Both 'de cuadros' and 'cuadriculado' describe pages with a grid."
         },
         {
@@ -1985,14 +1985,14 @@
             "Muchas gracias por haberla guardado para mí.",
             "Le agradezco que me la haya guardado."
           ],
-          "hint": "Thank the attendant for looking after it.",
+          "hint": "Thank the attendant for keeping it for you.",
           "tip": "In 'guardármela', 'me' means for me and 'la' means the bag."
         }
       ]
     },
     {
       "title": "The empty lot next door",
-      "goal": "Help a neighbor plan a vegetable garden. Offer a hose, make space for strollers and choose your watering day.",
+      "goal": "Plan a veggie garden. Get permission. Lend a hose. Wide stroller path. Monday's your turn.",
       "turns": [
         {
           "prompt": "¿Qué podríamos hacer con el terreno de la esquina?",
@@ -2025,7 +2025,7 @@
             "Tengo una manguera que puedo prestar."
           ],
           "hint": "Offer to lend a hose.",
-          "tip": "'Prestarles' includes the people who will borrow the hose."
+          "tip": "In 'les presto una manguera', 'les' refers to the people borrowing your hose."
         },
         {
           "prompt": "¿Dejamos espacio entre las plantas para un camino?",
@@ -2046,7 +2046,7 @@
             "¿Y si nos turnamos?",
             "Propongo que nos turnemos para regar."
           ],
-          "hint": "Propose taking turns.",
+          "hint": "Suggest you all take turns watering.",
           "tip": "'Nos' in 'nos turnamos' includes everyone sharing the work."
         },
         {
@@ -2064,7 +2064,7 @@
     },
     {
       "title": "An opening at the bookshop",
-      "goal": "Interview for a bookseller job. Describe how you found a scarce book, then discuss Saturday shifts and a start date.",
+      "goal": "Kids' books. 2 years in sales. Sold out? Called another branch. Saturdays OK. Start 15th.",
       "turns": [
         {
           "prompt": "Gracias por venir. ¿Qué sección le interesa más?",
@@ -2074,7 +2074,7 @@
             "La infantil es la que más me interesa.",
             "Prefiero la sección de libros para niños."
           ],
-          "hint": "Express a preference for children's books.",
+          "hint": "Say you prefer the children's section.",
           "tip": "'La infantil' works once you've heard 'sección' in the question."
         },
         {
@@ -2096,7 +2096,7 @@
             "Un cliente quería un libro que ya no teníamos.",
             "Una clienta necesitaba un libro que se había agotado."
           ],
-          "hint": "Start with a customer looking for a sold-out book.",
+          "hint": "Say a customer was looking for a sold-out book.",
           "tip": "Use 'buscaba' to set up the problem before describing your solution."
         },
         {
@@ -2129,14 +2129,14 @@
             "Me podría incorporar el día quince.",
             "El quince estaría disponible para empezar."
           ],
-          "hint": "Offer to start on the fifteenth.",
+          "hint": "Say you could start on the fifteenth.",
           "tip": "'Incorporarse' in a job interview means to join the team."
         }
       ]
     },
     {
       "title": "A silent video call",
-      "goal": "Help a friend whose microphone is muted. Use the chat to guide them through the settings, then check the sound.",
+      "goal": "Video works. No sound. Volume's up. Have your friend click the mic icon in sound settings.",
       "turns": [
         {
           "prompt": "Te escribo por el chat. ¿Me ves? ¿Me oyes?",
@@ -2168,8 +2168,8 @@
             "Entra en la configuración de sonido.",
             "Abrí los ajustes de audio."
           ],
-          "hint": "Direct your friend to the sound settings.",
-          "tip": "'Ajustes' and 'configuración' are common labels for settings."
+          "hint": "Tell your friend to open the sound settings.",
+          "tip": "Use 'abre' with 'tú' or 'abrí' with 'vos' to tell one friend to open the settings."
         },
         {
           "prompt": "Ya estoy ahí. ¿Qué busco?",
@@ -2190,7 +2190,7 @@
             "Dale clic al icono del micrófono.",
             "Haz clic en él para activarlo."
           ],
-          "hint": "Ask your friend to click the icon.",
+          "hint": "Tell your friend to click the icon.",
           "tip": "'En él' points back to the icon. The accent marks 'él' as a pronoun."
         },
         {
@@ -2208,7 +2208,7 @@
     },
     {
       "title": "The old mill road",
-      "goal": "Show a friend where you spent your summers. Recall a bicycle mishap and tell them what became of the mill.",
+      "goal": "Each summer you rode to the river. Your chain came off. Your sister fixed it. Ride again.",
       "turns": [
         {
           "prompt": "¿Venías mucho a este pueblo durante tu infancia?",
@@ -2229,8 +2229,8 @@
             "Solíamos ir en bici hasta el río.",
             "Llegábamos al río."
           ],
-          "hint": "Tell your friend you used to ride to the river.",
-          "tip": "'Hasta' draws attention to how far you went."
+          "hint": "Say you and your sister used to ride to the river.",
+          "tip": "'Íbamos' means 'we used to go'. 'Hasta el río' tells how far you rode."
         },
         {
           "prompt": "¿Y esa foto con las manos llenas de grasa?",
@@ -2251,8 +2251,8 @@
             "Mi hermana fue quien la arregló.",
             "Mi hermana pudo arreglarla."
           ],
-          "hint": "Credit your sister with the repair.",
-          "tip": "In 'arreglarla', 'la' recalls the chain. You can answer with just the person."
+          "hint": "Say your sister fixed it. Use a full sentence.",
+          "tip": "In 'la arregló mi hermana', 'la' refers to 'la cadena', the chain."
         },
         {
           "prompt": "Mira, ahora hay un museo. ¿Qué había antes?",
@@ -2263,7 +2263,7 @@
             "Antes esto era un molino."
           ],
           "hint": "Say the building used to be a mill.",
-          "tip": "'Antes era' describes the building's former use."
+          "tip": "In 'antes esto era un molino', 'era' describes what the building used to be."
         },
         {
           "prompt": "¿Te gustaría volver a hacer la ruta?",
@@ -2280,7 +2280,7 @@
     },
     {
       "title": "The unopened letter",
-      "goal": "Recommend a film about two sisters without revealing the ending. Explain what made its seaside setting memorable.",
+      "goal": "Port drama. 2 sisters silent for years. Hear the sea in the kitchen. No spoilers. Rewatch.",
       "turns": [
         {
           "prompt": "Quiero ir al cine. ¿Qué tipo de película viste ayer?",
@@ -2346,13 +2346,13 @@
             "Cuenta conmigo. La vería de nuevo con mucho gusto."
           ],
           "hint": "Accept and say you'd happily see it again.",
-          "tip": "'Volvería a verla' expresses interest in a second viewing."
+          "tip": "'La volvería a ver' means 'I'd watch it again'. Here 'la' refers to the film."
         }
       ]
     },
     {
       "title": "A change of class",
-      "goal": "Exchange messages with the pottery school. Explain a work conflict, request a Thursday place and ask for written confirmation.",
+      "goal": "Move pottery to Thursday for work. You've paid in full. Attach proof. Get it in writing.",
       "turns": [
         {
           "prompt": "Buenos días. ¿A qué curso se refiere su consulta?",
@@ -2407,7 +2407,7 @@
             "Le envío el justificante de pago adjunto."
           ],
           "hint": "Say that proof of payment is attached.",
-          "tip": "'Le adjunto' names the reader before the verb and the attachment after it."
+          "tip": "In 'le adjunto el recibo', 'le' refers to the reader and 'el recibo' is what you attach."
         },
         {
           "prompt": "Gracias. Ya tiene plaza en el grupo del jueves. ¿Algo más?",
@@ -2424,7 +2424,7 @@
     },
     {
       "title": "A correction on the radio",
-      "goal": "Tell a neighbor about work on the bridge. Correct the closure date, explain who can cross and share the official link.",
+      "goal": "Council plans 3 weeks of repairs from Tuesday. Pedestrians only. Free bus. Send the link.",
       "turns": [
         {
           "prompt": "¿Es verdad que van a cerrar el puente viejo?",
@@ -2435,7 +2435,7 @@
             "Sí, el ayuntamiento dice que van a reparar el puente."
           ],
           "hint": "Confirm the repair plans and name the town council as your source.",
-          "tip": "Start with 'según' to say where the information comes from."
+          "tip": "In 'Sí, según el ayuntamiento', 'según' introduces the source of the news."
         },
         {
           "prompt": "¿Dijeron cuánto duraría el cierre?",
@@ -2445,7 +2445,7 @@
             "Sí, anunciaron que serían tres semanas.",
             "Según el aviso, durará tres semanas."
           ],
-          "hint": "Report the estimate of three weeks.",
+          "hint": "Tell your neighbor they said it would last three weeks.",
           "tip": "After 'dijeron que', 'duraría' reports a prediction made earlier."
         },
         {
@@ -2478,7 +2478,7 @@
             "La alcaldesa aseguró que no costaría nada.",
             "Según el ayuntamiento, el autobús será gratuito."
           ],
-          "hint": "Report that the bus will be free.",
+          "hint": "Use reported speech to say the bus would be free.",
           "tip": "Use 'sería' when repeating what someone predicted about the price."
         },
         {
@@ -2490,13 +2490,13 @@
             "Te voy a enviar el enlace oficial."
           ],
           "hint": "Offer to send the official link.",
-          "tip": "'Te paso' is a conversational way to offer to send something right away."
+          "tip": "'Te pasaré el enlace' means 'I'll send you the link'."
         }
       ]
     },
     {
       "title": "A portrait on the gallery wall",
-      "goal": "Help a friend choose a portrait for a photo exhibition. React to the news later and wish them well on opening night.",
+      "goal": "Pick the portrait. The face is clear. Hope it's chosen. You can't go. Wish them luck.",
       "turns": [
         {
           "prompt": "Solo puedo enviar una foto. ¿Cuál elegirías, el puerto o el retrato?",
@@ -2539,7 +2539,7 @@
             "¡Qué alegría que hayan seleccionado tu retrato!",
             "¡Me alegro mucho de que te hayan elegido!"
           ],
-          "hint": "Express delight that your friend's work was selected.",
+          "hint": "Say you're glad they've chosen the portrait.",
           "tip": "'Hayan elegido' describes the earlier choice you're celebrating now."
         },
         {
@@ -2568,7 +2568,7 @@
     },
     {
       "title": "Clouds over the meteor shower",
-      "goal": "Plan a night of stargazing with a friend. Choose a nearby spot, suggest a backup if it rains and agree when to call.",
+      "goal": "Dark outskirts. No car. Wait out clouds. Stream if wet. Pack a blanket. Call at 10 anyway.",
       "turns": [
         {
           "prompt": "¿Dónde veremos la lluvia de estrellas esta noche?",
@@ -2611,7 +2611,7 @@
             "Si llueve, vemos la transmisión en vivo.",
             "¿Y si vemos la emisión en directo?"
           ],
-          "hint": "Suggest watching the live broadcast.",
+          "hint": "Suggest you both watch the live broadcast.",
           "tip": "'Podríamos' proposes a backup without making the decision for your friend."
         },
         {
