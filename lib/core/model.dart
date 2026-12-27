@@ -11,7 +11,7 @@ part 'progress.dart';
 part 'storage.dart';
 
 class LearningState extends ChangeNotifier {
-  LearningState._(Course course, this._now, this._preferences)
+  LearningState._(Course course, this._now, this._learners, this.learnerId)
     : courses = List.unmodifiable([course]),
       _progress = _CourseProgress(course),
       _lastSeen = _dayNumber(_now()) {
@@ -23,7 +23,15 @@ class LearningState extends ChangeNotifier {
   factory LearningState.inMemory({
     required List<Course> courses,
     DateTime Function()? now,
-  }) => LearningState._(courses.single, now ?? DateTime.now, null);
+  }) {
+    final learners = _Learners(null);
+    return learners.active = LearningState._(
+      courses.single,
+      now ?? DateTime.now,
+      learners,
+      0,
+    );
+  }
 
   static Future<LearningState> load({
     AssetBundle? bundle,
@@ -42,6 +50,7 @@ class LearningState extends ChangeNotifier {
   static const int maxFreezes = 2;
   static const int chestReward = 20;
   static const int goalReward = 10;
+  static const int maxLearners = 6;
 
   final List<Course> courses;
   final _CourseProgress _progress;
@@ -50,9 +59,12 @@ class LearningState extends ChangeNotifier {
   final _freezePurchases = <int>[];
   int _lastSeen;
 
-  final SharedPreferences? _preferences;
+  final _Learners _learners;
+  final int learnerId;
   Future<void> _writes = Future<void>.value();
   int _revision = 0;
+  int _activation = 0;
+  bool _switching = false;
   bool _saveFailed = false;
   bool _disposed = false;
 
@@ -70,6 +82,67 @@ class LearningState extends ChangeNotifier {
   bool get dark => _dark;
   bool get onboarded => _onboarded;
   bool get saveFailed => _saveFailed;
+
+  LearningState get activeLearner => _learners.active;
+  Map<int, String?> get learners => Map.unmodifiable({
+    for (final entry in _learners.saved.entries) entry.key: entry.value?.name,
+    learnerId: name,
+  });
+
+  // A session belongs to one visit, even when we later return to the same ID.
+  bool get _canEdit => !_disposed && !_switching && activeLearner == this;
+
+  bool nameTaken(String name, {bool includeCurrent = true}) =>
+      learners.entries.any(
+        (entry) =>
+            (includeCurrent || entry.key != learnerId) &&
+            entry.value?.toLowerCase() == name.trim().toLowerCase(),
+      );
+
+  Future<bool> addLearner(String name) async {
+    if (!_canEdit || name.trim().isEmpty || nameTaken(name)) return false;
+    for (var id = 1; id < maxLearners; id++) {
+      if (!_learners.saved.containsKey(id)) return _activate(id, name.trim());
+    }
+    return false;
+  }
+
+  Future<bool> switchLearner(int id) async {
+    if (!_canEdit) return false;
+    if (id == learnerId) return true;
+    if (_learners.saved[id] == null) return false;
+    return _activate(id, null);
+  }
+
+  Future<bool> _activate(int id, String? newName) async {
+    _switching = true;
+    try {
+      await _writes;
+      if (_disposed || (_saveFailed && _learners.preferences == null)) {
+        return false;
+      }
+      if (_saveFailed || _revision == 0 || _learners.preferences == null) {
+        await _persist(this);
+        if (_saveFailed || _disposed) return false;
+      }
+
+      final next = LearningState._(course, _now, _learners, id);
+      if (newName == null) {
+        _restore(next, _object(jsonDecode(_learners.saved[id]!.data)));
+      } else {
+        next._name = newName;
+      }
+      next._activation = _activation + 1;
+      next._applyFreezes(next._today);
+      await _persist(next);
+      if (next.saveFailed) return false;
+      _learners.active = next;
+      if (!_disposed) notifyListeners();
+      return true;
+    } finally {
+      _switching = false;
+    }
+  }
 
   Course get course => _progress.course;
   Lesson get currentLesson => _progress.current;
@@ -107,7 +180,12 @@ class LearningState extends ChangeNotifier {
     bool? dark,
     bool? onboarded,
   }) {
-    if (name != null && name.trim().isNotEmpty) _name = name.trim();
+    if (!_canEdit) return Future.value();
+    if (name != null &&
+        name.trim().isNotEmpty &&
+        !nameTaken(name, includeCurrent: false)) {
+      _name = name.trim();
+    }
     if (goal != null && goal > 0) _goal = goal;
     _sound = sound ?? _sound;
     _dark = dark ?? _dark;
@@ -122,7 +200,7 @@ class LearningState extends ChangeNotifier {
     required int xp,
     bool legendary = false,
   }) async {
-    if (lesson != null && !isUnlocked(lesson)) return;
+    if (!_canEdit || (lesson != null && !isUnlocked(lesson))) return;
     final answered = correct.union(missed);
     if (lesson == null) {
       answered.retainWhere(_progress.phrases.containsKey);
@@ -152,7 +230,7 @@ class LearningState extends ChangeNotifier {
 
   Future<void> completeRoleplay(String id, {int xp = 10}) async {
     final key = id.trim();
-    if (key.isEmpty || !_progress.roleplays.add(key)) return;
+    if (!_canEdit || key.isEmpty || !_progress.roleplays.add(key)) return;
     _record(_today, xp);
     await _commit();
   }
@@ -177,6 +255,7 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<bool> claimChest(String unitId) async {
+    if (!_canEdit) return false;
     final unit = course.units.where((unit) => unit.id == unitId).firstOrNull;
     if (unit == null ||
         unit.lessons.isEmpty ||
@@ -216,6 +295,7 @@ class LearningState extends ChangeNotifier {
   List<DailyQuest> get quests => _questsFor(_days[_today]);
 
   Future<bool> claimQuest(String id) async {
+    if (!_canEdit) return false;
     final day = _days[_today];
     if (day == null) return false;
     final quest = _questsFor(day).where((q) => q.id == id).firstOrNull;
@@ -226,6 +306,7 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<bool> claimGoal() async {
+    if (!_canEdit) return false;
     final day = _days[_today];
     if (day == null || day.xp < goal || !day.claims.add('goal')) return false;
     _gems += goalReward;
@@ -274,6 +355,7 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<bool> buyFreeze() async {
+    if (!_canEdit) return false;
     final today = _today;
     if (gems < freezeCost || streakFreezes >= maxFreezes) return false;
     _applyFreezes(today);
@@ -286,10 +368,12 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<void> refreshDay() async {
+    if (!_canEdit) return;
     final today = _today;
     final changed = today != _lastSeen;
     _lastSeen = today;
-    if (_applyFreezes(today) || (_saveFailed && _preferences != null)) {
+    if (_applyFreezes(today) ||
+        (_saveFailed && _learners.preferences != null)) {
       await _commit();
     } else if (changed) {
       notifyListeners();
@@ -297,9 +381,8 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<void> _commit() {
-    final prefs = _preferences;
-    if (prefs != null) {
-      _writes = _writes.then((_) => _persist(this, prefs));
+    if (_learners.preferences != null) {
+      _writes = _writes.then((_) => _persist(this));
     }
     notifyListeners();
     return _writes;

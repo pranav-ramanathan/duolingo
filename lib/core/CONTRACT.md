@@ -23,6 +23,14 @@ static Future<LearningState> load({AssetBundle? bundle, DateTime Function()? now
   Future<SharedPreferences> Function()? openPreferences})
 LearningState.inMemory({required List<Course> courses, DateTime Function()? now})
 
+static const int maxLearners = 6
+int get learnerId
+Map<int, String?> get learners
+LearningState get activeLearner
+bool nameTaken(String name, {bool includeCurrent = true})
+Future<bool> addLearner(String name)
+Future<bool> switchLearner(int id)
+
 List<Course> get courses
 Course get course
 Lesson get currentLesson
@@ -62,7 +70,14 @@ a skipped day without adding activity. All claims return true only on payout.
 Pass phrase IDs to `complete`, with a null lesson for practice. A missed ID
 wins if it also appears in correct. Empty or foreign answers earn nothing.
 Only lessons count toward `lessonsToday` and `perfectToday`. Practice earns XP.
-A roleplay awards XP once per caller-supplied ID.
+A roleplay awards XP once per learner and caller-supplied ID. Stories and
+radio episodes use the separate `library/` prefix.
+
+Anyone using the device can select a learner. The original profile keeps ID 0
+and its existing save keys. A null name reserves an unreadable profile. Adding
+or switching waits for pending saves and returns false if saving fails.
+On success, follow `activeLearner` and dispose the old state after its screens
+unmount. Callbacks from the previous visit can no longer change progress.
 
 `reviewItems` includes every attempted phrase, with mistakes first and the
 earliest due dates next. `dueItems` includes only mistakes and phrases due

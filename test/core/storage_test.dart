@@ -27,6 +27,142 @@ void main() {
   }
 
   test(
+    'adding a learner preserves a pre-family save and isolates progress',
+    () async {
+      const legacy = '''
+      {"revision":1,"name":"Ana","goal":30,"gems":10,"sound":false,"dark":true,
+       "onboarded":true,"freezes":[20520],"days":{"20520":{"frozen":false,
+       "xp":35,"lessons":1,"perfect":0,"claims":["goal"]}},"courses":{"es":{
+       "completed":["es/0/0"],"legendary":["es/0/0"],"chests":[],
+       "roleplays":["cafe"],"cards":{"es/0/0/0":{"level":0,"due":20520,"learned":false}}}}}
+    ''';
+      await prefs.setString('senda.progress.v1.1', legacy);
+      final ana = await open();
+      expect(ana.learners, {0: 'Ana'});
+      expect(await ana.addLearner('  Leo  '), isTrue);
+      final leo = ana.activeLearner;
+      expect(leo.course, same(ana.course));
+      expect(leo.learners, {0: 'Ana', 1: 'Leo'});
+      expect(leo.onboarded, isFalse);
+      expect(leo.goal, 20);
+      expect(leo.sound, isTrue);
+      expect(leo.dark, isFalse);
+      expect(leo.completed, isEmpty);
+      expect(leo.legendary, isEmpty);
+      expect(leo.mistakes, isEmpty);
+      expect(leo.completedRoleplays, isEmpty);
+      expect(leo.streakFreezes, 0);
+      expect(leo.gems, 0);
+      expect(leo.xp, 0);
+      await leo.configure(name: 'Leon', goal: 10, onboarded: true);
+      await leo.completeRoleplay('cafe');
+      expect(await leo.claimGoal(), isTrue);
+      expect(prefs.getString('senda.progress.v1.1'), legacy);
+
+      final reopened = await open();
+      expect(reopened.name, 'Leon');
+      expect(reopened.goal, 10);
+      expect(reopened.xp, 10);
+      expect(reopened.completedRoleplays, {'cafe'});
+      expect(await reopened.switchLearner(0), isTrue);
+      final restored = await open();
+      expect(restored.learners, {0: 'Ana', 1: 'Leon'});
+      expect(restored.name, 'Ana');
+      expect(restored.goal, 30);
+      expect(restored.sound, isFalse);
+      expect(restored.dark, isTrue);
+      expect(restored.xp, 35);
+      expect(restored.gems, 10);
+      expect(restored.streakFreezes, 1);
+      expect(restored.completed, {'es/0/0'});
+      expect(restored.legendary, {'es/0/0'});
+      expect(restored.mistakes, {'es/0/0/0'});
+      expect(restored.completedRoleplays, {'cafe'});
+      expect(await restored.claimGoal(), isFalse);
+    },
+  );
+
+  test('six learners include the original and keep distinct names', () async {
+    var current = await open();
+    expect(await current.addLearner(' '), isFalse);
+    expect(await current.addLearner(' learner '), isFalse);
+    const names = ['Learner', 'Mar', 'Roy', 'Sal', 'Zoe', 'Kim'];
+    await current.completeRoleplay('Coffee to go');
+    for (final (index, name) in names.indexed.skip(1)) {
+      expect(await current.addLearner(name), isTrue);
+      current = current.activeLearner;
+      await current.completeRoleplay('Coffee to go');
+      await current.completeRoleplay('library/story-0$index');
+      await current.completeRoleplay('library/radio-0$index');
+      await finish(current, xp: index);
+    }
+    expect(await current.addLearner('Sam'), isFalse);
+    expect(await current.switchLearner(6), isFalse);
+    await current.configure(name: ' MAR ');
+    final restored = await open();
+    expect(restored.name, 'Kim');
+    expect(restored.learners.values, names);
+    for (final (id, name) in names.indexed) {
+      expect(await restored.activeLearner.switchLearner(id), isTrue);
+      final selected = restored.activeLearner;
+      expect(selected.name, name);
+      expect(selected.completedRoleplays, {
+        'Coffee to go',
+        if (id > 0) 'library/story-0$id',
+        if (id > 0) 'library/radio-0$id',
+      });
+      await selected.completeRoleplay('Coffee to go');
+      expect(selected.xp, id == 0 ? 10 : 30 + id);
+    }
+  });
+
+  test(
+    'a damaged or misplaced save recovers only that learner’s previous revision',
+    () async {
+      final first = await open();
+      await first.configure(name: 'Ana');
+      await first.addLearner('Bo');
+      final bo = first.activeLearner;
+      await finish(bo);
+      await bo.configure(name: 'Latest');
+      final slot = prefs.getKeys().singleWhere(
+        (k) => prefs.getString(k)!.contains('Latest'),
+      );
+      final misplaced =
+          jsonDecode(prefs.getString('senda.progress.v1.1')!) as Map;
+      for (final damage in [
+        '{',
+        jsonEncode({...misplaced, 'revision': 3, 'activation': 10}),
+      ]) {
+        await prefs.setString(slot, damage);
+        final restored = await open();
+        expect(restored.name, 'Bo');
+        expect(restored.xp, 10);
+        expect(restored.learners, {0: 'Ana', 1: 'Bo'});
+      }
+      final recovered = await open();
+      await finish(recovered);
+      expect((await open()).xp, 20);
+    },
+  );
+
+  test('an unreadable learner is never reused for a new profile', () async {
+    final first = await open();
+    await first.configure(name: 'Ana');
+    await first.addLearner('Bo');
+    final damaged = prefs.getKeys().singleWhere(
+      (k) => prefs.getString(k)!.contains('Bo'),
+    );
+    await prefs.setString(damaged, '{');
+    final restored = await open();
+    expect(restored.name, 'Ana');
+    expect(await restored.switchLearner(1), isFalse);
+    expect(await restored.addLearner('Max'), isTrue);
+    expect((await open()).learners, {0: 'Ana', 1: null, 2: 'Max'});
+    expect(prefs.getString(damaged), '{');
+  });
+
+  test(
     'an unfinished unit stays active when more Spanish units arrive',
     () async {
       bundle = CourseBundle(units: 12);
