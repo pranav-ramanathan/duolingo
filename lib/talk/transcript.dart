@@ -147,7 +147,7 @@ class _RecapReply extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final choice = answer;
-    final reply = turn.replies[choice?.reply ?? 0];
+    final reply = turn.replyFor(choice);
     final labels = [
       if (choice == null)
         'Model reply'

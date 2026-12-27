@@ -141,6 +141,47 @@ void main() {
   });
 
   testWidgets(
+    'whole dialogue playback follows saved choices and stops on cue',
+    (tester) async {
+      final spoken = <String>[];
+      final pending = Completer<bool>();
+      var interrupted = false;
+      var stops = 0;
+      audio((call) async {
+        if (call.method == 'stop') {
+          stops++;
+          return null;
+        }
+        expect(call.method, 'speak');
+        expect(call.arguments['locale'], 'es-ES');
+        spoken.add(call.arguments['text']);
+        if (interrupted) return pending.future;
+        return true;
+      });
+      final state = await showTalk(tester, sound: false);
+      final scene = Scene.parse(_assets.source).first;
+      await finishScene(state, scene);
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('History'));
+      await tap(tester, find.text(scene.title));
+      expect(find.byTooltip('Play conversation'), findsOneWidget);
+      await tap(tester, find.byTooltip('Play conversation'));
+      expect(spoken, [
+        for (final turn in scene.turns) ...[turn.prompt, turn.replies.last],
+      ]);
+      interrupted = true;
+      spoken.clear();
+      await tap(tester, find.byTooltip('Play conversation'));
+      await tap(tester, find.byTooltip('Stop playback'));
+      pending.complete(true);
+      await tester.pumpAndSettle();
+      expect(spoken, [scene.turns.first.prompt]);
+      expect(stops, 1);
+      expect(state.xp, 10);
+    },
+  );
+
+  testWidgets(
     'a call survives restart as approved Spanish and can be retried in chat',
     (tester) async {
       const mistake = 'No soy de aquí, mi número es 5550123';

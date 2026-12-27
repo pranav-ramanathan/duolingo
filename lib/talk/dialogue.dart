@@ -81,6 +81,8 @@ class Turn {
   late final _allowsGroupOrders = _models.any(
     (m) => m.plain.contains('queremos ') || m.plain.contains('para los dos'),
   );
+
+  String replyFor(RecapTurn? answer) => replies[answer?.reply ?? 0];
 }
 
 class Reply {

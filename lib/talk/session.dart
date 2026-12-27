@@ -92,14 +92,21 @@ class _ConversationScreenState extends State<ConversationScreen>
     _notice = null;
   }
 
-  Future<void> _play(String text, {double rate = 1}) async {
+  Future<void> _play(String text, {double rate = 1}) =>
+      _playLines([text], rate: rate);
+
+  Future<void> _playLines(List<String> lines, {double rate = 1}) async {
     final id = ++_operation;
     setState(() {
       _audio = _Audio.speaking;
       _notice = null;
     });
-    final played = await Speech.speak(text, locale: _course.locale, rate: rate);
-    if (!mounted || id != _operation) return;
+    var played = true;
+    for (final text in lines) {
+      played = await Speech.speak(text, locale: _course.locale, rate: rate);
+      if (!mounted || id != _operation) return;
+      if (!played) break;
+    }
     setState(() {
       _audio = _Audio.idle;
       if (!played) {
@@ -272,7 +279,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       appBar: call
           ? null
           : _recap
-          ? AppBar(leading: const BackButton(), title: const Text('Recap'))
+          ? _recapHeader()
           : _header(),
       body: SafeArea(
         child: LayoutBuilder(
@@ -323,6 +330,38 @@ class _ConversationScreenState extends State<ConversationScreen>
               child: page,
             )
           : page,
+    );
+  }
+
+  AppBar _recapHeader() {
+    final playing = _audio == _Audio.speaking;
+    return AppBar(
+      leading: const BackButton(),
+      title: const Text('Recap'),
+      actions: [
+        IconButton(
+          tooltip: playing ? 'Stop playback' : 'Play conversation',
+          icon: Icon(
+            playing
+                ? Icons.stop_circle_outlined
+                : Icons.play_circle_outline_rounded,
+          ),
+          onPressed: () {
+            if (playing) {
+              setState(_stop);
+              return;
+            }
+            final scene = widget.scene;
+            final recap = scene.recapFrom(widget.state.roleplayRecaps);
+            _playLines([
+              for (final (index, turn) in scene.turns.indexed) ...[
+                turn.prompt,
+                turn.replyFor(recap?.turns[index]),
+              ],
+            ]);
+          },
+        ),
+      ],
     );
   }
 
