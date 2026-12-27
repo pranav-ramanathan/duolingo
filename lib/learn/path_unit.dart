@@ -7,12 +7,14 @@ class _UnitLayout {
     required this.index,
     required this.top,
     required this.prompt,
+    required this.dividerHeight,
   });
 
   final CourseUnit unit;
   final int index;
   final double top;
   final int prompt;
+  final double dividerHeight;
   int get current => prompt == chest ? -1 : prompt;
 
   static const _colors = [
@@ -39,7 +41,7 @@ class _UnitLayout {
         (prompt >= 0 && row >= prompt ? _Callout.extraSpace : 0);
   }
 
-  double get extent => center(trophy) + 108;
+  double get extent => center(trophy) + math.max(108, 44 + dividerHeight);
 }
 
 class _PathUnit extends StatelessWidget {
@@ -224,7 +226,7 @@ class _PathUnit extends StatelessWidget {
                 left: 16,
                 right: 16,
                 bottom: 0,
-                height: 56,
+                height: layout.dividerHeight,
                 child: Row(
                   children: [
                     Expanded(

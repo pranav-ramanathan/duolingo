@@ -14,8 +14,9 @@ class _Callout extends StatelessWidget {
   static const height = 48.0;
   // The 8 dp pointer stops 4 dp above the 44 dp radius of the progress ring.
   static const aboveCenter = height + 8 + 4 + 44;
+  static const minCenter = aboveCenter + 4;
   // Leave 4 dp after the previous 80 dp tap target, even at the shortest pitch.
-  static const extraSpace = aboveCenter + 4 - 40;
+  static const extraSpace = minCenter - 40;
 
   @override
   Widget build(BuildContext context) {

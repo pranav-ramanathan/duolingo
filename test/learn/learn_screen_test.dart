@@ -300,6 +300,22 @@ void main() {
   );
 
   testWidgets(
+    'Changing text size keeps the current section and lesson in view',
+    (tester) async {
+      final state = _state();
+      await _complete(state, 96);
+      await _host(tester, state);
+      expect(find.text('SECTION 3, UNIT 1'), findsOneWidget);
+      await _host(tester, state, textScale: 2);
+      expect(find.text('SECTION 3, UNIT 1'), findsOneWidget);
+      expect(_lesson(24, 0).hitTestable(), findsOneWidget);
+      await _host(tester, state);
+      expect(find.text('SECTION 3, UNIT 1'), findsOneWidget);
+      expect(_lesson(24, 0).hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Guidebook shows real translations and tips and speaks the chosen example',
     (tester) async {
       const channel = MethodChannel('dev.pranavr.senda/speech');

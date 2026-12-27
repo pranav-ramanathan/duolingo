@@ -24,6 +24,10 @@ class LearnScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title = Theme.of(context).textTheme.titleMedium!;
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(title.fontSize!) *
+        (title.height ?? 1);
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) => _CoursePath(
@@ -33,6 +37,7 @@ class LearnScreen extends StatelessWidget {
         completed: state.completed,
         legendary: state.legendary,
         claimed: state.claimedChests,
+        dividerHeight: math.max(56, 2 * lineHeight.ceilToDouble()),
       ),
     );
   }
@@ -46,6 +51,7 @@ class _CoursePath extends StatefulWidget {
     required this.completed,
     required this.legendary,
     required this.claimed,
+    required this.dividerHeight,
   });
 
   final LearningState state;
@@ -53,6 +59,7 @@ class _CoursePath extends StatefulWidget {
   final Set<String> completed;
   final Set<String> legendary;
   final Set<String> claimed;
+  final double dividerHeight;
 
   @override
   State<_CoursePath> createState() => _CoursePathState();
@@ -104,17 +111,28 @@ class _CoursePathState extends State<_CoursePath> {
         final previous = _units[previousUnit];
         if (previous.prompt == previous.chest) {
           // Leave the earned reward and the next unit's start together.
-          _goTo(previous.top + previous.center(previous.chest) - 128);
+          final chest = previous.top + previous.center(previous.chest);
+          _goTo(chest - _Callout.minCenter);
           return;
         }
         final visibleY = _currentY - _scroll.offset;
-        if (visibleY < _Callout.aboveCenter + 4 ||
+        if (visibleY < _Callout.minCenter ||
             visibleY > _scroll.position.viewportDimension - 56) {
           _returnToCurrent();
         }
       });
-    } else if (widget.claimed.length != oldWidget.claimed.length) {
+    } else if (widget.claimed.length != oldWidget.claimed.length ||
+        widget.dividerHeight != oldWidget.dividerHeight) {
+      final oldTop = _units[_header].top;
       _layout();
+      // Enlarging the dividers above this unit must not move it offscreen.
+      final shift = _units[_header].top - oldTop;
+      if (shift == 0 || !_scroll.hasClients) return;
+      final target = _scroll.offset + shift;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+      });
     }
   }
 
@@ -132,6 +150,7 @@ class _CoursePathState extends State<_CoursePath> {
         index: index,
         top: top,
         prompt: reward ? unit.lessons.length : (done ? -1 : row),
+        dividerHeight: widget.dividerHeight,
       );
       _units.add(layout);
       if (row >= 0) {
@@ -234,12 +253,20 @@ class _CoursePathState extends State<_CoursePath> {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Stack(
                 children: [
-                  UnitHeader(
-                    title: active.unit.title,
-                    subtitle:
-                        'SECTION ${active.section}, UNIT ${active.number}',
-                    color: active.color,
-                    onGuide: () => _guide(active),
+                  // The compact Android banner is 208 px at 3x. Keep the
+                  // bottom lip fixed and leave enlarged text at full height.
+                  Transform.scale(
+                    alignment: Alignment.bottomCenter,
+                    scaleY: MediaQuery.textScalerOf(context).scale(17) > 17
+                        ? 1
+                        : 208 / 210,
+                    child: UnitHeader(
+                      title: active.unit.title,
+                      subtitle:
+                          'SECTION ${active.section}, UNIT ${active.number}',
+                      color: active.color,
+                      onGuide: () => _guide(active),
+                    ),
                   ),
                   PositionedDirectional(
                     start: 0,
