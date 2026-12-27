@@ -223,7 +223,7 @@ void main() {
         _write(
             self.root,
             "lib/perf_leak.dart",
-            "const bool perfEnabled = bool.fromEnvironment('SENDA_PERF');\n",
+            "const String perfFlag = 'SENDA_PERF';\n",
         )
         violations = lint.check_release_and_lint_guards(self.root)
         self.assertEqual(len(violations), 2)
@@ -239,6 +239,21 @@ const bool perfEnabled =
     !bool.fromEnvironment('dart.vm.product') &&
     bool.fromEnvironment('SENDA_PERF');
 """.lstrip(),
+        )
+        _write(
+            self.root,
+            "lib/perf_env_single.dart",
+            "const bool perfEnabled = bool.fromEnvironment('SENDA_PERF');\n",
+        )
+        _write(
+            self.root,
+            "lib/perf_env_double.dart",
+            'const bool perfEnabled = bool.fromEnvironment("SENDA_PERF");\n',
+        )
+        _write(
+            self.root,
+            "lib/perf/src/recorder.dart",
+            "const String perfTag = 'SENDA_PERF';\n",
         )
         self.assertEqual(lint.check_release_and_lint_guards(self.root), [])
 

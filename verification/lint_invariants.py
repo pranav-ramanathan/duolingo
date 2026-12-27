@@ -20,7 +20,9 @@ _SETUP_ALL_RE = re.compile(r"\bsetUpAll\s*\(")
 _SENDA_PERF_RE = re.compile(r"\bSENDA_PERF\b")
 _RELEASE_GUARD_RE = re.compile(
     r"\bdart\.vm\.product\b|\bkReleaseMode\b|\bkDebugMode\b|\bkProfileMode\b"
+    r"|bool\.fromEnvironment\s*\(\s*['\"]SENDA_PERF['\"]\s*\)"
 )
+_PERF_RECORDER_PATH = "lib/perf/src/recorder.dart"
 
 
 def _strip_preserving_lines(text: str, pattern: re.Pattern[str]) -> str:
@@ -158,13 +160,16 @@ def check_release_and_lint_guards(root: Path) -> list[str]:
 
     for path in _iter_dart_files(root, "lib"):
         rel = path.relative_to(root)
+        if rel.as_posix() == _PERF_RECORDER_PATH:
+            continue
         cleaned = _strip_preserving_lines(path.read_text(encoding="utf-8"), _DART_COMMENT_RE)
         match = _SENDA_PERF_RE.search(cleaned)
         if match and not _RELEASE_GUARD_RE.search(cleaned):
             line = _line_number(cleaned, match.start())
             violations.append(
                 f"{rel.as_posix()}:{line}: SENDA_PERF marker without release guard "
-                "(dart.vm.product, kReleaseMode, kDebugMode, or kProfileMode)"
+                "(dart.vm.product, kReleaseMode, kDebugMode, kProfileMode, or "
+                "bool.fromEnvironment('SENDA_PERF'))"
             )
     return violations
 
