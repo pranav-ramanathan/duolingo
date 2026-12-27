@@ -43,7 +43,9 @@ class _StatusBar extends StatelessWidget {
           _Counter(
             id: 'streak',
             flex: 88,
-            label: '${state.streak} day streak',
+            label: state.streakRepair == null
+                ? '${state.streak} day streak'
+                : '${state.streak} day streak, free repair available',
             icon: const SendaIcon(Glyph.flame, size: 26),
             count: state.streak,
             color: dark ? const Color(0xffffb348) : const Color(0xffe87900),
@@ -215,6 +217,36 @@ class _ProgressPanel extends StatelessWidget {
   final _Metric metric;
   final LearningState state;
 
+  Future<void> _confirmRepair(BuildContext context, StreakRepair offer) async {
+    final date = MaterialLocalizations.of(
+      context,
+    ).formatMediumDate(offer.missedDay);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        title: const Text('Use free repair?'),
+        content: Text(
+          'Restore your ${offer.restoredStreak}-day streak by covering $date. '
+          'This uses your free repair for the month. It won’t add XP or a study day.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Use repair'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    if (!await state.repairStreak(offer)) await state.refreshDay();
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -226,6 +258,7 @@ class _ProgressPanel extends StatelessWidget {
     final missing = LearningState.freezeCost - state.gems;
     final full = state.streakFreezes >= LearningState.maxFreezes;
     final goal = state.todayXp >= state.goal;
+    final repair = metric == _Metric.streak ? state.streakRepair : null;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -248,14 +281,38 @@ class _ProgressPanel extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             if (metric == _Metric.streak) ...[
-              Text(
-                state.streak == 0
-                    ? 'Complete your first lesson to start a streak.'
-                    : state.todayXp > 0
-                    ? 'You practiced today! Come back tomorrow to keep your streak going.'
-                    : 'Practice today to keep your streak going.',
-                style: text.bodyLarge,
-              ),
+              if (repair != null) ...[
+                Text(
+                  'Use your free monthly repair to restore your ${repair.restoredStreak}-day streak.',
+                  style: text.bodyLarge,
+                ),
+                const SizedBox(height: 12),
+                ActionButton(
+                  label: 'Repair streak',
+                  outlined: true,
+                  onPressed: () => _confirmRepair(context, repair),
+                ),
+              ] else ...[
+                Text(
+                  state.streak == 0
+                      ? 'Practice today to start a streak.'
+                      : state.studiedToday
+                      ? 'You practiced today! Come back tomorrow to keep your streak going.'
+                      : 'Practice today to keep your streak going.',
+                  style: text.bodyLarge,
+                ),
+                const SizedBox(height: 16),
+                Text('Free streak repair', style: text.titleMedium),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    state.streakRepairUsedThisMonth
+                        ? 'You’ve used this month’s free repair.'
+                        : 'Once a month, you can restore a streak that broke yesterday.',
+                    style: text.bodyMedium,
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Text(
                 'Streak freezes · ${state.streakFreezes} of ${LearningState.maxFreezes}',
