@@ -45,6 +45,8 @@ if __name__ == "__main__":
     run("node", "tools/verify/vendor.mjs")
     run("node", "--test", "tools/verify/vendor.test.mjs")
     lint_profile()
-    for suite in ("visual", "layout", "performance", "content"):
+    for suite in ("visual", "layout", "performance", "content", "audio", "release"):
         run(sys.executable, "-m", "unittest", "discover", "-s", f"verification/{suite}", "-v")
     run(sys.executable, "verification/content/validate.py")
+    if Path("assets/library/es.json").exists():
+        run(sys.executable, "verification/content/episodes.py")
