@@ -123,6 +123,20 @@ void _restore(LearningState state, Map<String, dynamic> json) {
   for (final entry in _object(json['days']).entries) {
     state._days[int.parse(entry.key)] = _Day.restore(_object(entry.value));
   }
+  if (json.containsKey('repairedDays')) {
+    for (final day in (json['repairedDays'] as List).cast<int>()) {
+      // Both the missed date and the claim date must fit DateTime's range.
+      if (day < -100000000 || day >= 100000000) {
+        throw const FormatException('Invalid repair date.');
+      }
+      final month = _monthOf(day + 1);
+      if (state._days[day]?.frozen == true ||
+          state._repairs.containsKey(month)) {
+        throw const FormatException('Invalid streak repair.');
+      }
+      state._repairs[month] = day;
+    }
+  }
   // Progress and rewards belong to one revision. Missing progress invalidates
   // the entire slot, otherwise previously paid chests could be claimed again.
   final courses = _object(json['courses']);
@@ -143,6 +157,7 @@ Future<void> _persist(LearningState state) async {
     'dark': state.dark,
     'onboarded': state.onboarded,
     'freezes': state._freezePurchases,
+    'repairedDays': state._repairs.values.toList(),
     'days': state._days.map((key, day) => MapEntry('$key', day)),
     'courses': {state.course.code: state._progress},
   });

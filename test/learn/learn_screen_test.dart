@@ -408,6 +408,111 @@ void main() {
     },
   );
 
+  testWidgets('the flame applies a free repair only after confirmation', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 30);
+    final state = _state(now: () => now);
+    await _complete(state, 1);
+    now = DateTime(2027);
+    await _host(tester, state);
+    expect(
+      find.bySemanticsLabel('0 day streak, free repair available'),
+      findsOneWidget,
+    );
+    await _tap(tester, _key('learn-streak'));
+    expect(find.textContaining('restore your 1-day streak'), findsOneWidget);
+    expect(find.textContaining('first lesson'), findsNothing);
+    await _tap(tester, find.text('REPAIR STREAK'));
+    expect(find.text('Use free repair?'), findsOneWidget);
+    expect(find.textContaining('Dec 31'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('XP or a study day'),
+      ),
+      findsOneWidget,
+    );
+    expect(state.streak, 0);
+    await _tap(tester, find.text('Cancel'));
+    expect(state.streakRepairUsedThisMonth, isFalse);
+    await _tap(tester, find.text('REPAIR STREAK'));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(state.streak, 0);
+    await _tap(tester, find.text('REPAIR STREAK'));
+    await _tap(tester, find.text('Use repair'));
+    expect(find.text('1 day streak'), findsOneWidget);
+    expect(
+      find.text('Practice today to keep your streak going.'),
+      findsOneWidget,
+    );
+    expect(find.text('You’ve used this month’s free repair.'), findsOneWidget);
+    expect(find.text('REPAIR STREAK'), findsNothing);
+    expect(state.todayXp, 0);
+    expect(state.xp, 15);
+    await _tap(tester, find.byTooltip('Close'));
+    expect(find.bySemanticsLabel('1 day streak'), findsOneWidget);
+    await _tap(tester, _key('learn-streak'));
+    expect(find.text('REPAIR STREAK'), findsNothing);
+  });
+
+  testWidgets('a repair dialog that expires overnight spends nothing', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 3, 7);
+    final state = _state(now: () => now);
+    await _complete(state, 1);
+    now = DateTime(2026, 3, 9, 23, 59);
+    await _host(tester, state);
+    await _tap(tester, _key('learn-streak'));
+    await _tap(tester, find.text('REPAIR STREAK'));
+    now = DateTime(2026, 3, 10);
+    await _tap(tester, find.text('Use repair'));
+    expect(state.streak, 0);
+    expect(state.streakRepairUsedThisMonth, isFalse);
+    expect(find.text('REPAIR STREAK'), findsNothing);
+    expect(find.text('Practice today to start a streak.'), findsOneWidget);
+  });
+
+  testWidgets('repair after study is accessible at 360 dp with double text', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 3, 7);
+    final state = _state(now: () => now);
+    await _complete(state, 1);
+    now = DateTime(2026, 3, 9);
+    await _complete(state, 1);
+    await _host(
+      tester,
+      state,
+      brightness: Brightness.dark,
+      textScale: 2,
+      highContrast: true,
+    );
+    await _tap(tester, _key('learn-streak'));
+    final action = find.bySemanticsLabel('Repair streak');
+    expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
+    await _tap(tester, action);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('2-day streak'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Cancel'), findsOneWidget);
+    await _tap(tester, find.bySemanticsLabel('Use repair'));
+    expect(state.streak, 2);
+    expect(state.todayXp, 15);
+    expect(state.lessonsToday, 1);
+    expect(find.textContaining('You practiced today!'), findsOneWidget);
+    await tester.ensureVisible(find.text('CONTINUE LEARNING'));
+    await tester.pumpAndSettle();
+    expect(find.text('CONTINUE LEARNING').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'Long text stays scrollable inside the path at double text size',
     (tester) async {
@@ -512,8 +617,8 @@ void main() {
   );
 }
 
-LearningState _state() {
-  final state = LearningState.inMemory(courses: [_course]);
+LearningState _state({DateTime Function()? now}) {
+  final state = LearningState.inMemory(courses: [_course], now: now);
   addTearDown(state.dispose);
   return state;
 }

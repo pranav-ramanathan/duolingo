@@ -95,7 +95,8 @@ class _EpisodePlayerState extends State<EpisodePlayer>
 
   void _changeSpeed() {
     setState(() => _slow = !_slow);
-    _startLine();
+    // Changing the rate while paused should not resume the broadcast.
+    if (!_listening || _playing != null) _startLine();
   }
 
   // A cancelled platform request can finish after a new line, pause or pop.
@@ -144,7 +145,11 @@ class _EpisodePlayerState extends State<EpisodePlayer>
       _stop();
       _transcript = !_transcript;
     });
-    _reveal(_active);
+    if (!_transcript && _asking) {
+      _reveal(_checked ? _feedback : _quiz);
+    } else {
+      _reveal(_active);
+    }
   }
 
   void _translate(int index) {
@@ -357,19 +362,20 @@ class _EpisodePlayerState extends State<EpisodePlayer>
             ),
           ],
           const SizedBox(height: 16),
-          for (var i = first; !_hideLines && i <= _index; i++)
-            _Turn(
-              key: i == _index ? _active : ValueKey(i),
-              line: _episode.lines[i],
-              number: i + 1,
-              speaker: _episode.speakers.indexOf(_episode.lines[i].speaker),
-              translated: _translated.contains(i),
-              playing: _playing == i,
-              showAudio: !_silent && (!radio || i < _index),
-              onReplay: () => _playing == i ? setState(_stop) : _play(i),
-              onSlow: () => _play(i, rate: .7),
-              onTranslate: () => _translate(i),
-            ),
+          if (!_hideLines)
+            for (var i = first; i <= _index; i++)
+              _Turn(
+                key: i == _index ? _active : ValueKey(i),
+                line: _episode.lines[i],
+                number: i + 1,
+                speaker: _episode.speakers.indexOf(_episode.lines[i].speaker),
+                translated: _translated.contains(i),
+                playing: _playing == i,
+                showAudio: !_silent && (!radio || i < _index),
+                onReplay: () => _playing == i ? setState(_stop) : _play(i),
+                onSlow: () => _play(i, rate: .7),
+                onTranslate: () => _translate(i),
+              ),
           if (_asking) ...[
             _Question(
               key: _quiz,

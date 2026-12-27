@@ -231,10 +231,7 @@ class _EpisodeTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: [
-            SendaIcon(
-              episode.isRadio ? Glyph.radio : Glyph.book,
-              size: 44,
-            ),
+            SendaIcon(episode.isRadio ? Glyph.radio : Glyph.book, size: 44),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -116,6 +116,23 @@ void main() {
     }
   });
 
+  test('a pending streak repair belongs to its active learner', () async {
+    final ana = await open();
+    await finish(ana);
+    now = DateTime(2026, 3, 10);
+    final offer = ana.streakRepair!;
+    await ana.addLearner('Leo');
+    final leo = ana.activeLearner;
+    expect(await ana.repairStreak(offer), isFalse);
+    expect(leo.streakRepairUsedThisMonth, isFalse);
+    await leo.switchLearner(0);
+    expect(await leo.activeLearner.repairStreak(offer), isTrue);
+    final restored = await open();
+    expect(restored.streakRepairUsedThisMonth, isTrue);
+    await restored.switchLearner(1);
+    expect(restored.activeLearner.streakRepairUsedThisMonth, isFalse);
+  });
+
   test(
     'a damaged or misplaced save recovers only that learner’s previous revision',
     () async {
@@ -312,6 +329,70 @@ void main() {
   );
 
   test(
+    'an older save can repair a gap and keeps the claim across launches',
+    () async {
+      now = DateTime(2026, 12, 30);
+      final initial = await open();
+      await finish(initial, xp: 30);
+      final key = prefs.getKeys().single;
+      final legacy = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+      legacy.remove('repairedDays');
+      await prefs.setString(key, jsonEncode(legacy));
+
+      now = DateTime(2027);
+      final state = await open();
+      expect(state.xp, 30);
+      final offer = state.streakRepair!;
+      expect(
+        await Future.wait([
+          state.repairStreak(offer),
+          state.repairStreak(offer),
+        ]),
+        [true, false],
+      );
+      final restored = await open();
+      expect(restored.streak, 1);
+      expect(restored.streakRepairUsedThisMonth, isTrue);
+      expect(restored.streakRepair, isNull);
+      expect(restored.xpOn(DateTime(2026, 12, 31)), 0);
+      expect(restored.todayXp, 0);
+      expect(restored.completed, {'es/0/0'});
+      await finish(restored);
+      expect((await open()).streak, 2);
+      now = DateTime(2027, 1, 3);
+      final later = await open();
+      expect(later.streakRepair, isNull);
+      expect(await later.repairStreak(offer), isFalse);
+      expect(later.xp, 40);
+    },
+  );
+
+  test(
+    'paid protection and an adjacent repair survive reload together',
+    () async {
+      final state = await open();
+      await earnChests(state);
+      await state.buyFreeze();
+      now = DateTime(2026, 3, 11);
+      final reopened = await open();
+      await finish(reopened);
+      expect(await reopened.repairStreak(reopened.streakRepair!), isTrue);
+      expect(await reopened.buyFreeze(), isTrue);
+      final saved = await open();
+      expect(saved.streak, 2);
+      expect(saved.streakFreezes, 1);
+      expect(saved.gems, 80);
+      expect(saved.xp, 190);
+      expect(saved.streakRepairUsedThisMonth, isTrue);
+      now = DateTime(2026, 3, 13);
+      final protected = await open();
+      expect(protected.streak, 2);
+      expect(protected.streakFreezes, 0);
+      expect(protected.streakRepair, isNull);
+    },
+  );
+
+  test(
     'appending Spanish units retains the path and unlocks the new batch',
     () async {
       var previous = 0;
@@ -347,6 +428,8 @@ void main() {
   for (final damage in [
     'truncated',
     'wrong type',
+    'invalid repair date',
+    'duplicate repair month',
     'missing Spanish progress',
     'null Spanish progress',
   ]) {
@@ -366,6 +449,14 @@ void main() {
         final broken = switch (damage) {
           'truncated' => '{"',
           'wrong type' => jsonEncode({...raw, 'days': false}),
+          'invalid repair date' => jsonEncode({
+            ...raw,
+            'repairedDays': [100000000],
+          }),
+          'duplicate repair month' => jsonEncode({
+            ...raw,
+            'repairedDays': [1, 3],
+          }),
           'missing Spanish progress' => jsonEncode({...raw, 'courses': {}}),
           'null Spanish progress' => jsonEncode({
             ...raw,
