@@ -28,7 +28,45 @@ const _regional = {
   'metalico': 'efectivo',
   'fetas': 'lonchas',
   'rebanadas': 'lonchas',
+  'papá': 'padre',
+  'valija': 'maleta',
+  'movil': 'celular',
+  'sueter': 'jersey',
+  'bus': 'autobus',
+  'bici': 'bicicleta',
+  'gratuito': 'gratis',
+  'utilizar': 'usar',
+  'frazada': 'manta',
+  'cobija': 'manta',
 };
+
+// Keep question words, subjects, objects and negatives in the comparison.
+final _phrases = {
+  RegExp(r'\bcon ve(?: corta| chica| baja)?$'): 'con uve',
+  RegExp(
+    '^(?:me $_can decir|$_can decirme|sabes?) (?=donde |cuanto |cuantas )',
+  ): '',
+  RegExp(r'^donde (?:queda|se encuentra) '): 'donde esta ',
+  RegExp(r'^estoy buscando '): 'busco ',
+  RegExp('^(?:me $_can ayudar|$_can ayudarme) con '): 'me ayuda con ',
+  RegExp(r'^(?:(?:que )?te parece(?: bien)?|que tal) si '): 'y si ',
+  RegExp(r'\bte envio '): 'te mando ',
+  RegExp(r'\bte escucho\b'): 'te oigo',
+  RegExp(r'\bes de color azul\b'): 'es azul',
+  RegExp(r'\bmerece la pena\b'): 'vale la pena',
+  RegExp(r'^ojala que '): 'ojala ',
+  RegExp(r'\bsi tuv(?:iera|iese) (?:un )?(?:coche|carro|auto)\b'):
+      'si tuviera coche',
+};
+
+// Move a time or family member only across a complete simple predicate.
+final _fronted = RegExp(
+  r'^(a las [a-z]+(?: de la mañana)?|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)) '
+  r'(me levanto|empiezo(?: a trabajar)?|vuelvo|regreso|puedo (?:cubrirte|regar|trabajar)|decidimos)$',
+);
+final _family = RegExp(
+  r'^(mi (?:hermana|hermano|padre|madre)) ((?:me|la|lo) \S+)$',
+);
 
 String _paraphrase(String core, Turn turn) {
   var phrase = core.split(' ').map((w) => _regional[w] ?? w).join(' ');
@@ -40,6 +78,11 @@ String _paraphrase(String core, Turn turn) {
     phrase = phrase.replaceFirst(_one, 'un ');
   }
   if (_sugar.hasMatch(phrase)) return 'sin azucar';
+  for (final rule in _phrases.entries) {
+    phrase = phrase.replaceFirst(rule.key, rule.value);
+  }
+  final moved = _fronted.firstMatch(phrase) ?? _family.firstMatch(phrase);
+  if (moved != null) return '${moved[2]} ${moved[1]}';
   return phrase
       .replaceFirst(_request, 'quiero ')
       .replaceFirst(_card, 'con tarjeta')
