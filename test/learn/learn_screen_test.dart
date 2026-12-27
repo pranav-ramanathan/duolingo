@@ -40,9 +40,9 @@ void main() {
         await _host(tester, state, brightness: theme);
         final header = tester.getRect(find.byType(UnitHeader));
         expect(header.left, 15);
-        expect(header.top, 74);
         expect(header.width, 330);
-        expect(header.height, closeTo(70, 1));
+        expect(header.top * tester.view.devicePixelRatio, closeTo(224, .01));
+        expect(header.bottom * tester.view.devicePixelRatio, closeTo(432, .01));
         expect(find.text('SECTION 1, UNIT 1'), findsOneWidget);
         expect(find.text('START'), findsOneWidget);
         final first = tester.getCenter(_lesson(0, 0));
@@ -113,7 +113,15 @@ void main() {
           final next = tester.getCenter(_lesson(0, row + 1));
           expect(next.dy - tester.getCenter(target).dy, row == 0 ? 80 : 87);
         }
-        if (!chest) {
+        if (chest) {
+          final title = tester.renderObject<RenderBox>(
+            find.text(_course.units[1].title),
+          );
+          expect(
+            title.size.height,
+            greaterThanOrEqualTo(title.getMinIntrinsicHeight(title.size.width)),
+          );
+        } else {
           await _complete(state, 1);
           await tester.pumpAndSettle();
         }
