@@ -43,6 +43,7 @@ if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parents[1])
     os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", TZ="UTC")
     run("node", "tools/verify/vendor.mjs")
+    run("node", "--test", "tools/verify/vendor.test.mjs")
     lint_profile()
     for suite in ("visual", "performance"):
         run(sys.executable, "-m", "unittest", "discover", "-s", f"verification/{suite}", "-v")
