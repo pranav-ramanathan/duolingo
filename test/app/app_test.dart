@@ -1,4 +1,7 @@
+import 'dart:math' show max, min;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/core/model.dart';
@@ -12,6 +15,8 @@ import 'package:senda/talk/talk_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/fixtures.dart' show CourseBundle;
+
+const _tabCenters = [106, 279, 452, 626, 801, 974];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -88,13 +93,11 @@ void main() {
       'Practice': PracticeScreen,
       'Profile': ProfileScreen,
     };
-    // The S24 reference uses a 24 dp status bar and a 48 dp system bar.
-    const centers = [106, 279, 452, 626, 801, 974];
     for (final (index, tab) in tabs.entries.indexed) {
       final control = find.byTooltip(tab.key);
       expect(tester.getSize(control).shortestSide, greaterThanOrEqualTo(48));
       final center = tester.getCenter(control) * tester.view.devicePixelRatio;
-      expect(center.dx, closeTo(centers[index], 2));
+      expect(center.dx, closeTo(_tabCenters[index], 2));
       expect(center.dy, closeTo(2087, 2));
       await tester.tap(control);
       await _advance(tester);
@@ -110,6 +113,71 @@ void main() {
       ..padding = const FakeViewPadding(top: 72, bottom: 72);
     await _advance(tester);
     expect(tester.getCenter(find.byTooltip('Learn')).dy, closeTo(719.5, 1));
+  });
+
+  testWidgets('S24 path divider, selection and six painted tab icons', (
+    tester,
+  ) async {
+    final state = await _load();
+    await state.configure(onboarded: true);
+    _setS24View(tester);
+    const key = ValueKey('path');
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: SendaApp(load: () async => state),
+      ),
+    );
+    await _advance(tester);
+    final ratio = tester.view.devicePixelRatio;
+    final divider = tester.getBottomLeft(find.byType(LearnScreen)).dy * ratio;
+    expect(divider, closeTo(1963, 0.5));
+
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(key),
+    );
+    final pixels = (await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: ratio);
+      try {
+        return await image.toByteData();
+      } finally {
+        image.dispose();
+      }
+    }))!;
+
+    // Use the same saturation threshold as verification/layout/measure.py.
+    Rect inkBounds(int center, int radius) {
+      Rect? bounds;
+      for (var y = 2087 - radius; y < 2087 + radius; y++) {
+        for (var x = center - radius; x < center + radius; x++) {
+          final i = (y * 1080 + x) * 4;
+          final r = pixels.getUint8(i);
+          final g = pixels.getUint8(i + 1);
+          final b = pixels.getUint8(i + 2);
+          if (max(r, max(g, b)) - min(r, min(g, b)) < 64) continue;
+          final pixel = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
+          bounds = bounds?.expandToInclude(pixel) ?? pixel;
+        }
+      }
+      return bounds ?? Rect.zero;
+    }
+
+    expect(
+      inkBounds(_tabCenters.first, 84),
+      rectMoreOrLessEquals(const Rect.fromLTWH(38, 2020, 135, 135), epsilon: 1),
+    );
+    // The smaller windows exclude the selected tile's outline.
+    const heights = [81, 73, 76, 80, 79, 80];
+    final measured = <double>[];
+    for (final (index, x) in _tabCenters.indexed) {
+      final icon = inkBounds(x, 54);
+      expect(icon.center.dx, closeTo(x, 2));
+      expect(icon.center.dy, closeTo(2087, 3));
+      expect(icon.height, closeTo(heights[index], 2));
+      measured.add(icon.height);
+    }
+    measured.sort();
+    expect((measured[2] + measured[3]) / 2, closeTo(79.5, 1));
   });
 
   testWidgets('restores a draft after Android recreates the activity', (
@@ -153,6 +221,24 @@ void main() {
         dark ? Brightness.light : Brightness.dark,
       );
     }
+  });
+
+  testWidgets('narrow windows can scroll to the last full-size tab', (
+    tester,
+  ) async {
+    final state = await _load();
+    await state.configure(onboarded: true);
+    await _start(tester, load: () async => state);
+    tester.view.physicalSize = const Size(768, 2340);
+    await _advance(tester);
+    final profile = find.byTooltip('Profile');
+    expect(tester.getSize(profile).shortestSide, greaterThanOrEqualTo(48));
+    await tester.drag(find.byTooltip('Talk'), const Offset(-100, 0));
+    await _advance(tester);
+    expect(tester.getTopRight(profile).dx, closeTo(256, 1));
+    await tester.tapAt(tester.getBottomRight(profile) - const Offset(4, 4));
+    await _advance(tester);
+    expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
   testWidgets('restores active tab, dark theme and scroll position', (
@@ -310,16 +396,21 @@ void main() {
 Future<LearningState> _load() =>
     LearningState.load(bundle: CourseBundle(units: 12));
 
-Future<void> _start(
-  WidgetTester tester, {
-  Future<LearningState> Function()? load,
-}) async {
+void _setS24View(WidgetTester tester) {
+  // The S24 reference uses a 24 dp status bar and a 48 dp system bar.
   tester.view
     ..devicePixelRatio = 3
     ..physicalSize = const Size(1080, 2340)
     ..viewPadding = const FakeViewPadding(top: 72, bottom: 144)
     ..padding = const FakeViewPadding(top: 72, bottom: 144);
   addTearDown(tester.view.reset);
+}
+
+Future<void> _start(
+  WidgetTester tester, {
+  Future<LearningState> Function()? load,
+}) async {
+  _setS24View(tester);
   await tester.pumpWidget(SendaApp(load: load ?? _load));
   await _advance(tester);
 }

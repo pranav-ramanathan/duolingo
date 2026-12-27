@@ -10,12 +10,13 @@ import '../talk/talk_screen.dart';
 import '../ui/kit.dart';
 
 enum _Tab {
-  learn('Learn', Glyph.home, 34, LearnScreen.new),
-  quests('Quests', Glyph.chest, 31, QuestsScreen.new),
-  league('League', Glyph.league, 32, LeagueScreen.new),
-  talk('Talk', Glyph.talk, 33, TalkScreen.new),
-  practice('Practice', Glyph.practice, 35, PracticeScreen.new),
-  profile('Profile', Glyph.profile, 31, ProfileScreen.new);
+  // The glyphs fill different amounts of their square canvas.
+  learn('Learn', Glyph.home, 30, LearnScreen.new),
+  quests('Quests', Glyph.chest, 29.75, QuestsScreen.new),
+  league('League', Glyph.league, 28, LeagueScreen.new),
+  talk('Talk', Glyph.talk, 31, TalkScreen.new),
+  practice('Practice', Glyph.practice, 31, PracticeScreen.new),
+  profile('Profile', Glyph.profile, 29, ProfileScreen.new);
 
   const _Tab(this.label, this.glyph, this.iconSize, this.screen);
 
@@ -129,8 +130,8 @@ class _TabBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Center(
                     child: Container(
-                      width: 46,
-                      height: 46,
+                      width: 45,
+                      height: 45,
                       alignment: Alignment.center,
                       decoration: current == tab ? selection : null,
                       child: SendaIcon(tab.glyph, size: tab.iconSize),
@@ -147,8 +148,8 @@ class _TabBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          height: 78,
-          padding: const EdgeInsets.only(top: 3),
+          height: 77.75,
+          padding: const EdgeInsets.only(top: 3.25),
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(width: 2, color: InkColors.line(context)),
@@ -163,7 +164,7 @@ class _TabBar extends StatelessWidget {
                   child: SizedBox(width: minimum, child: row),
                 );
               }
-              final gutter = ((bounds.maxWidth - minimum) / 2).clamp(0.0, 6.0);
+              final gutter = ((bounds.maxWidth - minimum) / 2).clamp(0.0, 6.25);
               return Padding(
                 padding: EdgeInsets.symmetric(horizontal: gutter),
                 child: row,
