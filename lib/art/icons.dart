@@ -1146,3 +1146,84 @@ class _Art {
     box(0x72b9da, -10, 7, 12, 2.5, 1.25);
   }
 }
+
+/// The shared gradient badge for unlimited energy and lesson attempts.
+class EnergyBadge extends StatelessWidget {
+  const EnergyBadge({super.key, this.width = 60});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size(width, width * .4), painter: const _EnergyBadge());
+}
+
+class _EnergyBadge extends CustomPainter {
+  const _EnergyBadge();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 60, size.height / 24);
+    final badge = Path()
+      ..moveTo(12, 1)
+      ..lineTo(54, 1)
+      ..quadraticBezierTo(61, 1, 58, 8)
+      ..lineTo(53, 19)
+      ..quadraticBezierTo(51, 23, 47, 23)
+      ..lineTo(6, 23)
+      ..quadraticBezierTo(-1, 23, 2, 16)
+      ..lineTo(7, 5)
+      ..quadraticBezierTo(9, 1, 12, 1)
+      ..close();
+    const gradient = LinearGradient(
+      begin: Alignment.bottomLeft,
+      end: Alignment.topRight,
+      colors: [
+        Color(0xff18e6b0),
+        Color(0xff168cf9),
+        Color(0xff6849fa),
+        Color(0xffd155ff),
+      ],
+      stops: [0, .38, .70, 1],
+    );
+    canvas.drawPath(
+      badge,
+      Paint()
+        ..shader = gradient.createShader(const Rect.fromLTWH(0, 0, 60, 24)),
+    );
+    final loop = Path()
+      ..moveTo(30, 12)
+      ..cubicTo(33, 8, 36, 6.5, 39, 6.5)
+      ..cubicTo(46, 6.5, 44, 17.5, 37, 17.5)
+      ..cubicTo(31, 17.5, 29, 6.5, 23, 6.5)
+      ..cubicTo(16, 6.5, 14, 17.5, 21, 17.5)
+      ..cubicTo(24, 17.5, 27, 16, 30, 12);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3.3;
+    canvas.drawPath(
+      loop.shift(const Offset(0, 1.4)),
+      stroke..color = const Color(0x66411aad),
+    );
+    canvas.drawPath(loop, stroke..color = Colors.white);
+    final spark = Path()
+      ..moveTo(14, 5)
+      ..lineTo(9, 10)
+      ..lineTo(11.8, 10)
+      ..lineTo(10, 14)
+      ..lineTo(15, 8)
+      ..lineTo(12.5, 8)
+      ..close();
+    canvas.drawPath(spark, Paint()..color = const Color(0xffaffff2));
+    canvas.drawPath(
+      spark.shift(const Offset(35, 5)),
+      Paint()..color = const Color(0xffeed3ff),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_EnergyBadge oldDelegate) => false;
+}

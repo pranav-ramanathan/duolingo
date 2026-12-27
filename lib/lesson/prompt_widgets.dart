@@ -42,8 +42,8 @@ class _BubbleOutline extends CustomPainter {
       ..lineTo(r, h)
       ..quadraticBezierTo(0, h, 0, h - r)
       ..lineTo(0, cy + 4)
-      ..lineTo(-12, cy + 4)
-      ..quadraticBezierTo(-15, cy + 4, -12, cy + 1)
+      ..lineTo(-9, cy + 4)
+      ..quadraticBezierTo(-14, cy + 4, -10, cy)
       ..close();
     canvas.drawPath(
       path,
@@ -146,19 +146,41 @@ class _PhraseText extends StatelessWidget {
   final VoidCallback? play;
   final bool active;
 
+  static final _word = RegExp(
+    r"[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*",
+    unicode: true,
+  );
+
   @override
   Widget build(BuildContext context) {
-    final phrase = Text(
-      text,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        fontSize: 18,
-        height: 1.45,
-        decoration: onHint == null ? null : TextDecoration.underline,
-        decorationStyle: TextDecorationStyle.dashed,
-        decorationColor: InkColors.line(context),
-        decorationThickness: 2,
-      ),
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 18,
+      height: 1.45,
     );
+    final underline = TextStyle(
+      decoration: TextDecoration.underline,
+      decorationStyle: TextDecorationStyle.dashed,
+      decorationColor: theme.brightness == Brightness.dark
+          ? const Color(0xff4b5e69)
+          : const Color(0xffc8c8c8),
+      decorationThickness: 2,
+    );
+    var start = 0;
+    final spans = <TextSpan>[];
+    if (onHint != null) {
+      for (final word in _word.allMatches(text)) {
+        if (start < word.start) {
+          spans.add(TextSpan(text: text.substring(start, word.start)));
+        }
+        spans.add(TextSpan(text: word[0], style: underline));
+        start = word.end;
+      }
+      if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+    }
+    final phrase = onHint == null
+        ? Text(text, style: style)
+        : Text.rich(TextSpan(children: spans), style: style);
     return Padding(
       padding: EdgeInsets.fromLTRB(play == null ? 12 : 2, 8, 12, 8),
       child: Row(

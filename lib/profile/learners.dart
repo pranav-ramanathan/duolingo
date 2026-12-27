@@ -108,11 +108,10 @@ class _LearnersScreenState extends State<_LearnersScreen> {
         title: const Text('Learner unavailable'),
       );
     }
-    return ListTile(
+    final tile = ListTile(
       leading: SendaIcon(icons[id]),
       selected: current,
       selectedColor: InkColors.text(context),
-      selectedTileColor: InkColors.blue.withValues(alpha: 0.1),
       title: Wrap(
         spacing: 8,
         runSpacing: 4,
@@ -122,15 +121,31 @@ class _LearnersScreenState extends State<_LearnersScreen> {
           Text(name, semanticsLabel: current ? name : 'Switch to $name'),
           if (current)
             Badge(
-              label: const Text('Current'),
+              label: const Text('CURRENT', semanticsLabel: 'Current'),
+              textStyle: theme.textTheme.labelSmall,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              backgroundColor: theme.colorScheme.secondary,
-              textColor: theme.colorScheme.onSecondary,
+              backgroundColor: InkColors.blue,
+              textColor: MediaQuery.highContrastOf(context)
+                  ? theme.colorScheme.onSecondary
+                  : Colors.white,
             ),
         ],
       ),
       trailing: current ? null : const Icon(Icons.chevron_right_rounded),
       onTap: current || _saving ? null : () => _open(id),
+    );
+    if (!current) return tile;
+    final dark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Material(
+        color: dark ? const Color(0xff143949) : const Color(0xffddf4ff),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: Color(0xff84d8ff), width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: tile,
+      ),
     );
   }
 }

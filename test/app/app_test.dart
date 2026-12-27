@@ -35,7 +35,7 @@ void main() {
       await _start(tester);
       await _openLearners(tester);
       expect(find.text('1 of 6 learners'), findsOneWidget);
-      expect(find.text('Current'), findsOneWidget);
+      expect(find.text('CURRENT'), findsOneWidget);
       expect(find.textContaining('Anyone using Senda'), findsOneWidget);
       await _tap(tester, 'ADD LEARNER');
       final field = find.byType(TextField);
@@ -131,9 +131,9 @@ void main() {
     final disclosure = find.textContaining('Anyone using Senda');
     expect(disclosure.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(disclosure).dy, lessThan(732));
-    await tester.ensureVisible(find.text('Current'));
+    await tester.ensureVisible(find.text('CURRENT'));
     await _advance(tester);
-    expect(find.text('Current').hitTestable(), findsOneWidget);
+    expect(find.text('CURRENT').hitTestable(), findsOneWidget);
     await tester.ensureVisible(find.text('Alexandria de los Ángeles'));
     await _advance(tester);
     await _tap(tester, 'Alexandria de los Ángeles');
@@ -264,6 +264,58 @@ void main() {
       ..padding = const FakeViewPadding(top: 72, bottom: 72);
     await _advance(tester);
     expect(tester.getCenter(find.byTooltip('Learn')).dy, closeTo(719.5, 1));
+  });
+
+  testWidgets('featured tabs paint through the S24 status inset', (
+    tester,
+  ) async {
+    final state = await _load();
+    await state.configure(onboarded: true);
+    _setS24View(tester);
+    tester.view
+      ..viewPadding = const FakeViewPadding(top: 96, bottom: 144)
+      ..padding = const FakeViewPadding(top: 96, bottom: 144);
+    const key = ValueKey('shell-pixels');
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: SendaApp(load: () async => state),
+      ),
+    );
+    await _advance(tester);
+
+    for (final (tab, screen) in [
+      ('Learn', LearnScreen),
+      ('Quests', QuestsScreen),
+      ('League', LeagueScreen),
+      ('Talk', TalkScreen),
+    ]) {
+      await tester.tap(find.byTooltip(tab));
+      await _advance(tester);
+      expect(tester.getTopLeft(find.byType(screen)).dy, 32);
+    }
+
+    for (final (tab, heading, color) in [
+      ('Practice', find.text('Practice'), const Color(0xff1cb0f6)),
+      ('Profile', find.byTooltip('Settings'), const Color(0xff9fe1ff)),
+    ]) {
+      await tester.tap(find.byTooltip(tab));
+      await _advance(tester);
+      expect(tester.getTopLeft(heading).dy, greaterThanOrEqualTo(32));
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(key),
+      );
+      final pixel = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 3);
+        try {
+          final bytes = (await image.toByteData())!;
+          return bytes.getUint32((48 * image.width + 20) * 4);
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(pixel, (color.toARGB32() << 8) & 0xffffffff | 0xff, reason: tab);
+    }
   });
 
   testWidgets('S24 path divider, selection and six painted tab icons', (

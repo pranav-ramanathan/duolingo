@@ -24,8 +24,8 @@ void main() {
   runApp(const SendaApp());
 }
 
-ThemeData _theme(Brightness brightness) {
-  final base = sendaTheme(brightness);
+ThemeData _theme(Brightness brightness, {bool highContrast = false}) {
+  final base = sendaTheme(brightness, highContrast: highContrast);
   return base.copyWith(
     appBarTheme: base.appBarTheme.copyWith(
       systemOverlayStyle: systemBarsFor(brightness),
@@ -45,6 +45,8 @@ class SendaApp extends StatefulWidget {
 class _SendaAppState extends State<SendaApp> {
   final _light = _theme(Brightness.light);
   final _dark = _theme(Brightness.dark);
+  final _highContrastLight = _theme(Brightness.light, highContrast: true);
+  final _highContrastDark = _theme(Brightness.dark, highContrast: true);
   var _messenger = GlobalKey<ScaffoldMessengerState>();
   late final AppLifecycleListener _lifecycle;
   LearningState? _state;
@@ -151,6 +153,8 @@ class _SendaAppState extends State<SendaApp> {
       debugShowCheckedModeBanner: false,
       theme: _light,
       darkTheme: _dark,
+      highContrastTheme: _highContrastLight,
+      highContrastDarkTheme: _highContrastDark,
       themeMode: state?.dark == true ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).brightness),

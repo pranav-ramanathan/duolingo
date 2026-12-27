@@ -91,7 +91,13 @@ class _SendaShellState extends State<SendaShell> with RestorationMixin {
               enabled: tab == current,
               child: ExcludeFocus(
                 excluding: tab != current,
-                child: tab.screen(state: widget.state),
+                child: SafeArea(
+                  top: tab != _Tab.practice && tab != _Tab.profile,
+                  left: false,
+                  right: false,
+                  bottom: false,
+                  child: tab.screen(state: widget.state),
+                ),
               ),
             ),
       ],
@@ -103,6 +109,7 @@ class _SendaShellState extends State<SendaShell> with RestorationMixin {
       },
       child: Scaffold(
         body: SafeArea(
+          top: false,
           bottom: false,
           child: Perf.enabled
               ? NotificationListener<ScrollNotification>(

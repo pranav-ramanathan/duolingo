@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:senda/app/system_bars.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/audio/speech.dart';
@@ -12,7 +14,7 @@ import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 import 'package:senda/ui/src/foundation.dart'
-    show accentLabel, controlLine, labelEdge, linkInk, lipFor;
+    show accentLabel, controlLine, labelEdge, linkInk, lipFor, nunito;
 
 import 'pair_round.dart';
 
@@ -20,7 +22,7 @@ part 'collections.dart';
 part 'flashcards.dart';
 part 'match_pairs.dart';
 
-/// The shell owns the safe area, navigation bar and system back handling.
+/// The shell owns the navigation bar and system back handling.
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key, required this.state});
 
@@ -150,9 +152,14 @@ class _FeaturedReview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
+    final header = Container(
       color: InkColors.blue,
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top,
+        16,
+        12,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -185,7 +192,13 @@ class _FeaturedReview extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 9),
             decoration: BoxDecoration(
               color: InkColors.surface(context),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: lipFor(InkColors.blue),
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,6 +214,10 @@ class _FeaturedReview extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: systemBarsFor(Brightness.dark),
+      child: header,
     );
   }
 }
@@ -242,7 +259,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(21, 12, 21, 10),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
     child: Semantics(
       header: true,
       child: Text(
@@ -276,6 +293,7 @@ class _LibraryButtons extends StatelessWidget {
         fill: Color.alphaBlend(accent.withValues(alpha: .12), surface),
         lip: edge,
         border: edge,
+        radius: const BorderRadius.all(Radius.circular(16)),
         onTap: () => _push(
           context,
           LibraryScreen(state: state, type: radio ? 'radio' : 'story'),
@@ -299,7 +317,7 @@ class _LibraryButtons extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(21, 0, 21, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 11),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final stories = entry(radio: false);
@@ -307,7 +325,7 @@ class _LibraryButtons extends StatelessWidget {
           if (bounds.maxWidth < 310 ||
               MediaQuery.textScalerOf(context).scale(18) > 21) {
             return Column(
-              children: [stories, const SizedBox(height: 8), radio],
+              children: [stories, const SizedBox(height: 11), radio],
             );
           }
           return Row(
@@ -336,7 +354,7 @@ class _Skill extends StatelessWidget {
     final line = controlLine(context);
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(21, 0, 21, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 11),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -347,7 +365,7 @@ class _Skill extends StatelessWidget {
             border: line,
             lip: line,
             depth: 3,
-            radius: const BorderRadius.all(Radius.circular(14)),
+            radius: const BorderRadius.all(Radius.circular(16)),
             onTap: onTap,
             padding: const EdgeInsetsDirectional.only(start: 26, end: 12),
             child: Row(
