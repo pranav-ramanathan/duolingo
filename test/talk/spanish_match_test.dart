@@ -46,6 +46,44 @@ const _pairs = <(String, int, String, String)>[
 ];
 
 void main() {
+  test('only shared replies work on another turn in the catalogue', () {
+    const shared = [
+      {'Sí, por favor.', 'Sí, muchas gracias.', 'Sí, gracias.'},
+      {
+        'Muchas gracias.',
+        '¡Muchas gracias!',
+        '¡Gracias!',
+        '¡Muchas gracias por tu ayuda!',
+        'Gracias por tu ayuda.',
+        'Gracias por su ayuda.',
+        'Gracias por ayudarme.',
+      },
+    ];
+    final turns = _scenes.expand((scene) => scene.turns).toList();
+    final unexpected = <String>[];
+    for (final scene in _scenes) {
+      for (final (index, target) in scene.turns.indexed) {
+        var dialogue = _at(scene.title, index + 1);
+        for (final other in turns) {
+          if (target == other) continue;
+          for (final text in other.replies) {
+            if (!dialogue.submit(text)!.accepted) continue;
+            if (!target.replies.contains(text) &&
+                !shared.any(
+                  (group) =>
+                      group.contains(text) &&
+                      target.replies.any(group.contains),
+                )) {
+              unexpected.add('${target.prompt} → $text');
+            }
+            dialogue = _at(scene.title, index + 1);
+          }
+        }
+      }
+    }
+    expect(unexpected, isEmpty);
+  });
+
   for (final (title, number, correct, incorrect) in _pairs) {
     test('$title · $number · $correct / $incorrect', () {
       final dialogue = _at(title, number);

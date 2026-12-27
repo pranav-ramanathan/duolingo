@@ -57,6 +57,11 @@ class Turn {
   final String hint;
   final String tip;
   final List<String> replies;
+
+  late final _thanking = replies.every(
+    (reply) => _words(reply).split(' ').contains('gracias'),
+  );
+  late final _models = [for (final reply in replies) _Form(reply, this)];
 }
 
 class Reply {
@@ -94,7 +99,7 @@ class Dialogue {
   Reply? submit(String input) {
     final text = input.trim();
     if (finished || text.isEmpty) return null;
-    final reply = _match(text, current.turn.replies);
+    final reply = _match(text, current.turn);
     current._attempts.add(reply);
     if (reply.accepted && _history.length < scene.turns.length) {
       _history.add(Exchange._(scene.turns[_history.length]));
@@ -188,15 +193,14 @@ final _request = RegExp(
 
 // Match whole replies. A negation, a different quantity, or unrelated words
 // must never pass just because the learner used one expected noun.
-String _core(String text, {required bool thanking}) {
-  final spoken = text.replaceAllMapped(
+String _core(_Form form) {
+  final spoken = form.text.replaceAllMapped(
     _clock,
     (m) => '${_spoken[m[1]]}${m[2] == '30' ? ' y media' : ''}',
   );
-  final words = _plain(
-    _words(spoken),
-  ).replaceFirst(_greeting, '').replaceFirst(_subject, '');
-  if (thanking) return words.replaceFirst(_thanks, 'gracias');
+  final plain = spoken == form.text ? form.plain : _plain(_words(spoken));
+  final words = plain.replaceFirst(_greeting, '').replaceFirst(_subject, '');
+  if (form.turn._thanking) return words.replaceFirst(_thanks, 'gracias');
   return words
       .replaceFirst(_courtesy, '')
       .split(' ')
@@ -204,24 +208,30 @@ String _core(String text, {required bool thanking}) {
       .join(' ');
 }
 
-Reply _match(String input, List<String> variants) {
-  final words = _words(input);
-  final thanking = variants.every(
-    (v) => _words(v).split(' ').contains('gracias'),
-  );
-  final core = _core(input, thanking: thanking);
+// The authored forms are shared by retries and replays. Compute only as
+// far as needed, keeping an exact answer ahead of every approximation.
+class _Form {
+  _Form(this.text, this.turn);
+
+  final String text;
+  final Turn turn;
+  late final words = _words(text);
+  late final plain = _plain(words);
+  late final core = _core(this);
+  late final alternative = core.replaceFirst(_request, '@');
+}
+
+Reply _match(String input, Turn turn) {
+  final actual = _Form(input, turn);
   String? correction;
   String? alternative;
-  for (final variant in variants) {
-    final model = _words(variant);
-    if (words == model) return Reply._(input, true);
-    if (_plain(words) == _plain(model)) correction = variant;
-    final expected = _core(variant, thanking: thanking);
-    if (core == expected || _transposed(core, expected)) {
-      correction ??= variant;
-    } else if (core.replaceFirst(_request, '@') ==
-        expected.replaceFirst(_request, '@')) {
-      alternative ??= variant;
+  for (final model in turn._models) {
+    if (actual.words == model.words) return Reply._(input, true);
+    if (actual.plain == model.plain) correction = model.text;
+    if (actual.core == model.core || _transposed(actual.core, model.core)) {
+      correction ??= model.text;
+    } else if (actual.alternative == model.alternative) {
+      alternative ??= model.text;
     }
   }
   correction ??= alternative;
