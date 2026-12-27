@@ -48,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
         title: 'Profile',
         children: [
           ListTile(
-            leading: const SendaIcon(Glyph.heart),
+            leading: const SendaIcon(Glyph.learners),
             title: const Text('Switch learner'),
             subtitle: const Text(
               'Up to ${LearningState.maxLearners} learners on this phone.',
@@ -96,11 +96,7 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           SwitchListTile(
-            secondary: const Icon(
-              Icons.dark_mode_rounded,
-              size: 32,
-              color: InkColors.purple,
-            ),
+            secondary: const SendaIcon(Glyph.moon),
             title: const Text('Dark mode'),
             value: state.dark,
             onChanged: (dark) => state.configure(dark: dark),

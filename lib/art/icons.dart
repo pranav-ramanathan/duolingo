@@ -33,6 +33,8 @@ enum Glyph {
   mistake,
   words,
   radio,
+  moon,
+  learners,
 }
 
 /// A square, scalable illustration. Use [muted] for inactive or locked items.
@@ -285,7 +287,39 @@ class _Art {
         words();
       case Glyph.radio:
         radio();
+      case Glyph.moon:
+        moon();
+      case Glyph.learners:
+        learners();
     }
+  }
+
+  void moon() {
+    final crescent = Path()
+      ..moveTo(30, 5)
+      ..cubicTo(15, 5, 7, 14, 7, 26)
+      ..cubicTo(7, 38, 16, 44, 27, 44)
+      ..cubicTo(35, 44, 41, 40, 44, 34)
+      ..cubicTo(31, 36, 20, 26, 22, 16)
+      ..cubicTo(23, 11, 26, 7, 30, 5)
+      ..close();
+    canvas.drawPath(crescent, _fill..color = ink(0x7951b5));
+    canvas.save();
+    canvas.translate(0, -3);
+    canvas.drawPath(crescent, _fill..color = ink(0xb48bea));
+    canvas.restore();
+    star(36, 12, 5, 0xffd85a);
+  }
+
+  void learners() {
+    dot(0x1889bf, 31, 16, 9);
+    box(0x1889bf, 20, 25, 24, 16, 8);
+    dot(0x72d2f2, 30, 14, 8);
+    box(0x72d2f2, 20, 24, 22, 14, 7);
+    dot(0xd77a20, 16, 20, 8);
+    box(0xd77a20, 4, 29, 25, 15, 7);
+    dot(0xffbd4a, 15, 18, 8);
+    box(0xffbd4a, 4, 28, 24, 13, 7);
   }
 
   void star(double x, double y, double r, int color) {
