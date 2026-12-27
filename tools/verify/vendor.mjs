@@ -72,13 +72,11 @@ for (const client of [".agents", ".claude"]) {
   for (const entry of readdirSync(path(dir), { withFileTypes: true })) {
     const name = entry.name;
     const link = `${dir}/${name}`;
-    const target = entry.isSymbolicLink() ? readlinkSync(path(link)) : "";
     if (name === "setup-pstack") fail(`${link}: must stay unlinked`);
-    if (remaining.delete(name)) {
-      const expected = `../../vendor/pstack/skills/${name}`;
-      if (target !== expected) fail(`${link}: expected a symlink to ${expected}`);
-    } else if (target.includes("vendor/pstack/")) {
-      fail(`${link}: unexpected pstack link`);
+    if (!remaining.delete(name)) fail(`${link}: unexpected skill entry`);
+    const expected = `../../vendor/pstack/skills/${name}`;
+    if (!entry.isSymbolicLink() || readlinkSync(path(link)) !== expected) {
+      fail(`${link}: expected a symlink to ${expected}`);
     }
   }
   if (remaining.size) fail(`${dir}: missing links for ${[...remaining].join(", ")}`);

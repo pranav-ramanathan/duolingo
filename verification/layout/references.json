@@ -1,0 +1,62 @@
+{
+  "path": {
+    "url": "https://www.sharkadventurin.cz/wp-content/uploads/2024/02/Screenshot_20251113_144748_Duolingo.webp",
+    "sha256": "f9fb42a281a0d0e4e223c6777d0f890a7f7d3f8c1c9fb6fead0c99ddf6fad8ac",
+    "width": 1080,
+    "height": 2340,
+    "anchors": {
+      "banner": [
+        {"left": 45, "top": 224, "width": 990, "height": 208, "r": 88, "g": 204, "b": 11}
+      ],
+      "buttons": [
+        {"diameter": 197, "height": 182, "cy": 576, "offset_x": 0.5},
+        {"diameter": 197, "height": 182, "cy": 815, "offset_x": -125.5},
+        {"diameter": 197, "height": 182, "cy": 1076, "offset_x": -196.5},
+        {"diameter": 197, "height": 182, "cy": 1337, "offset_x": -125.5},
+        {"diameter": 197, "height": 181, "cy": 1620.5, "offset_x": 0.5}
+      ],
+      "divider": [
+        {"top": 1963, "height": 6}
+      ],
+      "tabs": [
+        {"cx": 105.5, "cy": 2084.5},
+        {"cx": 278.5, "cy": 2088.5},
+        {"cx": 452, "cy": 2087},
+        {"cx": 625.5, "cy": 2090},
+        {"cx": 800, "cy": 2087.5},
+        {"cx": 974, "cy": 2088}
+      ],
+      "selected_cell": [
+        {"left": 38, "top": 2020, "width": 135, "height": 135, "slot": 1}
+      ]
+    }
+  },
+  "matching": {
+    "url": "https://www.sharkadventurin.cz/wp-content/uploads/2024/02/Screenshot_20251113_145357_Duolingo.webp",
+    "sha256": "410e12efb3ec749e8552cfb84ce76048a18852c10fcfaf2343a0a170091dd059",
+    "width": 1080,
+    "height": 2340,
+    "anchors": {
+      "progress_track": [
+        {"left": 180, "top": 156, "width": 649, "height": 45}
+      ],
+      "left_tiles": [
+        {"left": 45, "top": 608, "width": 461, "height": 203},
+        {"left": 45, "top": 856, "width": 461, "height": 203},
+        {"left": 45, "top": 1104, "width": 461, "height": 203},
+        {"left": 45, "top": 1352, "width": 461, "height": 203},
+        {"left": 45, "top": 1600, "width": 461, "height": 203}
+      ],
+      "right_tiles": [
+        {"left": 574, "top": 608, "width": 461, "height": 203},
+        {"left": 574, "top": 856, "width": 461, "height": 203},
+        {"left": 574, "top": 1104, "width": 461, "height": 203},
+        {"left": 574, "top": 1352, "width": 461, "height": 203},
+        {"left": 574, "top": 1600, "width": 461, "height": 203}
+      ],
+      "check_button": [
+        {"left": 45, "top": 2025, "width": 990, "height": 135, "r": 229, "g": 229, "b": 229}
+      ]
+    }
+  }
+}

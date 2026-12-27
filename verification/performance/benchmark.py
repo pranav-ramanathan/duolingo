@@ -1,12 +1,38 @@
 """Measure host commands or rank existing millisecond timing series."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, wait
 import json
 import math
 from statistics import median
 import subprocess
 import sys
+from threading import TIMEOUT_MAX
 from time import monotonic_ns
+
+
+def run_attempt(command, timeout):
+    streams = {"stdin": subprocess.DEVNULL, "stdout": sys.stderr}
+    if timeout is None:
+        return subprocess.call(command, **streams)
+
+    # Older POSIX Popen.wait(timeout) polls with increasing sleeps. Block in
+    # wait() instead and put the deadline on the notification from the waiter.
+    with subprocess.Popen(command, **streams) as child, ThreadPoolExecutor(max_workers=1) as waiter:
+        try:
+            status = waiter.submit(child.wait)
+            remaining = timeout
+            # Only deadlines longer than the platform's wait limit need splitting.
+            while remaining > 0:
+                interval = min(remaining, TIMEOUT_MAX)
+                if wait([status], timeout=interval).done:
+                    return status.result()
+                remaining -= interval
+            raise subprocess.TimeoutExpired(command, timeout)
+        finally:
+            # On timeout or interruption the waiter must reap the child before we retry.
+            if child.returncode is None:
+                child.kill()
 
 
 def measure(command, repeat, warmup, timeout):
@@ -15,14 +41,12 @@ def measure(command, repeat, warmup, timeout):
         for attempt in range(1, count + 1):
             start = monotonic_ns()
             try:
-                result = subprocess.run(command, timeout=timeout, stdin=subprocess.DEVNULL,
-                                        stdout=sys.stderr)
+                code = run_attempt(command, timeout)
             except subprocess.TimeoutExpired:
                 failure = {"error": f"timed out after {timeout} s"}
             except OSError as exc:
                 failure = {"error": str(exc)}
             else:
-                code = result.returncode
                 failure = {"error": f"exit {code}", "exit_code": code} if code else None
             elapsed = (monotonic_ns() - start) / 1_000_000
             if failure:
