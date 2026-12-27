@@ -8,6 +8,7 @@ import 'package:senda/core/model.dart';
 import 'package:senda/lesson/lesson_screen.dart';
 import 'package:senda/practice/practice_screen.dart';
 import 'package:senda/talk/dialogue.dart';
+import 'package:senda/talk/free_talk.dart';
 import 'package:senda/talk/session.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,6 +82,42 @@ Future<void> _show(WidgetTester tester, Widget child) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Free Talk waits for storage and retries without duplicate XP', (
+    tester,
+  ) async {
+    final prefs = _ControlledPreferences();
+    final state = await _loadState(prefs);
+    addTearDown(state.dispose);
+    await state.configure(sound: false);
+    await _show(tester, FreeTalkScreen(state: state));
+    await tester.tap(find.text('Café & Food'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Un té, por favor.');
+    await tester.tap(find.byTooltip('Send reply'));
+    await tester.pumpAndSettle();
+
+    final gate = Completer<bool>();
+    prefs.beforeWrite = () => gate.future;
+    await tester.tap(find.text('End'));
+    await tester.pump();
+    expect(find.text('Recap'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.tap(find.text('End'));
+    await tester.pump();
+    gate.complete(false);
+    await tester.pumpAndSettle();
+    expect(find.text('1 reply · +2 XP'), findsOneWidget);
+    expect(state.saveFailed, isTrue);
+    prefs.beforeWrite = null;
+    await tester.tap(find.text('Retry save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry save'), findsNothing);
+    expect(state.xp, 2);
+    final reopened = await _loadState(prefs);
+    addTearDown(reopened.dispose);
+    expect(reopened.xp, 2);
+  });
 
   testWidgets(
     'Match Pairs waits for XP persistence and retries without duplicate credit',

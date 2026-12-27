@@ -5,6 +5,7 @@ import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 
 import 'dialogue.dart';
+import 'free_talk.dart';
 import 'history.dart';
 import 'landscape.dart';
 import 'session.dart';
@@ -180,6 +181,20 @@ class _CatalogueState extends State<_Catalogue> {
                       scene: next,
                       onCall: () => _open(next, call: true),
                     ),
+                    if (widget.state.course.code == 'es') ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: ListTile(
+                          leading: const Icon(Icons.forum_outlined),
+                          title: const Text('Free Talk'),
+                          subtitle: const Text('Open-ended · Spanish'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              _push(FreeTalkScreen(state: widget.state)),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,

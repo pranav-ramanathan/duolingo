@@ -118,6 +118,72 @@ void main() {
     await font.load();
   });
 
+  testWidgets('Free Talk edits hints, toggles notes and saves only XP', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = await LearningState.load(bundle: CourseBundle());
+    await showTalk(tester, learner: state);
+    await tap(tester, find.text('Free Talk'));
+    await tap(tester, find.text('Café & Food'));
+    await tap(tester, find.text('Un café con leche.'));
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Un café con leche.',
+    );
+    const message = 'Quisiera un cafe con canela.';
+    await send(tester, message);
+    expect(find.text(message), findsOneWidget);
+    expect(find.textContaining('“café”'), findsOneWidget);
+    await tap(tester, find.byTooltip('Hide coaching'));
+    expect(find.textContaining('“café”'), findsNothing);
+    await tap(tester, find.byTooltip('Show coaching'));
+    await tap(tester, find.text('Para llevar, gracias.'));
+    await tap(tester, find.byTooltip('Send reply'));
+    expect(find.textContaining('prefieres pagar'), findsOneWidget);
+    await tap(tester, find.text('End'));
+    expect(find.text('2 replies · +4 XP'), findsOneWidget);
+    await tap(tester, find.text('Done'));
+    expect(state.completedRoleplays, isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    for (final key in prefs.getKeys()) {
+      expect(prefs.get(key).toString(), isNot(contains(message)));
+    }
+    final reopened = await LearningState.load(bundle: CourseBundle());
+    addTearDown(reopened.dispose);
+    expect(reopened.xp, 4);
+  });
+
+  testWidgets(
+    'Free Talk supports playback, dictation and keyboard fallback in dark mode',
+    (tester) async {
+      var heard = '';
+      var attempts = 0;
+      audio((call) async {
+        if (call.method == 'speak') {
+          heard = (call.arguments as Map)['text'] as String;
+        }
+        if (call.method == 'listen') {
+          return attempts++ == 0 ? null : 'Viajo en tren';
+        }
+        return true;
+      });
+      await showTalk(tester, brightness: Brightness.dark);
+      await tap(tester, find.text('Free Talk'));
+      await tap(tester, find.text('Intermediate'));
+      await tap(tester, find.text('Travel & Directions'));
+      await tap(tester, find.byTooltip('Hear Spanish'));
+      expect(heard, '¿Adónde quieres viajar?');
+      await tap(tester, find.byTooltip('Speak Spanish'));
+      expect(find.textContaining('No speech detected'), findsOneWidget);
+      await tap(tester, find.byTooltip('Speak Spanish'));
+      expect(find.text('Viajo en tren'), findsOneWidget);
+      await tap(tester, find.byTooltip('Send reply'));
+      expect(find.textContaining('Con quién'), findsOneWidget);
+    },
+  );
+
   testWidgets('older completions open as model dialogues without extra XP', (
     tester,
   ) async {
