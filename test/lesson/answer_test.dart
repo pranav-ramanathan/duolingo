@@ -29,6 +29,9 @@ void main() {
 
   test('gives regional Spanish spellings and verb forms full credit', () {
     for (final (typed, expected) in [
+      ('Se la entregó al chofer.', 'Se la entregó al chófer.'),
+      ('¿Vos hablás inglés?', '¿Tú hablas inglés?'),
+      ('¿Tú tocas la guitarra?', '¿Vos tocás la guitarra?'),
       ('Buscá el ícono del micrófono.', 'Busca el icono del micrófono.'),
       ('Localiza el icono del micrófono.', 'Localiza el ícono del micrófono.'),
       ('¿Qué talla usás?', '¿Qué talla usas?'),
@@ -39,6 +42,11 @@ void main() {
       ('¿Me podés enviar la dirección?', '¿Me puedes enviar la dirección?'),
       ('¿Vivís por aquí?', '¿Vives por aquí?'),
       ('¿Me enviás la dirección?', '¿Me envías la dirección?'),
+      ('Traé tu tarjeta sanitaria.', 'Trae tu tarjeta sanitaria.'),
+      ('No te olvidés del cargador.', 'No te olvides del cargador.'),
+      ('No cerrés la ventana todavía.', 'No cierres la ventana todavía.'),
+      ('Seguí todo recto.', 'Sigue todo recto.'),
+      ('Acordate del cargador.', 'Acuérdate del cargador.'),
     ]) {
       final answer = Answer.grade(typed, expected);
       expect(answer.correct, isTrue, reason: typed);
@@ -91,6 +99,7 @@ void main() {
       );
     }
     expect(Answer.grade('La tienda abrí', 'La tienda abre').correct, isFalse);
+    expect(Answer.grade('Vos tarjeta', 'Tu tarjeta').correct, isFalse);
     expect(
       Answer.grade('¿Abrí la tienda?', '¿Abre la tienda?').correct,
       isFalse,
