@@ -86,7 +86,11 @@ void main() {
     expect(state.isUnlocked(course.lessons.last), isFalse);
   }
 
-  for (final length in [12, 24, 36]) {
+  for (final (length, destination) in const [
+    (12, 'UNIT 12'),
+    (24, 'SECTION 2, UNIT 12'),
+    (36, 'SECTION 3, UNIT 12'),
+  ]) {
     testWidgets(
       '$length units, a placement only returns a zero-based unit on confirmation',
       (tester) async {
@@ -99,7 +103,7 @@ void main() {
         expect(find.text(course.units.last.title), findsOneWidget);
         expect(results, isEmpty);
         expectUnchanged();
-        await tap(tester, 'START AT UNIT $length');
+        await tap(tester, 'START AT $destination');
         expect(results, [length - 1]);
         expectUnchanged();
       },

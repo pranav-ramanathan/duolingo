@@ -1,17 +1,17 @@
 # Spanish placement
 
-Push the screen on the root navigator. Omit `targetUnit` for an adaptive
-placement or pass the zero-based index of the requested unit for a checkpoint.
+Use `showPlacement` for an adaptive test during setup. For a later unit,
+`showCheckpoint(context, state, targetUnit)` runs the test and applies only
+a confirmed pass. Both helpers push the screen on the root navigator.
+Unit indexes are zero-based across the course. The screen uses the same
+12-unit sections as the path.
 
 ```dart
-import 'package:senda/placement/placement_screen.dart';
+import 'package:senda/placement/placement_flow.dart';
 
-final unit = await Navigator.of(context, rootNavigator: true).push<int>(
-  MaterialPageRoute<int>(
-    builder: (_) => PlacementScreen(state: state, targetUnit: targetUnit),
-  ),
-);
+final unit = await showPlacement(context, state);
 if (!context.mounted || unit == null) return;
+await state.configure(startingUnit: unit, onboarded: true);
 ```
 
 Only an explicit confirmation returns an index. Zero is a valid result.

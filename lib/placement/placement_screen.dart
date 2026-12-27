@@ -9,6 +9,12 @@ import 'placement_session.dart';
 
 part 'placement_content.dart';
 
+String _unitLabel(int index) {
+  const size = Course.unitsPerSection;
+  final unit = 'Unit ${index % size + 1}';
+  return index < size ? unit : 'Section ${index ~/ size + 1}, $unit';
+}
+
 /// Push as an int route. Only accepting the recommendation returns a unit.
 /// The caller owns any changes to the learning path.
 class PlacementScreen extends StatefulWidget {
@@ -247,8 +253,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
           if (unit != null)
             ActionButton(
               label: jump
-                  ? 'Jump to Unit ${unit + 1}'
-                  : 'Start at Unit ${unit + 1}',
+                  ? 'Jump to ${_unitLabel(unit)}'
+                  : 'Start at ${_unitLabel(unit)}',
               onPressed: () => _leave(unit),
             ),
           if (session.answered > 0 && unit == null)

@@ -3,19 +3,24 @@ import 'package:flutter/material.dart';
 import '../art/icons.dart';
 import '../core/model.dart';
 import '../lesson/lesson_screen.dart';
+import '../placement/placement_flow.dart';
 import '../ui/kit.dart';
 
 Future<void> showCourseOverview(
   BuildContext context,
   LearningState state,
 ) async {
-  final start = await showModalBottomSheet<bool>(
+  final unit = await showModalBottomSheet<int>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     builder: (context) => _SpanishOverview(state: state),
   );
-  if (start != true || !context.mounted) return;
+  if (unit == null || !context.mounted) return;
+  if (unit != state.currentUnit) {
+    await showCheckpoint(context, state, unit);
+    return;
+  }
 
   final lesson = state.currentLesson;
   final review = state.completed.contains(lesson.id);
@@ -35,7 +40,7 @@ class _SpanishOverview extends StatelessWidget {
 
   final LearningState state;
 
-  static const _unitsPerSection = 12;
+  static const _unitsPerSection = Course.unitsPerSection;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,7 @@ class _SpanishOverview extends StatelessWidget {
     final units = state.course.units;
     final completed = state.completed;
     final current = state.currentLesson;
-    final index = units.indexWhere((unit) => unit.lessons.contains(current));
+    final index = state.currentUnit;
     final section = index ~/ _unitsPerSection + 1;
     final number = index % _unitsPerSection + 1;
     final finished = units
@@ -110,13 +115,35 @@ class _SpanishOverview extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ActionButton(
-              label: done
+              label: completed.contains(current.id)
                   ? 'Review Spanish'
-                  : completed.isEmpty
+                  : completed.isEmpty && index == 0
                   ? 'Start Spanish'
                   : 'Continue Spanish',
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(context, index),
             ),
+            if (index + 1 < units.length) ...[
+              const SizedBox(height: 12),
+              ExpansionTile(
+                leading: const SendaIcon(Glyph.target),
+                title: Text('Jump ahead', style: text.titleLarge),
+                subtitle: const Text(
+                  'Pass a checkpoint to unlock a later unit.',
+                ),
+                children: [
+                  for (var i = index + 1; i < units.length; i++)
+                    ListTile(
+                      key: ValueKey('checkpoint-${units[i].id}'),
+                      title: Text(units[i].title),
+                      subtitle: Text(
+                        'Section ${i ~/ _unitsPerSection + 1}, Unit ${i % _unitsPerSection + 1}',
+                      ),
+                      trailing: const Icon(Icons.lock_rounded),
+                      onTap: () => Navigator.pop(context, i),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

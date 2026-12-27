@@ -44,7 +44,7 @@ class _Unit extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'UNIT ${index + 1}',
+                  _unitLabel(index).toUpperCase(),
                   style: text.labelMedium?.copyWith(
                     color: InkColors.muted(context),
                   ),
@@ -75,7 +75,7 @@ class _Intro extends StatelessWidget {
         _Heading(
           target == null
               ? 'Find your starting unit'
-              : 'Ready for Unit ${target + 1}?',
+              : 'Ready for ${_unitLabel(target)}?',
         ),
         if (target != null) _Unit(session.course, target),
         Text(
@@ -263,7 +263,7 @@ class _Result extends StatelessWidget {
         : 'Your starting point';
     final message = switch (start) {
       null =>
-        'Get ${PlacementSession.checkpointPass} right to jump to Unit ${session.targetUnit! + 1}. You can try again anytime.',
+        'Get ${PlacementSession.checkpointPass} right to jump to ${_unitLabel(session.targetUnit!)}. You can try again anytime.',
       _ when checkpoint =>
         'You recognized enough of the earlier material to start here.',
       0 => 'Start with the basics and build up one phrase at a time.',

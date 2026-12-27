@@ -12,7 +12,9 @@ Future<void> showCourseOverview(BuildContext context, LearningState state)
 ```
 
 The overview shows Spanish progress and lets the learner start or resume
-the current lesson. Dismissing it leaves the learner on the same screen.
+the current lesson. Jump ahead lists later units for a checkpoint. Tapping a
+locked lesson in a later unit offers the same check on the path. Passing and
+confirming opens the first lesson of that unit without completing earlier ones.
 
 ## Shell
 
@@ -35,5 +37,7 @@ in `AnnotatedRegion<SystemUiOverlayStyle>` with
 | Practice | PracticeScreen(state: state) | practice/practice_screen.dart |
 | Profile | ProfileScreen(state: state) | profile/profile_screen.dart |
 
-Get Started opens a daily XP goal and optional name before Learn.
+Get Started opens a daily XP goal and optional name before Learn. The learner
+can start immediately or take a placement test. Declining placement keeps the
+setup draft, and accepting saves the starting unit with the name and goal.
 Try Spanish opens Learn immediately with the existing goal.
