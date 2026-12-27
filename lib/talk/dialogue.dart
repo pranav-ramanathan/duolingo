@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 
+part 'spanish_phrases.dart';
+
 class Scene {
   Scene._(this.title, this.goal, this.turns);
 
@@ -58,10 +60,14 @@ class Turn {
   final String tip;
   final List<String> replies;
 
-  late final _thanking = replies.every(
-    (reply) => _words(reply).split(' ').contains('gracias'),
-  );
   late final _models = [for (final reply in replies) _Form(reply, this)];
+  late final _thanking = _models.every(
+    (m) => m.words.split(' ').contains('gracias'),
+  );
+  late final _allowsOrders = _models.any((m) => m.plain.endsWith(' por favor'));
+  late final _allowsGroupOrders = _models.any(
+    (m) => m.plain.contains('queremos ') || m.plain.contains('para los dos'),
+  );
 }
 
 class Reply {
@@ -150,16 +156,18 @@ String _words(String value) => value
     .trim();
 
 final _greeting = RegExp(
-  r'^(hola |buenos dias |buenas tardes |buenas noches )+',
+  r'^(?:(?:hola|buen dia|buenos dias|buenas(?: tardes| noches)?|perdon|'
+  r'disculpe|disculpa|pues|bueno|eh+|em+|mmm+|por favor|porfa) ){1,4}',
 );
 final _subject = RegExp(
-  r'^yo (?=(quiero|quisiera|me llamo|me levanto|soy|vengo|vivo|voy|pago|'
-  r'busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero) )',
+  r'^yo (?=(quiero|queria|quisiera|querria|me llamo|me levanto|soy|vengo|'
+  r'vivo|voy|pago|busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero|'
+  r'puedo|trabajo|tengo|llevo|prefiero|necesito) )|'
+  r'^a m[ií] (?=me (?:gusta|gustan|gustaria|encanta|encantan|encantaria) )',
 );
-final _courtesy = RegExp(r',?( por favor| muchas gracias| gracias)+$');
-final _thanks = RegExp(
-  r'^(muchas )?gracias( por (tu ayuda|su ayuda|ayudarme))?$',
-);
+final _intenseThanks = RegExp(r'\b(?:muchas|muchisimas|mil) gracias\b');
+final _courtesy = RegExp(r',?(?: por favor| porfa| porfi| gracias){1,3}$');
+final _thanks = RegExp(r'^gracias( por (tu ayuda|su ayuda|ayudarme|todo))?$');
 
 // Interpret separators while units and clock context are still present.
 // A bare "6:00" must never turn into six slices of ham.
@@ -220,21 +228,16 @@ String _plain(String words) {
       .join(' ');
 }
 
-// "Quisiera" can introduce a verb. At a counter "me pone" and "me
-// trae" can only replace it when what follows is a thing being ordered.
-final _request = RegExp(
-  r'^(quiero |quisiera |me gustaria |'
-  r'(me (pone|da|trae|puede (poner|dar|traer))|podria (ponerme|darme|traerme)) '
-  r'(?=(un|una|unos|unas|medio|media|dos|tres) ))',
-);
-
 // Match whole replies. A negation, a different quantity, or unrelated words
 // must never pass just because the learner used one expected noun.
 String _core(_Form form) {
   final plain = _numeric.hasMatch(form.text)
       ? _plain(_words(_numbers(form.text)))
       : form.plain;
-  final words = plain.replaceFirst(_greeting, '').replaceFirst(_subject, '');
+  final words = plain
+      .replaceFirst(_greeting, '')
+      .replaceFirst(_subject, '')
+      .replaceFirst(_intenseThanks, 'gracias');
   if (form.turn._thanking) return words.replaceFirst(_thanks, 'gracias');
   return words
       .replaceFirst(_courtesy, '')
@@ -256,7 +259,7 @@ class _Form {
   late final words = _words(text);
   late final plain = _plain(words);
   late final core = _core(this);
-  late final alternative = core.replaceFirst(_request, '@');
+  late final alternative = _paraphrase(core, turn);
 }
 
 Reply _match(String input, Turn turn) {
