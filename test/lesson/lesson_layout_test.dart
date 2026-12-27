@@ -32,6 +32,7 @@ void main() {
     LessonMode mode = LessonMode.review,
     double scale = 1,
     Brightness brightness = Brightness.light,
+    bool highContrast = false,
   }) async {
     final state = LearningState.inMemory(courses: [course]);
     await state.configure(sound: false);
@@ -44,10 +45,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: sendaTheme(brightness),
+        theme: sendaTheme(brightness, highContrast: highContrast),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(scale),
+            highContrast: highContrast,
             disableAnimations: true,
           ),
           child: child!,
@@ -157,6 +159,105 @@ void main() {
     });
     expect(underlined, ['Un', 'café', 'por', 'favor']);
     expect(plain.join(), ' ,  .');
+  });
+
+  for (final brightness in Brightness.values) {
+    for (final highContrast in [false, true]) {
+      testWidgets(
+        'new words peek at 360 dp in $brightness, high contrast $highContrast',
+        (tester) async {
+          final phrase = course.lessons.first.items.first;
+          await open(
+            tester,
+            phrase,
+            mode: LessonMode.normal,
+            brightness: brightness,
+            highContrast: highContrast,
+            scale: highContrast ? 2 : 1,
+          );
+          final badge = find.text('NEW WORD');
+          final heading = find.text('Choose the translation');
+          expect(
+            tester.getBottomLeft(badge).dy,
+            lessThanOrEqualTo(tester.getTopLeft(heading).dy),
+          );
+
+          final prompt = find.text(phrase.target);
+          final highlights = <String>[];
+          final ink = tester.widget<Text>(badge).style!.color!;
+          final paper = sendaTheme(brightness).colorScheme.surface;
+          final luminances = [ink.computeLuminance(), paper.computeLuminance()]
+            ..sort();
+          expect(
+            (luminances.last + .05) / (luminances.first + .05),
+            greaterThanOrEqualTo(highContrast ? 7 : 4.5),
+          );
+          tester.widget<Text>(prompt).textSpan!.visitChildren((part) {
+            if (part case TextSpan(:final text?, :final style?)) {
+              if (style.decorationStyle == TextDecorationStyle.dotted) {
+                highlights.add(text);
+                expect(style.color, ink);
+                expect(style.decorationColor, ink);
+              }
+            }
+            return true;
+          });
+          expect(highlights, ['café', 'por', 'favor']);
+
+          await reveal(tester, prompt);
+          final paragraph = tester.renderObject<RenderParagraph>(prompt);
+          Future<Rect> tapWord(String word) async {
+            final start = phrase.target.indexOf(word);
+            final box = paragraph
+                .getBoxesForSelection(
+                  TextSelection(
+                    baseOffset: start,
+                    extentOffset: start + word.length,
+                  ),
+                )
+                .single
+                .toRect();
+            final rect = box.shift(paragraph.localToGlobal(Offset.zero));
+            await tester.tapAt(rect.center);
+            await tester.pumpAndSettle();
+            return rect;
+          }
+
+          final anchor = await tapWord('café');
+          final gloss = find.text('coffee');
+          expect(gloss, findsOneWidget);
+          expect(tester.getTopLeft(gloss).dy, greaterThan(anchor.bottom));
+          expect(tester.getTopLeft(gloss).dy - anchor.bottom, lessThan(48));
+          await tester.tapAt(const Offset(24, 36));
+          await tester.pumpAndSettle();
+          expect(gloss, findsNothing);
+
+          await tapWord('favor');
+          expect(find.text('please'), findsOneWidget);
+          expect(find.text('Phrase hint'), findsNothing);
+        },
+      );
+    }
+  }
+
+  testWidgets('a later exercise highlights toast and leaves please familiar', (
+    tester,
+  ) async {
+    final phrase = course.lessons[1].items.first;
+    await open(tester, phrase, mode: LessonMode.normal);
+    final dotted = <String>[];
+    tester.widget<Text>(find.text(phrase.target)).textSpan!.visitChildren((
+      span,
+    ) {
+      if (span case TextSpan(
+        :final text?,
+        :final style?,
+      ) when style.decorationStyle == TextDecorationStyle.dotted) {
+        dotted.add(text);
+      }
+      return true;
+    });
+    expect(dotted, ['tostada']);
   });
 
   testWidgets(

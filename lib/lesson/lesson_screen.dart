@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
@@ -14,6 +16,7 @@ import 'package:senda/ui/src/foundation.dart' show nunito;
 
 import 'answer.dart';
 import 'lesson_session.dart';
+import 'new_words.dart';
 
 export 'lesson_session.dart' show LessonMode;
 
@@ -51,6 +54,9 @@ class _LessonScreenState extends State<LessonScreen> {
     _ => null,
   };
   late final List<Phrase> _items = _selectItems();
+  late final _newWords = widget.mode == LessonMode.normal
+      ? newWordsByItem(_course)
+      : const <String, Map<int, NewWordHint>>{};
   late LessonSession _session;
   _Phase _phase = _Phase.learning;
   bool _confirming = false;
@@ -232,6 +238,9 @@ class _LessonScreenState extends State<LessonScreen> {
                                     key: ObjectKey(_session.prompt),
                                     session: _session,
                                     course: _course,
+                                    newWords:
+                                        _newWords[_session.prompt.phrase.id] ??
+                                        const {},
                                     sound: widget.state.sound,
                                     keyboard:
                                         MediaQuery.viewInsetsOf(

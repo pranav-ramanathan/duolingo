@@ -11,7 +11,9 @@ import unicodedata
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 
 # Numbers are character budgets for 360dp review samples, never pass/fail limits.
-ITEM = {"target": 48, "english": 48, "tip": 120, "alternatives": [48]}
+WORD_HINTS = object()
+ITEM = {"target": 48, "english": 48, "tip": 120, "alternatives": [48], "wordHints": WORD_HINTS}
+OPTIONAL = {"alternatives", "wordHints"}
 LESSON = {"title": 30, "items": [ITEM]}
 UNIT = {"title": 30, "guide": 240, "lessons": [LESSON]}
 TURN = {"prompt": 60, "translation": 60, "replies": [48], "hint": 90, "tip": 120}
@@ -172,7 +174,15 @@ class Report:
             self.unique(f"{path} (target)", targets, 3, variants)
 
     def check(self, data, schema, path="$"):
-        if isinstance(schema, dict):
+        if schema is WORD_HINTS:
+            if not isinstance(data, dict):
+                self.errors.append(f"{path}: expected a map of Spanish words to English hints")
+                return
+            for word, hint in data.items():
+                if not has_text(word):
+                    self.errors.append(f"{path}: expected a nonblank Spanish word or expression")
+                self.check(hint, 48, f"{path}[{word!r}]")
+        elif isinstance(schema, dict):
             if not isinstance(data, dict):
                 self.errors.append(f"{path}: expected an object")
                 return
@@ -181,7 +191,7 @@ class Report:
             for field, child in schema.items():
                 if field in data:
                     self.check(data[field], child, f"{path}.{field}")
-                elif field != "alternatives":
+                elif field not in OPTIONAL:
                     self.errors.append(f"{path}.{field}: missing field")
         elif isinstance(schema, list):
             field = path.rsplit(".", 1)[1]

@@ -75,6 +75,7 @@ class Phrase {
     required this.english,
     required this.tip,
     this.alternatives = const [],
+    this.wordHints = const {},
   });
 
   final String id;
@@ -82,6 +83,7 @@ class Phrase {
   final String english;
   final String tip;
   final List<String> alternatives;
+  final Map<String, String> wordHints;
 }
 
 String _text(Map<String, dynamic> data, String key) {
@@ -115,6 +117,16 @@ Phrase _phrase(Map<String, dynamic> data, String id) {
       alternatives.any((item) => item is! String || item.trim().isEmpty)) {
     throw FormatException('Invalid alternatives for $id.');
   }
+  final hints = data['wordHints'] ?? const <String, String>{};
+  if (hints is! Map<String, dynamic> ||
+      hints.entries.any(
+        (entry) =>
+            entry.key.trim().isEmpty ||
+            entry.value is! String ||
+            (entry.value as String).trim().isEmpty,
+      )) {
+    throw FormatException('Invalid word hints for $id.');
+  }
   return Phrase(
     id: id,
     target: _text(data, 'target'),
@@ -123,5 +135,9 @@ Phrase _phrase(Map<String, dynamic> data, String id) {
     alternatives: List.unmodifiable(
       alternatives.cast<String>().map((s) => s.trim()),
     ),
+    wordHints: Map.unmodifiable({
+      for (final entry in hints.entries)
+        entry.key.trim(): (entry.value as String).trim(),
+    }),
   );
 }

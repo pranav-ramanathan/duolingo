@@ -18,6 +18,16 @@ abstract final class InkColors {
       Theme.of(context).colorScheme.outlineVariant;
   static Color surface(BuildContext context) =>
       Theme.of(context).colorScheme.surface;
+
+  static Color newWord(BuildContext context) => switch ((
+    Theme.of(context).brightness,
+    MediaQuery.highContrastOf(context),
+  )) {
+    (Brightness.dark, false) => purple,
+    (Brightness.dark, true) => const Color(0xFFE6BDFF),
+    (Brightness.light, false) => const Color(0xFF8744C4),
+    (Brightness.light, true) => const Color(0xFF6B259F),
+  };
 }
 
 // The side of each cap has its own saturated pigment, with no blurred shadow.
