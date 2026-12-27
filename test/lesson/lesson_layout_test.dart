@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senda/core/model.dart';
@@ -66,6 +67,21 @@ void main() {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     expect(finder.hitTestable(), findsOneWidget);
+  }
+
+  void expectWholeWords(WidgetTester tester, String text) {
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+    expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+    for (final word in RegExp(r'\S+').allMatches(text)) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      expect(
+        boxes.map((box) => box.top).toSet(),
+        hasLength(1),
+        reason: 'Split or missing "${word[0]}" in "$text"',
+      );
+    }
   }
 
   void expectTarget(WidgetTester tester, Finder finder, {double bottom = 732}) {
@@ -165,6 +181,50 @@ void main() {
     expect(find.text('Excellent!'), findsOneWidget);
     expectTarget(tester, find.widgetWithText(ActionButton, 'CONTINUE'));
   });
+
+  testWidgets(
+    'long speech keeps whole words, playback and recording reachable',
+    (tester) async {
+      final phrase = phrases.firstWhere((p) => p.target.length >= 50);
+      const speech = MethodChannel('dev.pranavr.senda/speech');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(speech, (call) async {
+        if (call.method == 'listen') return phrase.target;
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(speech, null));
+      await open(tester, phrase, mode: LessonMode.speaking, scale: 2);
+      expectWholeWords(tester, phrase.target);
+      final play = find.byTooltip('Play audio');
+      expectTarget(tester, play);
+      await tester.tap(play);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(phrase.target));
+      await tester.pumpAndSettle();
+      expect(find.text('Phrase hint'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close explanation'));
+      await tester.pumpAndSettle();
+      expectTarget(tester, find.widgetWithText(TextButton, "CAN'T SPEAK NOW"));
+      final recorder = find.widgetWithText(TextButton, 'TAP TO SPEAK');
+      expectTarget(tester, recorder);
+      expect(
+        tester.getBottomRight(find.text(phrase.target)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(recorder).dy),
+      );
+      await tester.tap(recorder);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text(phrase.target).last);
+      final check = find.widgetWithText(ActionButton, 'CHECK');
+      expectTarget(tester, check);
+      await tester.tap(check);
+      await tester.pumpAndSettle();
+      expect(find.text(phrase.target), findsNWidgets(2));
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.text(phrase.english), findsOneWidget);
+      expectTarget(tester, find.widgetWithText(ActionButton, 'CONTINUE'));
+    },
+  );
 
   testWidgets(
     'the countdown and both playback speeds leave 48 dp tap targets',

@@ -1,24 +1,32 @@
 part of 'lesson_screen.dart';
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.child});
+  const _Bubble({required this.child, required this.pointDown});
 
   final Widget child;
+  final bool pointDown;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _BubbleOutline(InkColors.line(context)),
+    painter: _BubbleOutline(InkColors.line(context), pointDown),
     child: Padding(padding: const EdgeInsets.all(2), child: child),
   );
 }
 
 class _BubbleOutline extends CustomPainter {
-  const _BubbleOutline(this.color);
+  const _BubbleOutline(this.color, this.pointDown);
 
   final Color color;
+  final bool pointDown;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (pointDown) {
+      canvas.save();
+      canvas.translate(0, size.height);
+      canvas.rotate(-math.pi / 2);
+      size = size.flipped;
+    }
     final w = size.width;
     final h = size.height;
     const r = 16.0;
@@ -45,10 +53,84 @@ class _BubbleOutline extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
     );
+    if (pointDown) canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_BubbleOutline oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(_BubbleOutline oldDelegate) =>
+      color != oldDelegate.color || pointDown != oldDelegate.pointDown;
+}
+
+class _Recorder extends StatelessWidget {
+  const _Recorder({required this.recording, required this.onTap});
+
+  final bool recording;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final fill = recording ? colors.error : colors.secondary;
+    return TextButton(
+      onPressed: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            recording ? 'STOP' : 'TAP TO SPEAK',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: 78,
+            height: 74,
+            margin: const EdgeInsets.only(bottom: 4),
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Color.alphaBlend(const Color(0x30000000), fill),
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(
+              recording ? Icons.stop_rounded : Icons.mic_rounded,
+              size: 42,
+              color: recording ? colors.onError : colors.onSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpokenAnswer extends StatelessWidget {
+  const _SpokenAnswer({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 84),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      border: Border.all(color: InkColors.green, width: 2),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.check_rounded, size: 32),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PhraseText extends StatelessWidget {
