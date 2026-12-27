@@ -11,6 +11,12 @@ class _Callout extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
+  static const height = 48.0;
+  // The 8 dp pointer stops 4 dp above the 44 dp radius of the progress ring.
+  static const aboveCenter = height + 8 + 4 + 44;
+  // Leave 4 dp after the previous 80 dp tap target, even at the shortest pitch.
+  static const extraSpace = aboveCenter + 4 - 40;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -28,7 +34,7 @@ class _Callout extends StatelessWidget {
           onTap: onTap,
           child: SizedBox(
             width: 72,
-            height: 48,
+            height: height,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 9),

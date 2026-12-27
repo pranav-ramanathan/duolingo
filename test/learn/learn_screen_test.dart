@@ -220,6 +220,14 @@ void main() {
       await _tap(tester, find.text('OPEN'));
       expect(state.gems, LearningState.chestReward);
       expect(find.text('+${LearningState.chestReward} gems!'), findsOneWidget);
+      expect(
+        tester.getTopLeft(_key('learn-bubble')).dy,
+        tester.getCenter(chest).dy + 60,
+      );
+      expect(
+        tester.getCenter(chest).dy - tester.getCenter(_lesson(0, 3)).dy,
+        94,
+      );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await _tap(tester, chest);

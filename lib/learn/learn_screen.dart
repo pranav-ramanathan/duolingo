@@ -102,38 +102,42 @@ class _CoursePathState extends State<_CoursePath> {
         if (!mounted || !_scroll.hasClients) return;
         _syncScroll();
         final previous = _units[previousUnit];
-        if (!widget.claimed.contains(previous.unit.id) &&
-            previous.unit.lessons.every(
-              (lesson) => widget.completed.contains(lesson.id),
-            )) {
+        if (previous.prompt == previous.chest) {
           // Leave the earned reward and the next unit's start together.
-          _goTo(previous.top + previous.center(previous.chest) - 96);
+          _goTo(previous.top + previous.center(previous.chest) - 128);
           return;
         }
         final visibleY = _currentY - _scroll.offset;
-        if (visibleY < 84 ||
+        if (visibleY < _Callout.aboveCenter + 4 ||
             visibleY > _scroll.position.viewportDimension - 56) {
           _returnToCurrent();
         }
       });
+    } else if (widget.claimed.length != oldWidget.claimed.length) {
+      _layout();
     }
   }
 
   void _layout() {
     double top = 0;
     _units = [];
+    final done = widget.completed.contains(widget.current.id);
     for (final (index, unit) in _course.units.indexed) {
       final row = unit.lessons.indexOf(widget.current);
+      final reward =
+          !widget.claimed.contains(unit.id) &&
+          unit.lessons.every((lesson) => widget.completed.contains(lesson.id));
       final layout = _UnitLayout(
         unit: unit,
         index: index,
         top: top,
-        current: widget.completed.contains(widget.current.id) ? -1 : row,
+        prompt: reward ? unit.lessons.length : (done ? -1 : row),
       );
       _units.add(layout);
       if (row >= 0) {
         _currentY = top + layout.center(row);
-        _destination = math.max(top, _currentY - 152);
+        // Keep the preceding lesson in view alongside the start prompt.
+        _destination = row == 0 ? top : top + layout.center(row - 1) - 48;
       }
       top += layout.extent;
     }

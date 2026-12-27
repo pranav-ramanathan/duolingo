@@ -6,13 +6,14 @@ class _UnitLayout {
     required this.unit,
     required this.index,
     required this.top,
-    required this.current,
+    required this.prompt,
   });
 
   final CourseUnit unit;
   final int index;
   final double top;
-  final int current;
+  final int prompt;
+  int get current => prompt == chest ? -1 : prompt;
 
   static const _colors = [
     InkColors.green,
@@ -30,19 +31,12 @@ class _UnitLayout {
   int get chest => unit.lessons.length;
   int get trophy => chest + 1;
 
-  // Keep a 100 dp pitch before the prompt so the previous glyph stays clear.
   double center(int row) {
-    final prompt = switch (current) {
-      0 => 46.0,
-      1 => 20.0,
-      > 1 => 13.0,
-      _ => 0.0,
-    };
     return 48 +
         row * 87 -
         (row > 0 ? 7 : 0) +
         (row >= chest ? 7 : 0) +
-        (row >= current ? prompt : 0);
+        (prompt >= 0 && row >= prompt ? _Callout.extraSpace : 0);
   }
 
   double get extent => center(trophy) + 108;
@@ -95,7 +89,8 @@ class _PathUnit extends StatelessWidget {
       if (!context.mounted) return;
       onPreview(
         _Preview(
-          anchor: anchor,
+          // Claiming removes the OPEN prompt and its space above this chest.
+          anchor: reward ? anchor.translate(0, -_Callout.extraSpace) : anchor,
           color: InkColors.yellow,
           title: reward
               ? '+${LearningState.chestReward} gems!'
@@ -189,7 +184,7 @@ class _PathUnit extends StatelessWidget {
         final foxSize = math.min(112.0, width * .32);
         final foxX = width / 2 + (mirror ? -1 : 1) * math.min(width / 4, 96.0);
         final foxRow = math.min(2, layout.chest);
-        final prompt = finished && !claimed ? layout.chest : layout.current;
+        final prompt = layout.prompt;
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -217,7 +212,7 @@ class _PathUnit extends StatelessWidget {
             if (prompt >= 0 && !previewOpen)
               Positioned(
                 left: center(prompt).dx - 36,
-                top: center(prompt).dy - 81,
+                top: center(prompt).dy - _Callout.aboveCenter,
                 child: _Callout(
                   label: finished ? 'OPEN' : 'START',
                   color: finished ? InkColors.orange : layout.color,
