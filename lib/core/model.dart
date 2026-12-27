@@ -73,6 +73,7 @@ class LearningState extends ChangeNotifier {
 
   Course get course => _progress.course;
   Lesson get currentLesson => _progress.current;
+  int get currentUnit => _progress.unitByLesson[currentLesson.id]!;
   Set<String> get completed => Set.unmodifiable(_progress.completed);
   Set<String> get legendary => Set.unmodifiable(_progress.legendary);
   Set<String> get claimedChests => Set.unmodifiable(_progress.chests);
@@ -97,8 +98,13 @@ class LearningState extends ChangeNotifier {
   double get goalProgress => min(1.0, todayXp / goal);
   bool get goalClaimed => _days[_today]?.claims.contains('goal') ?? false;
 
-  bool isUnlocked(Lesson lesson) =>
-      _progress.completed.contains(lesson.id) || lesson.id == currentLesson.id;
+  bool isUnlocked(Lesson lesson) {
+    final unit = _progress.unitByLesson[lesson.id];
+    return unit != null &&
+        (unit < _progress.startingUnit ||
+            _progress.completed.contains(lesson.id) ||
+            lesson.id == currentLesson.id);
+  }
 
   Future<void> configure({
     String? name,
@@ -106,12 +112,18 @@ class LearningState extends ChangeNotifier {
     bool? sound,
     bool? dark,
     bool? onboarded,
+    int? startingUnit,
   }) {
     if (name != null && name.trim().isNotEmpty) _name = name.trim();
     if (goal != null && goal > 0) _goal = goal;
     _sound = sound ?? _sound;
     _dark = dark ?? _dark;
     _onboarded = onboarded ?? _onboarded;
+    if (startingUnit != null &&
+        startingUnit > currentUnit &&
+        startingUnit < course.units.length) {
+      _progress.startingUnit = startingUnit;
+    }
     return _commit();
   }
 

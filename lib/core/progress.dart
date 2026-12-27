@@ -12,16 +12,25 @@ class _CourseProgress {
   final Course course;
   final List<Lesson> lessons;
   final Map<String, Phrase> phrases;
+  late final unitByLesson = {
+    for (final (index, unit) in course.units.indexed)
+      for (final lesson in unit.lessons) lesson.id: index,
+  };
+  int startingUnit = 0;
   final completed = <String>{};
   final legendary = <String>{};
   final chests = <String>{};
   final roleplays = <String>{};
   final cards = <String, _Card>{};
 
-  Lesson get current => lessons.firstWhere(
-    (lesson) => !completed.contains(lesson.id),
-    orElse: () => lessons.last,
-  );
+  // Earlier lessons stay playable without counting as completed.
+  Lesson get current => course.units
+      .skip(startingUnit)
+      .expand((unit) => unit.lessons)
+      .firstWhere(
+        (lesson) => !completed.contains(lesson.id),
+        orElse: () => lessons.last,
+      );
 
   List<Phrase> review(int? dueBy) {
     final ids = cards.keys
@@ -40,6 +49,7 @@ class _CourseProgress {
   }
 
   Map<String, Object> toJson() => {
+    if (startingUnit > 0) 'startingUnit': course.units[startingUnit].id,
     'completed': completed.toList(),
     'legendary': legendary.toList(),
     'chests': chests.toList(),
@@ -50,6 +60,10 @@ class _CourseProgress {
   void restore(Map<String, dynamic> json) {
     final lessonIds = lessons.map((lesson) => lesson.id).toSet();
     final unitIds = course.units.map((unit) => unit.id).toSet();
+    // Older saves have no starting unit. Ignore an unknown ID without
+    // discarding the rest of the learner's progress.
+    final start = course.units.indexWhere((u) => u.id == json['startingUnit']);
+    if (start >= 0) startingUnit = start;
     completed.addAll(_strings(json['completed']).where(lessonIds.contains));
     legendary.addAll(_strings(json['legendary']).where(completed.contains));
     chests.addAll(_strings(json['chests']).where(unitIds.contains));
