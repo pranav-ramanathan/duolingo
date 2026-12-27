@@ -57,6 +57,40 @@ String _fold(String normalized) => _plain(normalized).replaceAll("'", '');
 /// A loose comparison for search, distractors and word alignment.
 String answerKey(String text) => _fold(_normalize(text));
 
+// Read one unsigned quantity before punctuation is stripped. A sign, a
+// decimal separator, a second number or a unit symbol must not disappear.
+final _quantity = RegExp(
+  r'^(?:[\p{L}\p{M}\s¿¡!?.,]*[\s¿¡])?([0-9]{1,3})(?:[\s.,!?][\p{L}\p{M}\s¿¡!?.,]*)?$',
+  unicode: true,
+);
+const _cardinals = {
+  'dos': '2',
+  'tres': '3',
+  'cuatro': '4',
+  'cinco': '5',
+  'seis': '6',
+  'siete': '7',
+  'ocho': '8',
+  'nueve': '9',
+  'diez': '10',
+  'once': '11',
+  'doce': '12',
+  'quince': '15',
+  'veinte': '20',
+  'treinta': '30',
+  'cincuenta': '50',
+  'sesenta': '60',
+  'setenta': '70',
+  'ochenta': '80',
+  'cien': '100',
+  'doscientos cincuenta': '250',
+  'ochocientos': '800',
+};
+final _cardinal = RegExp(
+  r'\b(?:' + _cardinals.keys.join('|') + r')\b',
+  caseSensitive: false,
+);
+
 // Whole words only. A suffix rule for voseo would also excuse accents on
 // nouns or change the person of an unrelated verb.
 const _regionalForms = {
@@ -256,18 +290,30 @@ class Answer {
     final typed = normalize(submitted);
     final plain = _plain(typed);
     final input = typed.split(' ');
+    final digits = spanish ? _quantity.firstMatch(submitted)?.group(1) : null;
+    String matchSpelling(String spelling) {
+      if (!spanish) return spelling;
+      if (digits != null) {
+        spelling = spelling.replaceAllMapped(_cardinal, (match) {
+          final word = match[0]!;
+          return _cardinals[word.toLowerCase()] == digits ? digits : word;
+        });
+      }
+      return _regionalSpelling(spelling, input);
+    }
+
     final spellings = [expected, ...alternatives];
-    Answer? regional;
+    Answer? equivalent;
     Answer? close;
     for (final spelling in spellings) {
       final standard = normalize(spelling);
       if (standard.isEmpty) continue;
       if (typed == standard) return accepted(spelling);
-      if (regional != null) continue;
-      final model = spanish ? _regionalSpelling(spelling, input) : spelling;
+      if (equivalent != null) continue;
+      final model = matchSpelling(spelling);
       final normalized = model == spelling ? standard : normalize(model);
       if (typed == normalized) {
-        regional = accepted(model);
+        equivalent = accepted(model);
         continue;
       }
       final target = _plain(normalized);
@@ -287,11 +333,11 @@ class Answer {
         close ??= accepted(model, 'Watch the apostrophe');
       }
     }
-    return regional ??
+    return equivalent ??
         close ??
         Answer._(
           submitted,
-          spanish ? _regionalSpelling(expected, input) : expected,
+          matchSpelling(expected),
           false,
           null,
           spanish: spanish,
