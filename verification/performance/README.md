@@ -67,6 +67,9 @@ regression test checks for polling sleeps without imposing a speed threshold.
 
 ## Import app measurements
 
+For Senda, [capture and import a signed QA trace](TRACING.md). The importer
+produces the same series format as the host benchmarks.
+
 Collect app timings separately on the Galaxy S24 AVD. Keep the build mode, device
 configuration, cache state and timing boundaries consistent across comparisons.
 For example, an exporter with real millisecond arrays can write this payload.

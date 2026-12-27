@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:senda/perf/perf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'course.dart';
@@ -40,7 +41,10 @@ class LearningState extends ChangeNotifier {
     DateTime Function()? now,
     Future<SharedPreferences> Function()? openPreferences,
   }) async {
-    final spanish = await _loadCourse(bundle ?? rootBundle);
+    final spanish = await Perf.read(
+      PerfOp.courseLoad,
+      () => _loadCourse(bundle ?? rootBundle),
+    );
     return _loadProfile(
       spanish,
       now ?? DateTime.now,
@@ -443,7 +447,9 @@ class LearningState extends ChangeNotifier {
 
   Future<void> _commit() {
     if (_learners.preferences != null) {
-      _writes = _writes?.then((_) => _persist(this)) ?? _persist(this);
+      final save = Perf.start(PerfOp.modelSave);
+      _writes =
+          _writes?.then((_) => _persist(this, save)) ?? _persist(this, save);
     }
     notifyListeners();
     return _writes ?? Future.value();

@@ -81,7 +81,7 @@ def init_signing():
     print("Created Senda release signing files under ~/.config/senda/release. Back up both files securely.")
 
 
-def bootstrap():
+def bootstrap(project):
     version = json.loads(subprocess.check_output(["flutter", "--version", "--machine"]))
     if version["frameworkVersion"] != FLUTTER:
         sys.exit(f"Use Flutter {FLUTTER} on PATH to match pubspec.lock.")
@@ -102,30 +102,16 @@ def bootstrap():
         subprocess.run([manager, f"--sdk_root={sdk}", *missing], check=True)
         if any(not (sdk / path).is_file() for path in packages.values()):
             sys.exit("Android SDK setup incomplete. Check the sdkmanager output and accepted licenses.")
-    subprocess.run(["flutter", "pub", "get", "--enforce-lockfile"], check=True)
+    subprocess.run(["flutter", "pub", "get", "--enforce-lockfile"], cwd=project, check=True)
     return sdk / "build-tools" / BUILD_TOOLS / "apksigner"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=["bootstrap", "debug", "init-signing", "release"])
-    parser.add_argument("--universal", action="store_true",
-                        help="include ARM32 and x86_64 alongside ARM64 in a release APK")
-    args = parser.parse_args()
+def build_apk(project, args, expected):
     command = args.command
-    if args.universal and command != "release":
-        parser.error("--universal requires release")
-    os.chdir(ROOT)
-    # Only the release Flutter child may opt in, even if the caller exported the flag.
-    os.environ.pop(RELEASE_OPT_IN, None)
-    use_jdk()
-    if command == "init-signing":
-        return init_signing()
-    expected = signing_digest() if command == "release" else None
-    signer = bootstrap()
-    if command == "bootstrap":
-        return
+    signer = bootstrap(project)
     build = ["flutter", "build", "apk", f"--{command}", "--no-pub"]
+    if args.perf:
+        build.append("--dart-define=SENDA_PERF=true")
     env = os.environ.copy()
     if command == "release":
         env[RELEASE_OPT_IN] = "1"
@@ -133,11 +119,54 @@ def main():
         build.append("--no-android-gradle-daemon")
         if not args.universal:
             build.append("--target-platform=android-arm64")
-    subprocess.run(build, env=env, check=True)
-    apk = ROOT / "build/app/outputs/flutter-apk" / f"app-{command}.apk"
+    subprocess.run(build, cwd=project, env=env, check=True)
+    apk = project / "build/app/outputs/flutter-apk" / f"app-{command}.apk"
     report = subprocess.check_output([signer, "verify", "--print-certs", apk], text=True)
     if expected and f"Signer #1 certificate SHA-256 digest: {expected}" not in report.splitlines():
         sys.exit("APK signing certificate does not match the Senda release key.")
+    return apk
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("command", choices=["bootstrap", "debug", "init-signing", "release"])
+    parser.add_argument("--universal", action="store_true",
+                        help="include ARM32 and x86_64 alongside ARM64 in a release APK")
+    parser.add_argument("--perf", action="store_true",
+                        help="release only: build a signed tracing APK for local QA in build/qa")
+    args = parser.parse_args()
+    command = args.command
+    if args.universal and command != "release":
+        parser.error("--universal requires release")
+    if args.perf and command != "release":
+        parser.error("--perf requires release")
+    os.chdir(ROOT)
+    # Only the release Flutter child may opt in, even if the caller exported the flag.
+    os.environ.pop(RELEASE_OPT_IN, None)
+    use_jdk()
+    if command == "init-signing":
+        return init_signing()
+    if command == "bootstrap":
+        bootstrap(ROOT)
+        return
+    expected = signing_digest() if command == "release" else None
+    if args.perf:
+        # Flutter and Gradle both emit app-release.apk. Isolate even failed QA builds.
+        apk = ROOT / "build/qa/app-perf.apk"
+        apk.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=apk.parent) as temp:
+            project = Path(temp)
+            for name in ("pubspec.yaml", "pubspec.lock", ".metadata"):
+                shutil.copy2(ROOT / name, project)
+            for name in ("lib", "assets"):
+                shutil.copytree(ROOT / name, project / name)
+            shutil.copytree(ROOT / "android", project / "android", ignore=shutil.ignore_patterns(
+                "build", ".gradle", ".kotlin", ".cxx", "local.properties", "key.properties",
+                "*.keystore", "*.jks", "*.p12",
+            ))
+            build_apk(project, args, expected).replace(apk)
+    else:
+        apk = build_apk(ROOT, args, expected)
     print(f"Verified {apk}")
 
 

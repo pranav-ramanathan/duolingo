@@ -12,10 +12,13 @@ import 'app/system_bars.dart';
 import 'art/fox.dart';
 import 'audio/speech.dart';
 import 'core/model.dart';
+import 'perf/perf.dart';
 import 'ui/kit.dart';
 
 void main() {
+  final entry = Perf.entryUs;
   WidgetsFlutterBinding.ensureInitialized();
+  Perf.install(entry);
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   LicenseRegistry.addLicense(() => appLicenses(rootBundle));
   runApp(const SendaApp());
@@ -57,15 +60,20 @@ class _SendaAppState extends State<SendaApp> {
 
   Future<void> _load() async {
     if (_failed) setState(() => _failed = false);
+    final trace = Perf.start(PerfOp.modelLoad);
     try {
       final state = await (widget.load ?? LearningState.load)();
+      trace?.finish(success: !state.saveFailed);
       if (!mounted) {
         state.dispose();
         return;
       }
       _state = state..addListener(_update);
       _update();
+      Perf.ready(success: !state.saveFailed);
     } catch (error, stack) {
+      trace?.finish(success: false);
+      Perf.ready(success: false);
       developer.log('Could not load Senda', error: error, stackTrace: stack);
       if (mounted) setState(() => _failed = true);
     }
@@ -125,6 +133,7 @@ class _SendaAppState extends State<SendaApp> {
 
   @override
   void dispose() {
+    if (_state == null) Perf.ready(success: false);
     _lifecycle.dispose();
     _state?.dispose();
     super.dispose();

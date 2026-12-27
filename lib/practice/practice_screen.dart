@@ -8,6 +8,7 @@ import 'package:senda/core/model.dart';
 import 'package:senda/lesson/answer.dart' show Answer, answerKey;
 import 'package:senda/lesson/lesson_screen.dart';
 import 'package:senda/library/library_screen.dart';
+import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 import 'package:senda/ui/src/foundation.dart'
@@ -87,7 +88,13 @@ Future<void> _start(
   List<Phrase> items,
   LessonMode mode,
 ) {
-  return _push(context, LessonScreen(state: state, items: items, mode: mode));
+  final trace = Perf.start(PerfOp.lessonOpen);
+  final route = _push(
+    context,
+    LessonScreen(state: state, items: items, mode: mode),
+  );
+  trace?.finish();
+  return route;
 }
 
 Future<void> _unlimited(

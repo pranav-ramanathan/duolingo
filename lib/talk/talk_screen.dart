@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/core/model.dart';
+import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 
 import 'dialogue.dart';
@@ -45,9 +46,11 @@ class _CatalogueState extends State<_Catalogue> {
 
   void _load() {
     final code = widget.state.course.code;
-    _scenes = _assets!
-        .loadString('assets/conversations/$code.json', cache: false)
-        .then(Scene.parse);
+    _scenes = Perf.read(
+      PerfOp.talkRead,
+      () =>
+          _assets!.loadString('assets/conversations/$code.json', cache: false),
+    ).then((source) => Perf.sync(PerfOp.talkParse, () => Scene.parse(source)));
   }
 
   void _open(Scene scene, {required bool call}) {
