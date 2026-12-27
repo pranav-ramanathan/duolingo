@@ -13,6 +13,10 @@
             {
               "target": "Un café, por favor.",
               "english": "A coffee, please.",
+              "wordHints": {
+                "café": "coffee",
+                "por favor": "please"
+              },
               "tip": "'Un' means 'a' before a masculine noun like 'café'.",
               "alternatives": [
                 "Por favor, un café."
@@ -21,6 +25,9 @@
             {
               "target": "¡Buenos días!",
               "english": "Good morning!",
+              "wordHints": {
+                "buenos días": "good morning"
+              },
               "tip": "Both words take a plural ending in this morning greeting.",
               "alternatives": [
                 "¡Buen día!"
@@ -29,16 +36,27 @@
             {
               "target": "Con leche.",
               "english": "With milk.",
+              "wordHints": {
+                "con": "with",
+                "leche": "milk"
+              },
               "tip": "Use 'con' to add an ingredient to your order."
             },
             {
               "target": "Sin azúcar.",
               "english": "Without sugar.",
+              "wordHints": {
+                "sin": "without",
+                "azúcar": "sugar"
+              },
               "tip": "'Sin' leaves something out. Try it with 'leche' too."
             },
             {
               "target": "Gracias.",
               "english": "Thank you.",
+              "wordHints": {
+                "gracias": "thank you"
+              },
               "tip": "Say 'gracias' on its own or add 'muchas' for 'thanks a lot'."
             }
           ]
@@ -49,6 +67,9 @@
             {
               "target": "Una tostada, por favor.",
               "english": "A slice of toast, please.",
+              "wordHints": {
+                "tostada": "toast"
+              },
               "tip": "'Una tostada' means toast in Spain. In Mexico, 'pan tostado' distinguishes it from a crisp tortilla.",
               "alternatives": [
                 "Por favor, una tostada.",
@@ -58,11 +79,19 @@
             {
               "target": "Pan con tomate.",
               "english": "Bread with tomato.",
+              "wordHints": {
+                "pan": "bread",
+                "tomate": "tomato"
+              },
               "tip": "'Pan' can stand alone when you mean bread in general."
             },
             {
               "target": "¿Hay fruta?",
               "english": "Is there any fruit?",
+              "wordHints": {
+                "hay": "there is / there are",
+                "fruta": "fruit"
+              },
               "tip": "'¿Hay...?' asks whether something is available.",
               "alternatives": [
                 "¿Tienen fruta?",
@@ -72,6 +101,10 @@
             {
               "target": "Un trozo de tarta.",
               "english": "A piece of cake.",
+              "wordHints": {
+                "trozo": "piece",
+                "tarta": "cake"
+              },
               "tip": "Put 'de' between the portion and the food.",
               "alternatives": [
                 "Un pedazo de tarta.",
@@ -85,6 +118,11 @@
             {
               "target": "Eso es todo.",
               "english": "That's all.",
+              "wordHints": {
+                "eso": "that",
+                "es": "is",
+                "todo": "all"
+              },
               "tip": "'Eso' can refer to your whole order."
             }
           ]

@@ -8,6 +8,7 @@ class _ExerciseView extends StatefulWidget {
     required super.key,
     required this.session,
     required this.course,
+    required this.newWords,
     required this.sound,
     required this.keyboard,
     this.suspended = false,
@@ -18,6 +19,7 @@ class _ExerciseView extends StatefulWidget {
 
   final LessonSession session;
   final Course course;
+  final Map<int, NewWordHint> newWords;
   final bool sound;
   final bool keyboard;
   final bool suspended;
@@ -48,6 +50,10 @@ class _ExerciseViewState extends State<_ExerciseView>
   bool get _legendary => widget.session.mode == LessonMode.legendary;
   bool get _locked => widget.session.answer != null;
   bool get _recording => _audio == _Audio.microphone;
+  bool get _showsSpanish =>
+      _prompt.kind == Exercise.choice || _prompt.kind == Exercise.speak;
+  Map<int, NewWordHint> get _newWords =>
+      _prompt.retry || widget.suspended ? const {} : widget.newWords;
   bool get _canSwitch =>
       !_legendary &&
       (_prompt.kind == Exercise.bank || _prompt.kind == Exercise.write);
@@ -274,6 +280,7 @@ class _ExerciseViewState extends State<_ExerciseView>
               ],
             ),
           ),
+        if (_newWords.isNotEmpty) const _NewWordBadge(),
         Semantics(
           header: true,
           liveRegion: true,
@@ -289,6 +296,14 @@ class _ExerciseViewState extends State<_ExerciseView>
         ),
         SizedBox(height: gap),
         _scene(compact, enlarged),
+        if (_locked && !_showsSpanish && _newWords.isNotEmpty)
+          _PhraseText(
+            text: _prompt.phrase.target,
+            newWords: _newWords,
+            play: null,
+            active: false,
+            onHint: null,
+          ),
         if (_notice case final message?)
           Semantics(
             liveRegion: true,
@@ -305,7 +320,6 @@ class _ExerciseViewState extends State<_ExerciseView>
   Widget _scene(bool compact, bool enlarged) {
     final kind = _prompt.kind;
     final speaking = kind == Exercise.speak;
-    final showTarget = kind == Exercise.choice || speaking;
     final stacked = speaking || (enlarged && !kind.listening);
     final fox = SendaFox(
       size: switch (kind) {
@@ -328,9 +342,13 @@ class _ExerciseViewState extends State<_ExerciseView>
       child: kind.listening
           ? _AudioButtons(active: _audio, compact: compact, play: _play)
           : _PhraseText(
-              text: showTarget ? _prompt.phrase.target : _prompt.phrase.english,
-              play: showTarget && !_recording ? _play : null,
+              text: _showsSpanish
+                  ? _prompt.phrase.target
+                  : _prompt.phrase.english,
+              newWords: _showsSpanish ? _newWords : const {},
+              play: _showsSpanish && !_recording ? _play : null,
               active: _audio == _Audio.normal,
+              peekEnabled: !_recording,
               onHint: _legendary || _locked || _recording
                   ? null
                   : () => _showExplanation(context, _prompt),

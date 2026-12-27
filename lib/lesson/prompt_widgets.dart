@@ -133,26 +133,130 @@ class _SpokenAnswer extends StatelessWidget {
   );
 }
 
-class _PhraseText extends StatelessWidget {
+class _NewWordBadge extends StatelessWidget {
+  const _NewWordBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = InkColors.newWord(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome_rounded, color: ink, size: 16),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              'NEW WORD',
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhraseText extends StatefulWidget {
   const _PhraseText({
     required this.text,
     required this.onHint,
     required this.play,
     required this.active,
+    required this.newWords,
+    this.peekEnabled = true,
   });
 
   final String text;
   final VoidCallback? onHint;
   final VoidCallback? play;
   final bool active;
+  final Map<int, NewWordHint> newWords;
+  final bool peekEnabled;
 
-  static final _word = RegExp(
-    r"[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*",
-    unicode: true,
-  );
+  @override
+  State<_PhraseText> createState() => _PhraseTextState();
+}
+
+class _PhraseTextState extends State<_PhraseText> {
+  final _paragraph = GlobalKey();
+  final _recognizers = <int, TapGestureRecognizer>{};
+
+  @override
+  void didUpdateWidget(_PhraseText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text ||
+        oldWidget.newWords != widget.newWords ||
+        oldWidget.peekEnabled != widget.peekEnabled) {
+      _clearRecognizers();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clearRecognizers();
+    super.dispose();
+  }
+
+  void _clearRecognizers() {
+    for (final recognizer in _recognizers.values) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  void _peek(Match word, NewWordHint hint) {
+    final paragraph = _paragraph.currentContext?.findRenderObject();
+    if (paragraph is! RenderParagraph) return;
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+    );
+    if (boxes.isEmpty) return;
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final box = boxes.last.toRect();
+    final anchor = Rect.fromPoints(
+      paragraph.localToGlobal(box.bottomLeft, ancestor: overlay),
+      paragraph.localToGlobal(box.bottomRight, ancestor: overlay),
+    ).shift(const Offset(0, 4));
+    unawaited(
+      showMenu<void>(
+        context: context,
+        position: RelativeRect.fromSize(anchor, overlay.size),
+        constraints: const BoxConstraints(maxWidth: 248),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: InkColors.newWord(context)),
+        ),
+        color: InkColors.surface(context),
+        items: [
+          PopupMenuItem<void>(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (hint.contextual)
+                  Text(
+                    'In this sentence',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                Text(hint.english),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final text = widget.text;
+    final onHint = widget.onHint;
+    final play = widget.play;
     final theme = Theme.of(context);
     final style = theme.textTheme.bodyMedium?.copyWith(
       fontSize: 18,
@@ -166,21 +270,50 @@ class _PhraseText extends StatelessWidget {
           : const Color(0xffc8c8c8),
       decorationThickness: 2,
     );
+    final ink = InkColors.newWord(context);
+    final newWordStyle = underline.copyWith(
+      color: ink,
+      decorationColor: ink,
+      decorationStyle: TextDecorationStyle.dotted,
+      fontWeight: FontWeight.w800,
+    );
     var start = 0;
     final spans = <TextSpan>[];
-    if (onHint != null) {
-      for (final word in _word.allMatches(text)) {
+    final rich = onHint != null || widget.newWords.isNotEmpty;
+    if (rich) {
+      for (final word in vocabularyWord.allMatches(text)) {
         if (start < word.start) {
           spans.add(TextSpan(text: text.substring(start, word.start)));
         }
-        spans.add(TextSpan(text: word[0], style: underline));
+        final hint = widget.newWords[word.start];
+        spans.add(
+          TextSpan(
+            text: word[0],
+            style: hint != null
+                ? newWordStyle
+                : onHint != null
+                ? underline
+                : null,
+            recognizer: hint == null || !widget.peekEnabled
+                ? null
+                : _recognizers.putIfAbsent(
+                    word.start,
+                    () =>
+                        TapGestureRecognizer()..onTap = () => _peek(word, hint),
+                  ),
+          ),
+        );
         start = word.end;
       }
       if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
     }
-    final phrase = onHint == null
-        ? Text(text, style: style)
-        : Text.rich(TextSpan(children: spans), style: style);
+    final phrase = rich
+        ? Text.rich(
+            TextSpan(children: spans),
+            key: _paragraph,
+            style: style,
+          )
+        : Text(text, style: style);
     return Padding(
       padding: EdgeInsets.fromLTRB(play == null ? 12 : 2, 8, 12, 8),
       child: Row(
@@ -189,7 +322,7 @@ class _PhraseText extends StatelessWidget {
             IconButton(
               tooltip: 'Play audio',
               onPressed: play,
-              color: active ? const Color(0xFF008AC9) : InkColors.blue,
+              color: widget.active ? const Color(0xFF008AC9) : InkColors.blue,
               iconSize: 32,
               icon: const Icon(Icons.volume_up_rounded),
             ),

@@ -132,7 +132,11 @@ void main() {
       await tap(tester, 'días');
       await tap(tester, 'Buenos');
       await tap(tester, 'días');
-      await accept(tester);
+      expect(find.text('NEW WORD'), findsOneWidget);
+      expect(find.text('¡Buenos días!'), findsNothing);
+      await tap(tester, 'CHECK');
+      expect(find.text('¡Buenos días!'), findsOneWidget);
+      await tap(tester, 'CONTINUE');
 
       expect(find.text('Tap what you hear'), findsOneWidget);
       await tester.tap(find.byTooltip('Play slowly'));
@@ -155,6 +159,7 @@ void main() {
       await accept(tester);
       expect(state.xp, 0);
       expect(find.text('PREVIOUS MISTAKE'), findsOneWidget);
+      expect(find.text('NEW WORD'), findsNothing);
       await tap(tester, 'A coffee, please.');
       await tap(tester, 'CHECK');
       await tester.tap(find.text('CONTINUE'));
