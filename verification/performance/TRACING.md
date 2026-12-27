@@ -98,6 +98,10 @@ same tracing mode on both sides because writing records adds work.
 
 UI operations target the frame number captured after paint. The importer
 uses its engine raster timestamp, independent of callback delivery time.
+Course loading and preferences opening start concurrently. `storage.read`
+includes any wait for the course before `storage.restore`. Use `storage.open`
+to isolate preferences opening and avoid summing overlapping spans.
+
 The first tab frame may show a loader. Opening a lesson ends before the
 route returns. The stages overlap, so do not add their durations.
 

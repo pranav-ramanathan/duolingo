@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,10 @@ class _TestBundle extends Fake implements AssetBundle {
   final String source;
 
   @override
-  Future<String> loadString(String key, {bool cache = true}) async => source;
+  Future<ByteData> load(String key) async {
+    final bytes = utf8.encode('!$source!');
+    return ByteData.sublistView(bytes, 1, bytes.length - 1);
+  }
 }
 
 final _courseSource = File('assets/course/es.json').readAsStringSync();

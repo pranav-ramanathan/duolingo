@@ -71,12 +71,13 @@ final class TraceRecorder {
   ScrollTrace scroll() =>
       ScrollTrace._(this, _start('scroll', 'scroll', _now()));
 
-  // Even a release batch of 100 frames must fit in separate logcat lines.
+  // Five six-int tuples fit below 800 bytes even at 20 ASCII bytes per
+  // signed 64-bit value, including brackets, separators and the log prefix.
   void frames(Iterable<List<int>> rows) {
     var batch = <List<int>>[];
     for (final row in rows) {
       batch.add(row);
-      if (batch.length == 24) {
+      if (batch.length == 5) {
         _emit({'frames': batch});
         batch = [];
       }

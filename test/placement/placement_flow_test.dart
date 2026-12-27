@@ -249,11 +249,8 @@ Future<void> _launch(WidgetTester tester, LearningState state) async {
 // Keep the real course and preference writes on the widget test clock.
 class _SpanishBundle extends CachingAssetBundle {
   @override
-  Future<String> loadString(String key, {bool cache = true}) async =>
-      File(key).readAsStringSync();
-
-  @override
-  Future<ByteData> load(String key) => rootBundle.load(key);
+  Future<ByteData> load(String key) async =>
+      ByteData.sublistView(File(key).readAsBytesSync());
 }
 
 Future<LearningState> _load() => LearningState.load(bundle: _SpanishBundle());

@@ -29,12 +29,9 @@ class _TalkBundle extends CachingAssetBundle {
   final String source;
 
   @override
-  Future<ByteData> load(String key) => rootBundle.load(key);
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async {
-    if (key == _catalogue) return source;
-    return rootBundle.loadString(key, cache: cache);
+  Future<ByteData> load(String key) async {
+    if (key == _catalogue) return ByteData.sublistView(utf8.encode(source));
+    return rootBundle.load(key);
   }
 }
 

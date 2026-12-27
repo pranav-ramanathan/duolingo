@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/core/model.dart';
+import 'package:senda/core/text_asset.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 
@@ -37,9 +38,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _load() {
-    _episodes = _bundle!
-        .loadString('assets/library/es.json', cache: false)
-        .then(Episode.parse);
+    _episodes = readTextAsset(
+      _bundle!,
+      'assets/library/es.json',
+    ).then(Episode.parse);
   }
 
   bool get _radio => widget.type == 'radio';
