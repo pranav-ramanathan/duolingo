@@ -53,7 +53,7 @@ void main() {
           child: child!,
         ),
         home: LessonScreen(
-          key: ValueKey(phrase.id),
+          key: UniqueKey(),
           state: state,
           mode: mode,
           items: [phrase],
@@ -93,6 +93,42 @@ void main() {
     expect(rect.top, greaterThanOrEqualTo(24), reason: '$finder');
     expect(rect.bottom, lessThanOrEqualTo(bottom), reason: '$finder');
     expect(finder.hitTestable(), findsOneWidget);
+  }
+
+  // Match the lesson text budgets in verification/content/validate.py.
+  for (final scale in [1.0, 1.5, 2.0]) {
+    testWidgets('long Spanish course text wraps at ${scale}x', (tester) async {
+      bool long(String text) => text.runes.length > 48;
+      for (final phrase in phrases) {
+        final alternatives = phrase.alternatives.where(long);
+        if (long(phrase.english) || alternatives.isNotEmpty) {
+          await open(tester, phrase, scale: scale);
+          expectWholeWords(tester, phrase.english);
+          final hint = find.text(phrase.english);
+          await reveal(tester, hint);
+          if (alternatives.isNotEmpty) {
+            await tester.tap(hint);
+            await tester.pumpAndSettle();
+            for (final answer in alternatives) {
+              expectWholeWords(tester, answer);
+              await reveal(tester, find.text(answer));
+            }
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+          }
+        }
+        if (long(phrase.target) ||
+            long(phrase.english) ||
+            phrase.target.contains('disponibilidad')) {
+          await open(tester, phrase, mode: LessonMode.normal, scale: scale);
+          expectWholeWords(tester, phrase.target);
+          expectWholeWords(tester, phrase.english);
+          final choice = find.widgetWithText(AnswerOption, phrase.english);
+          await reveal(tester, choice);
+          expectTarget(tester, choice);
+        }
+      }
+    });
   }
 
   testWidgets(
