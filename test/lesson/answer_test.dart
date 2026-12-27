@@ -174,6 +174,44 @@ void main() {
     }
   });
 
+  test('explicit changes of stress can change person, tense or meaning', () {
+    for (final (typed, expected, position) in [
+      ('Pagó en efectivo.', 'Pago en efectivo.', 0),
+      ('¿Cómo llego\u0301 al parque?', '¿Cómo llego al parque?', 1),
+      ('Sí llueve, vamos al museo.', 'Si llueve, vamos al museo.', 0),
+      ('Compré un litro de leche.', 'Compre un litro de leche.', 0),
+      ('Haré una tortilla de papás.', 'Haré una tortilla de papas.', 4),
+      ('Publicó', 'Público', 0),
+    ]) {
+      final answer = Answer.grade(typed, expected);
+      expect(answer.correct, isFalse, reason: typed);
+      expect(answer.changedWords, {position}, reason: typed);
+      expect(answer.correction, isNotNull, reason: typed);
+      expect(answer.explanation, isNot(contains('“ñ”')), reason: typed);
+    }
+    expect(
+      Answer.grade("Pa'gó en efectivo.", 'Pago en efectivo.').correct,
+      isFalse,
+    );
+    expect(
+      Answer.grade('Hacé mucho calor', 'Hace mucho calor').correct,
+      isFalse,
+    );
+  });
+
+  test('an omitted accent is still a spelling reminder', () {
+    for (final (typed, expected) in [
+      ('Si, es correcto.', 'Sí, es correcto.'),
+      ('Mi papa se llama Luis.', 'Mi papá se llama Luis.'),
+      ('Compre los regalos.', 'Compré los regalos.'),
+      ('¿Dónde esta el cafe?', '¿Dónde está el café?'),
+    ]) {
+      final answer = Answer.grade(typed, expected);
+      expect(answer.correct, isTrue, reason: typed);
+      expect(answer.note, 'Watch the accents', reason: typed);
+    }
+  });
+
   test('preserves the shared English article and trailing please', () {
     final answer = Answer.grade(
       'A slice of toast, please.',
