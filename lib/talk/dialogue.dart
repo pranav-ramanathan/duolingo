@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 
+part 'spanish_phrases.dart';
+
 class Scene {
   Scene._(this.title, this.goal, this.turns);
 
@@ -57,6 +59,15 @@ class Turn {
   final String hint;
   final String tip;
   final List<String> replies;
+
+  late final _models = [for (final reply in replies) _Form(reply, this)];
+  late final _thanking = _models.every(
+    (m) => m.words.split(' ').contains('gracias'),
+  );
+  late final _allowsOrders = _models.any((m) => m.plain.endsWith(' por favor'));
+  late final _allowsGroupOrders = _models.any(
+    (m) => m.plain.contains('queremos ') || m.plain.contains('para los dos'),
+  );
 }
 
 class Reply {
@@ -94,7 +105,7 @@ class Dialogue {
   Reply? submit(String input) {
     final text = input.trim();
     if (finished || text.isEmpty) return null;
-    final reply = _match(text, current.turn.replies);
+    final reply = _match(text, current.turn);
     current._attempts.add(reply);
     if (reply.accepted && _history.length < scene.turns.length) {
       _history.add(Exchange._(scene.turns[_history.length]));
@@ -103,94 +114,165 @@ class Dialogue {
   }
 }
 
-final _separator = RegExp(r"[^\p{L}\p{M}\p{N}]+", unicode: true);
-final _marks = RegExp(r'[\u0300-\u036f]');
-const _letters = {
-  'á': 'a',
-  'é': 'e',
-  'í': 'i',
-  'ó': 'o',
-  'ú': 'u',
-  'ü': 'u',
-  'ñ': 'n',
-};
+// A pause can change which clause "no" belongs to. "No, vi un pulpo"
+// answers the question about fish. "No vi un pulpo" denies seeing one.
+final _separator = RegExp(
+  r'\b(no)\s*[,.;:!?…—][^\p{L}\p{M}\p{N}\p{Sc}]*(?=[\p{L}\p{N}])|'
+  r'[^\p{L}\p{M}\p{N}\p{Sc}]+',
+  unicode: true,
+);
+const _letters = {'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u'};
 
 // On-device recognition can produce digits, abbreviations or a clock time.
 const _spoken = {
   '2': 'dos',
   '3': 'tres',
   '5': 'cinco',
+  '6': 'seis',
   '7': 'siete',
+  '8': 'ocho',
   '9': 'nueve',
+  '10': 'diez',
+  '11': 'once',
   '12': 'doce',
+  '15': 'quince',
+  '80': 'ochenta',
+  '100': 'cien',
   'v': 'uve',
   'kg': 'kilo',
+  'kilogramo': 'kilo',
 };
 
-String _words(String value) =>
-    value.toLowerCase().replaceAll(_separator, ' ').trim();
+String _words(String value) => value
+    .toLowerCase()
+    .replaceAll('n\u0303', 'ñ')
+    .replaceAll('a\u0301', 'á')
+    .replaceAll('e\u0301', 'é')
+    .replaceAll('i\u0301', 'í')
+    .replaceAll('o\u0301', 'ó')
+    .replaceAll('u\u0301', 'ú')
+    .replaceAll('u\u0308', 'ü')
+    .replaceAllMapped(_separator, (m) => m[1] == null ? ' ' : 'no, ')
+    .trim();
 
 final _greeting = RegExp(
-  r'^(hola |buenos dias |buenas tardes |buenas noches )+',
+  r'^(?:(?:hola|buen dia|buenos dias|buenas(?: tardes| noches)?|perdon|'
+  r'disculpe|disculpa|pues|bueno|eh+|em+|mmm+|por favor|porfa) ){1,4}',
 );
 final _subject = RegExp(
-  r'^yo (?=(quiero|quisiera|me llamo|me levanto|soy|vengo|vivo|voy|pago|'
-  r'busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero) )',
+  r'^yo (?=(quiero|queria|quisiera|querria|me llamo|me levanto|soy|vengo|'
+  r'vivo|voy|pago|busco|empiezo|regreso|vuelvo|estoy|fui|me fui|lo quiero|'
+  r'puedo|trabajo|tengo|llevo|prefiero|necesito) )|'
+  r'^a m[ií] (?=me (?:gusta|gustan|gustaria|encanta|encantan|encantaria) )',
 );
-final _courtesy = RegExp(r'( por favor| muchas gracias| gracias)+$');
-final _thanks = RegExp(
-  r'^(muchas )?gracias( por (tu ayuda|su ayuda|ayudarme))?$',
+final _intenseThanks = RegExp(r'\b(?:muchas|muchisimas|mil) gracias\b');
+final _courtesy = RegExp(r',?(?: por favor| porfa| porfi| gracias){1,3}$');
+final _thanks = RegExp(r'^gracias( por (tu ayuda|su ayuda|ayudarme|todo))?$');
+
+// Interpret separators while units and clock context are still present.
+// A bare "6:00" must never turn into six slices of ham.
+final _numeric = RegExp(r'[\d½¼]');
+final _minus = RegExp(r'[-−]\s*(?=\d)');
+final _clock = RegExp(r'\ba las\s+(0?[1-9]|1[0-2])[:.](00|30)\b(?!\s+y\b)');
+final _weight = RegExp(
+  r'(?:(500|250)\s*(?:g|gr|gramos)|'
+  r'(½|¼|1/2|1/4|0[.,]50?|0[.,]25)\s*(?:kg|kilo|kilogramo))\b',
 );
-final _clock = RegExp(r'\b0?([579])[:.](00|30)\b');
-
-String _plain(String words) => words
-    .replaceAll(_marks, '')
-    .replaceAllMapped(RegExp('[áéíóúüñ]'), (match) => _letters[match[0]]!);
-
-// "Quisiera" can introduce a verb. At a counter "me pone" and "me
-// trae" can only replace it when what follows is a thing being ordered.
-final _request = RegExp(
-  r'^(quiero |quisiera |me gustaria |'
-  r'(me (pone|da|trae|puede (poner|dar|traer))|podria (ponerme|darme|traerme)) '
-  r'(?=(un|una|unos|unas|medio|media|dos|tres) ))',
+final _hour = RegExp(
+  r'\b(a las (?:cinco|seis|siete|nueve|diez|once)) en punto\b(?! y\b)',
 );
+final _room = RegExp(r'\b(habitacion|cuarto) numero (?=\d+\b|doce\b)');
 
-// Match whole replies. A negation, a different quantity, or unrelated words
-// must never pass just because the learner used one expected noun.
-String _core(String text, {required bool thanking}) {
-  final spoken = text.replaceAllMapped(
-    _clock,
-    (m) => '${_spoken[m[1]]}${m[2] == '30' ? ' y media' : ''}',
-  );
-  final words = _plain(
-    _words(spoken),
-  ).replaceFirst(_greeting, '').replaceFirst(_subject, '');
-  if (thanking) return words.replaceFirst(_thanks, 'gracias');
+String _numbers(String text) => text
+    .toLowerCase()
+    .replaceAll(_minus, ' menos ')
+    .replaceAll('€', ' euros ')
+    .replaceAllMapped(
+      _clock,
+      (m) => 'a las ${int.parse(m[1]!)}${m[2] == '30' ? ' y media' : ''}',
+    )
+    .replaceAllMapped(
+      _weight,
+      (m) => switch (m[1] ?? m[2]) {
+        '250' || '¼' || '1/4' || '0.25' || '0,25' => 'un cuarto de kilo',
+        _ => 'medio kilo',
+      },
+    );
+
+final _accent = RegExp('[áéíóúü]');
+final _finalStress = RegExp(r'[áéíóú]$');
+const _optionalStress = {
+  'acá',
+  'ahí',
+  'allí',
+  'aquí',
+  'café',
+  'está',
+  'menú',
+  'ojalá',
+  'qué',
+  'sí',
+};
+
+// Keep final stress on verbs in both directions (llamo/llamó, deje/dejé).
+String _plain(String words) {
+  if (!_accent.hasMatch(words)) return words;
   return words
-      .replaceFirst(_courtesy, '')
       .split(' ')
-      .map((word) => _spoken[word] ?? word)
+      .map((word) {
+        if (_finalStress.hasMatch(word) && !_optionalStress.contains(word)) {
+          return word;
+        }
+        return word.replaceAllMapped(_accent, (m) => _letters[m[0]]!);
+      })
       .join(' ');
 }
 
-Reply _match(String input, List<String> variants) {
-  final words = _words(input);
-  final thanking = variants.every(
-    (v) => _words(v).split(' ').contains('gracias'),
-  );
-  final core = _core(input, thanking: thanking);
+// Match whole replies. A negation, a different quantity, or unrelated words
+// must never pass just because the learner used one expected noun.
+String _core(_Form form) {
+  final plain = _numeric.hasMatch(form.text)
+      ? _plain(_words(_numbers(form.text)))
+      : form.plain;
+  final words = plain
+      .replaceFirst(_greeting, '')
+      .replaceFirst(_subject, '')
+      .replaceFirst(_intenseThanks, 'gracias');
+  if (form.turn._thanking) return words.replaceFirst(_thanks, 'gracias');
+  return words
+      .replaceFirst(_courtesy, '')
+      .replaceFirstMapped(_room, (m) => '${m[1]} ')
+      .replaceFirst('quinientos gramos ', 'medio kilo ')
+      .split(' ')
+      .map((word) => _spoken[word] ?? word)
+      .join(' ')
+      .replaceFirstMapped(_hour, (m) => m[1]!);
+}
+
+// The authored forms are shared by retries and replays. Compute only as
+// far as needed, keeping an exact answer ahead of every approximation.
+class _Form {
+  _Form(this.text, this.turn);
+
+  final String text;
+  final Turn turn;
+  late final words = _words(text);
+  late final plain = _plain(words);
+  late final core = _core(this);
+  late final alternative = _paraphrase(core, turn);
+}
+
+Reply _match(String input, Turn turn) {
+  final actual = _Form(input, turn);
   String? correction;
   String? alternative;
-  for (final variant in variants) {
-    final model = _words(variant);
-    if (words == model) return Reply._(input, true);
-    if (_plain(words) == _plain(model)) correction = variant;
-    final expected = _core(variant, thanking: thanking);
-    if (core == expected || _transposed(core, expected)) {
-      correction ??= variant;
-    } else if (core.replaceFirst(_request, '@') ==
-        expected.replaceFirst(_request, '@')) {
-      alternative ??= variant;
+  for (final model in turn._models) {
+    if (actual.words == model.words) return Reply._(input, true);
+    if (actual.plain == model.plain) correction = model.text;
+    if (actual.core == model.core || _transposed(actual.core, model.core)) {
+      correction ??= model.text;
+    } else if (actual.alternative == model.alternative) {
+      alternative ??= model.text;
     }
   }
   correction ??= alternative;
