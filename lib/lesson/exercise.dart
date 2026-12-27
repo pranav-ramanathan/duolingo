@@ -46,6 +46,9 @@ class _ExerciseViewState extends State<_ExerciseView>
   bool get _legendary => widget.session.mode == LessonMode.legendary;
   bool get _locked => widget.session.answer != null;
   bool get _recording => _audio == _Audio.microphone;
+  bool get _canSwitch =>
+      !_legendary &&
+      (_prompt.kind == Exercise.bank || _prompt.kind == Exercise.write);
 
   String get _response {
     if (_typing || _prompt.kind == Exercise.speak) return _text;
@@ -197,7 +200,11 @@ class _ExerciseViewState extends State<_ExerciseView>
                         children: [
                           _question(compact),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
+                            padding: EdgeInsets.only(
+                              bottom: _canSwitch && !_typing && !_locked
+                                  ? 32
+                                  : 12,
+                            ),
                             child: _input(compact),
                           ),
                         ],
@@ -226,8 +233,12 @@ class _ExerciseViewState extends State<_ExerciseView>
 
   Widget _question(bool compact) {
     final labels = Theme.of(context).textTheme;
-    final kind = _prompt.kind;
-    final showTarget = kind == Exercise.choice || kind == Exercise.speak;
+    final enlarged = MediaQuery.textScalerOf(context).scale(18) > 21;
+    final gap = switch (_prompt.kind) {
+      _ when compact || enlarged => 8.0,
+      Exercise.speak when !_locked => 56.0,
+      _ => 24.0,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -257,44 +268,8 @@ class _ExerciseViewState extends State<_ExerciseView>
           liveRegion: true,
           child: Text(_heading, style: labels.headlineMedium),
         ),
-        SizedBox(height: compact ? 8 : 24),
-        Row(
-          children: [
-            SendaFox(
-              size: compact ? 80 : 128,
-              pose: switch (kind) {
-                _ when widget.session.answer?.correct == true => FoxPose.cheer,
-                _ when _recording || kind.listening => FoxPose.listen,
-                _ when _audio != null || kind == Exercise.speak =>
-                  FoxPose.speak,
-                Exercise.choice => FoxPose.wave,
-                Exercise.write => FoxPose.read,
-                _ => FoxPose.think,
-              },
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _Bubble(
-                child: kind.listening
-                    ? _AudioButtons(
-                        active: _audio,
-                        compact: compact,
-                        play: _play,
-                      )
-                    : _PhraseText(
-                        text: showTarget
-                            ? _prompt.phrase.target
-                            : _prompt.phrase.english,
-                        play: showTarget && !_recording ? _play : null,
-                        active: _audio == _Audio.normal,
-                        onHint: _legendary || _locked || _recording
-                            ? null
-                            : () => _showExplanation(context, _prompt),
-                      ),
-              ),
-            ),
-          ],
-        ),
+        SizedBox(height: gap),
+        _scene(compact, enlarged),
         if (_notice case final message?)
           Semantics(
             liveRegion: true,
@@ -306,6 +281,51 @@ class _ExerciseViewState extends State<_ExerciseView>
         SizedBox(height: compact ? 12 : 24),
       ],
     );
+  }
+
+  Widget _scene(bool compact, bool enlarged) {
+    final kind = _prompt.kind;
+    final speaking = kind == Exercise.speak;
+    final showTarget = kind == Exercise.choice || speaking;
+    final stacked = speaking || (enlarged && !kind.listening);
+    final fox = SendaFox(
+      size: switch (kind) {
+        _ when compact => 80,
+        Exercise.speak when !_locked && !enlarged => 184,
+        _ when stacked => 88,
+        _ => 128,
+      },
+      pose: switch (kind) {
+        _ when widget.session.answer?.correct == true => FoxPose.cheer,
+        _ when _recording || kind.listening => FoxPose.listen,
+        _ when _audio != null || speaking => FoxPose.speak,
+        Exercise.choice => FoxPose.wave,
+        Exercise.write => FoxPose.read,
+        _ => FoxPose.think,
+      },
+    );
+    final bubble = _Bubble(
+      pointDown: stacked,
+      child: kind.listening
+          ? _AudioButtons(active: _audio, compact: compact, play: _play)
+          : _PhraseText(
+              text: showTarget ? _prompt.phrase.target : _prompt.phrase.english,
+              play: showTarget && !_recording ? _play : null,
+              active: _audio == _Audio.normal,
+              onHint: _legendary || _locked || _recording
+                  ? null
+                  : () => _showExplanation(context, _prompt),
+            ),
+    );
+    return stacked
+        ? Column(children: [bubble, const SizedBox(height: 12), fox])
+        : Row(
+            children: [
+              fox,
+              const SizedBox(width: 10),
+              Expanded(child: bubble),
+            ],
+          );
   }
 
   Widget _input(bool compact) {
@@ -379,6 +399,8 @@ class _ExerciseViewState extends State<_ExerciseView>
             ),
         ],
       ),
+      Exercise.speak when widget.session.answer?.correct == true =>
+        _SpokenAnswer(text: _text),
       Exercise.speak => Column(
         children: [
           if (_text.isNotEmpty || _recording)
@@ -393,7 +415,7 @@ class _ExerciseViewState extends State<_ExerciseView>
                 ),
               ),
             ),
-          if (!_locked) _microphone(),
+          if (!_locked && _hasTranscript) _microphone(),
         ],
       ),
       _ => _WordBank(
@@ -432,11 +454,10 @@ class _ExerciseViewState extends State<_ExerciseView>
 
   Widget _actions() {
     final kind = _prompt.kind;
-    final canSwitch =
-        !_legendary && (kind == Exercise.bank || kind == Exercise.write);
     final switchLabel = _typing ? 'Use word bank' : 'Use keyboard';
+    final awaitingSpeech = kind == Exercise.speak && !_hasTranscript;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -469,16 +490,19 @@ class _ExerciseViewState extends State<_ExerciseView>
                         ),
                       ),
                     )
-                  else if (_typing && canSwitch)
+                  else if (_typing && _canSwitch)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _microphone(),
                     ),
+                  if (awaitingSpeech)
+                    _Recorder(recording: _recording, onTap: _speak),
                   if (kind == Exercise.speak || kind.listening)
                     TextButton(
                       onPressed: _replace,
                       child: Text(
                         kind.listening ? "CAN'T LISTEN NOW" : "CAN'T SPEAK NOW",
+                        textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: InkColors.muted(context),
                         ),
@@ -488,51 +512,53 @@ class _ExerciseViewState extends State<_ExerciseView>
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              if (canSwitch) ...[
-                SizedBox(
-                  width: 74,
-                  child: Tooltip(
-                    message: switchLabel,
-                    excludeFromSemantics: true,
-                    child: DepthButton(
-                      label: switchLabel,
-                      minHeight: 56,
-                      onTap: () {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        _stop();
-                        setState(() => _typing = !_typing);
-                      },
-                      fill: InkColors.surface(context),
-                      lip: InkColors.line(context),
-                      border: InkColors.line(context),
-                      child: Center(
-                        child: Icon(
-                          _typing
-                              ? Icons.view_module_rounded
-                              : Icons.keyboard_alt_outlined,
-                          size: 34,
-                          color: InkColors.blue,
+          if (!awaitingSpeech) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (_canSwitch) ...[
+                  SizedBox(
+                    width: 74,
+                    child: Tooltip(
+                      message: switchLabel,
+                      excludeFromSemantics: true,
+                      child: DepthButton(
+                        label: switchLabel,
+                        minHeight: 56,
+                        onTap: () {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          _stop();
+                          setState(() => _typing = !_typing);
+                        },
+                        fill: InkColors.surface(context),
+                        lip: InkColors.line(context),
+                        border: InkColors.line(context),
+                        child: Center(
+                          child: Icon(
+                            _typing
+                                ? Icons.view_module_rounded
+                                : Icons.keyboard_alt_outlined,
+                            size: 34,
+                            color: InkColors.blue,
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  child: ActionButton(
+                    label: 'Check',
+                    color: _legendary ? InkColors.yellow : null,
+                    onPressed: !_recording && wordsOf(_response).isNotEmpty
+                        ? _submit
+                        : null,
+                  ),
                 ),
-                const SizedBox(width: 16),
               ],
-              Expanded(
-                child: ActionButton(
-                  label: 'Check',
-                  color: _legendary ? InkColors.yellow : null,
-                  onPressed: !_recording && wordsOf(_response).isNotEmpty
-                      ? _submit
-                      : null,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

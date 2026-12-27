@@ -1,24 +1,32 @@
 part of 'lesson_screen.dart';
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.child});
+  const _Bubble({required this.child, required this.pointDown});
 
   final Widget child;
+  final bool pointDown;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _BubbleOutline(InkColors.line(context)),
+    painter: _BubbleOutline(InkColors.line(context), pointDown),
     child: Padding(padding: const EdgeInsets.all(2), child: child),
   );
 }
 
 class _BubbleOutline extends CustomPainter {
-  const _BubbleOutline(this.color);
+  const _BubbleOutline(this.color, this.pointDown);
 
   final Color color;
+  final bool pointDown;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (pointDown) {
+      canvas.save();
+      canvas.translate(0, size.height);
+      canvas.rotate(-math.pi / 2);
+      size = size.flipped;
+    }
     final w = size.width;
     final h = size.height;
     const r = 16.0;
@@ -45,10 +53,84 @@ class _BubbleOutline extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
     );
+    if (pointDown) canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_BubbleOutline oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(_BubbleOutline oldDelegate) =>
+      color != oldDelegate.color || pointDown != oldDelegate.pointDown;
+}
+
+class _Recorder extends StatelessWidget {
+  const _Recorder({required this.recording, required this.onTap});
+
+  final bool recording;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final fill = recording ? colors.error : colors.secondary;
+    return TextButton(
+      onPressed: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            recording ? 'STOP' : 'TAP TO SPEAK',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: 78,
+            height: 74,
+            margin: const EdgeInsets.only(bottom: 4),
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Color.alphaBlend(const Color(0x30000000), fill),
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(
+              recording ? Icons.stop_rounded : Icons.mic_rounded,
+              size: 42,
+              color: recording ? colors.onError : colors.onSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpokenAnswer extends StatelessWidget {
+  const _SpokenAnswer({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 84),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      border: Border.all(color: InkColors.green, width: 2),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.check_rounded, size: 32),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PhraseText extends StatelessWidget {
@@ -231,28 +313,41 @@ class _WordBank extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final ValueChanged<int> onRemove;
 
+  static const _height = 49.0;
+  static const _tile = BoxConstraints(minHeight: _height);
+  static const _gap = 8.0;
+  static const _pitch = _height + _gap;
+
   @override
   Widget build(BuildContext context) {
     final line = InkColors.line(context);
+    // Enlarged tiles can span multiple lines. Keep one baseline below the
+    // whole response instead of drawing rules through variable-height rows.
+    final large = MediaQuery.textScalerOf(context).scale(18) > 24;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CustomPaint(
-          painter: _Rules(line),
+          painter: _Rules(line, pitch: large ? null : _pitch),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: locked ? 56 : 168),
+            constraints: BoxConstraints(
+              minHeight: locked || large ? _pitch : 3 * _pitch,
+            ),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: _gap),
               child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: _gap,
+                runSpacing: _gap,
                 children: [
                   for (final i in selected)
-                    WordTile(
+                    ConstrainedBox(
                       key: ValueKey('answer-$i'),
-                      label: words[i],
-                      selected: locked,
-                      onTap: locked ? null : () => onRemove(i),
+                      constraints: _tile,
+                      child: WordTile(
+                        label: words[i],
+                        selected: locked,
+                        onTap: locked ? null : () => onRemove(i),
+                      ),
                     ),
                 ],
               ),
@@ -263,12 +358,13 @@ class _WordBank extends StatelessWidget {
           const SizedBox(height: 20),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: _gap,
+            runSpacing: _gap,
             children: [
               for (final (i, word) in words.indexed)
-                DecoratedBox(
+                Container(
                   key: ValueKey('tile-$i'),
+                  constraints: _tile,
                   decoration: BoxDecoration(
                     color: line,
                     borderRadius: BorderRadius.circular(12),
@@ -290,20 +386,22 @@ class _WordBank extends StatelessWidget {
 }
 
 class _Rules extends CustomPainter {
-  const _Rules(this.color);
+  const _Rules(this.color, {required this.pitch});
 
   final Color color;
+  final double? pitch;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..strokeWidth = 2;
-    for (var y = 55.0; y <= size.height; y += 56) {
+    for (var y = size.height - 1; y > 0; y -= pitch ?? size.height) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
   }
 
   @override
-  bool shouldRepaint(_Rules oldDelegate) => color != oldDelegate.color;
+  bool shouldRepaint(_Rules oldDelegate) =>
+      color != oldDelegate.color || pitch != oldDelegate.pitch;
 }

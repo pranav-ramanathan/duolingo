@@ -181,6 +181,7 @@ class _ExitSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
+    minimum: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
