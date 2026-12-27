@@ -19,7 +19,25 @@ String _plain(String word) => word
     .replaceAll('ú', 'u')
     .replaceAll('ü', 'u');
 
-String _normalize(String text) => wordsOf(text)
+// "No, como carne" answers no, then says I eat meat. "No como carne"
+// negates the verb. Leave punctuation optional in replies like "No, gracias".
+final _pauseAfterNo = RegExp(
+  r'\s*[,.;:!?¡¿…—–][^\p{L}\p{N}]*(?=\p{L})(?!(?:gracias|sin|por|pero)\b)',
+  unicode: true,
+  caseSensitive: false,
+);
+
+String _normalize(String text, {bool markNegation = false}) => _word
+    .allMatches(text)
+    .map((match) {
+      final word = match[0]!;
+      if (markNegation &&
+          word.toLowerCase() == 'no' &&
+          _pauseAfterNo.matchAsPrefix(text, match.end) != null) {
+        return 'no,';
+      }
+      return word;
+    })
     .join(' ')
     .toLowerCase()
     .replaceAll('a\u0301', 'á')
@@ -181,10 +199,14 @@ class Answer {
 
   late final _typed = wordsOf(submitted);
   late final _target = wordsOf(expected);
-  late final _changes = _align(
-    _typed.map(correct ? _normalize : answerKey).toList(),
-    _target.map(correct ? _normalize : answerKey).toList(),
-  );
+  late final _changes = _align(_keys(submitted), _keys(expected));
+
+  List<String> _keys(String text) {
+    final normalized = _normalize(text, markNegation: spanish);
+    if (normalized.isEmpty) return const [];
+    return (correct ? normalized : _plain(normalized).replaceAll("'", ''))
+        .split(' ');
+  }
 
   late final Set<int> changedWords = {
     for (final change in _changes)
@@ -208,21 +230,22 @@ class Answer {
     Iterable<String> alternatives = const [],
     bool spanish = true,
   }) {
-    final typed = _normalize(submitted);
+    String normalize(String text) => _normalize(text, markNegation: spanish);
+    final typed = normalize(submitted);
     final plain = _plain(typed);
     final input = typed.split(' ');
     final spellings = [expected, ...alternatives];
     Answer? regional;
     Answer? close;
     for (final spelling in spellings) {
-      final standard = _normalize(spelling);
+      final standard = normalize(spelling);
       if (standard.isEmpty) continue;
       if (typed == standard) {
         return Answer._(submitted, spelling, true, null, spanish: spanish);
       }
       if (regional != null) continue;
       final model = spanish ? _regionalSpelling(spelling, input) : spelling;
-      final normalized = model == spelling ? standard : _normalize(model);
+      final normalized = model == spelling ? standard : normalize(model);
       if (typed == normalized) {
         regional = Answer._(submitted, model, true, null);
         continue;
@@ -262,6 +285,11 @@ class Answer {
     if (!spanish) return correction;
     final right = answerKey(word);
     final wrong = answerKey(actual);
+    if (right == 'no' && wrong == 'no') {
+      return _keys(expected)[change.target] == 'no,'
+          ? 'Pause after “no” here. It is a separate reply.'
+          : 'Keep “no” with the verb to make the sentence negative.';
+    }
     if (right.replaceAll('ñ', 'n') == wrong.replaceAll('ñ', 'n')) {
       return '$correction Spanish “ñ” is a separate letter. It sounds like the “ny” in “canyon”.';
     }
