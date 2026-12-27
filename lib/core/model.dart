@@ -255,6 +255,12 @@ class LearningState extends ChangeNotifier {
     await _commit();
   }
 
+  Future<void> completeFreeTalk(int turns) async {
+    if (!_canEdit || course.code != 'es' || turns < 1) return;
+    _record(_today, min(10, turns * 2));
+    await _commit();
+  }
+
   Future<void> completeRoleplay(
     String id, {
     int xp = 10,
