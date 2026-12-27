@@ -59,10 +59,45 @@ Widget buildBars() => AnnotatedRegion<SystemUiOverlayStyle>(
         "scripts/check-app",
         """#!/usr/bin/env bash
 set -euo pipefail
+python3 -B verification/lint_invariants.py
+flutter pub get --enforce-lockfile
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --no-pub
+flutter test --no-pub --concurrency=2
 """,
     )
+    _write(
+        root,
+        "scripts/verify",
+        """#!/usr/bin/env python3
+run("node", "tools/verify/vendor.mjs")
+run(sys.executable, "verification/lint_invariants.py")
+run(sys.executable, "-m", "unittest", "verification/test_lint_invariants.py", "-v")
+""",
+    )
+    _write(
+        root,
+        ".github/workflows/verify.yml",
+        "jobs:\n  host:\n    steps:\n      - run: ./scripts/verify\n",
+    )
+    _write(
+        root,
+        ".github/workflows/android.yml",
+        "jobs:\n  app:\n    steps:\n      - run: ./scripts/check-app\n",
+    )
+    _write(
+        root,
+        "pubspec.yaml",
+        """
+name: senda
+flutter:
+  assets:
+    - assets/course/es.json
+    - assets/licenses/
+""".lstrip(),
+    )
+    _write(root, "assets/course/es.json", "{}\n")
+    _write(root, "assets/licenses/fluento.txt", "MIT\n")
     _write(
         root,
         "analysis_options.yaml",
@@ -252,10 +287,98 @@ const bool perfEnabled =
         )
         _write(
             self.root,
+            "lib/perf_env_default_false.dart",
+            "const bool perfEnabled = bool.fromEnvironment('SENDA_PERF', defaultValue: false);\n",
+        )
+        _write(
+            self.root,
             "lib/perf/src/recorder.dart",
             "const String perfTag = 'SENDA_PERF';\n",
         )
         self.assertEqual(lint.check_release_and_lint_guards(self.root), [])
+
+    def test_release_and_lint_guards_reject_default_true(self) -> None:
+        _write(
+            self.root,
+            "lib/perf_bad_default.dart",
+            "const bool perfEnabled = bool.fromEnvironment('SENDA_PERF', defaultValue: true);\n",
+        )
+        violations = lint.check_release_and_lint_guards(self.root)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("default to true", violations[0])
+
+    def test_widget_test_assets_flags_library_asset_outside_setup_all(self) -> None:
+        _write(
+            self.root,
+            "test/bad_lib_test.dart",
+            """
+void main() {
+  testWidgets('loads library', (tester) async {
+    await rootBundle.loadString('assets/library/es.json');
+  });
+}
+""".lstrip(),
+        )
+        violations = lint.check_widget_test_assets(self.root)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("test/bad_lib_test.dart:3:", violations[0])
+
+    def test_ci_scripts_and_workflows_catch_dropped_gates(self) -> None:
+        _write(
+            self.root,
+            "scripts/check-app",
+            "#!/usr/bin/env bash\ndart format --output=none --set-exit-if-changed lib test\n",
+        )
+        _write(self.root, "scripts/verify", "#!/usr/bin/env python3\npass\n")
+        _write(self.root, ".github/workflows/verify.yml", "jobs: {}\n")
+        violations = lint.check_ci_scripts_and_workflows(self.root)
+        self.assertTrue(any("flutter analyze --no-pub" in v for v in violations))
+        self.assertTrue(any("flutter test --no-pub" in v for v in violations))
+        self.assertTrue(any("scripts/verify" in v and "test_lint_invariants.py" in v for v in violations))
+        self.assertTrue(any("verify.yml" in v for v in violations))
+
+    def test_pubspec_assets_rejects_missing_file_and_empty_dir(self) -> None:
+        _write(
+            self.root,
+            "pubspec.yaml",
+            """
+name: senda
+flutter:
+  assets:
+    - assets/course/missing.json
+    - assets/empty_dir/
+""".lstrip(),
+        )
+        (self.root / "assets/empty_dir").mkdir(parents=True, exist_ok=True)
+        violations = lint.check_pubspec_assets(self.root)
+        self.assertEqual(len(violations), 2)
+        self.assertTrue(any("assets/course/missing.json" in v for v in violations))
+        self.assertTrue(any("assets/empty_dir/" in v for v in violations))
+
+    def test_offline_network_apis_rejects_http_client_and_allows_comments(self) -> None:
+        _write(
+            self.root,
+            "lib/net_comment.dart",
+            "// Never use HttpClient or Socket.connect\nfinal ok = 1;\n",
+        )
+        self.assertEqual(lint.check_offline_network_apis(self.root), [])
+
+        _write(
+            self.root,
+            "lib/net_bad.dart",
+            "import 'dart:io';\nfinal c = HttpClient();\nfinal s = Socket.connect('x', 80);\n",
+        )
+        violations = lint.check_offline_network_apis(self.root)
+        self.assertEqual(len(violations), 2)
+        self.assertTrue(any("HttpClient" in v for v in violations))
+        self.assertTrue(any("Socket" in v for v in violations))
+
+    def test_conflict_markers_rejects_unresolved_merge(self) -> None:
+        conflict = ("<" * 7) + " HEAD\nfinal a = 1;\n" + ("=" * 7) + "\nfinal a = 2;\n" + (">" * 7) + " main\n"
+        _write(self.root, "lib/conflicted.dart", conflict)
+        violations = lint.check_conflict_markers(self.root)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("lib/conflicted.dart:1:", violations[0])
 
     def test_cli_exits_nonzero_on_failure_and_zero_on_pass(self) -> None:
         cli = Path(__file__).with_name("lint_invariants.py")
