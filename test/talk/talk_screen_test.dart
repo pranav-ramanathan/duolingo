@@ -115,6 +115,28 @@ void main() {
     await font.load();
   });
 
+  testWidgets('Free Talk badge follows Nano readiness and fallback', (
+    tester,
+  ) async {
+    const channel = MethodChannel('dev.pranavr.senda/on_device_llm');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'isAvailable') return true;
+      return 'invalid';
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    SharedPreferences.setMockInitialValues({});
+    final state = await LearningState.load(bundle: CourseBundle());
+    await showTalk(tester, learner: state);
+    await tap(tester, find.text('Free Talk'));
+    await tap(tester, find.text('Café & Food'));
+    expect(find.text('On-device AI'), findsOneWidget);
+    await send(tester, 'Un café.');
+    expect(find.text('Offline Tutor'), findsOneWidget);
+    expect(find.text('Un café.'), findsOneWidget);
+  });
+
   testWidgets('Free Talk edits hints, toggles notes and saves only XP', (
     tester,
   ) async {

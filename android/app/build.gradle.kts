@@ -31,7 +31,11 @@ tasks.matching { it.name == "preReleaseBuild" || it.name == "validateSigningRele
     dependsOn(checkReleaseSigning)
 }
 
+val nanoEnabled = providers.gradleProperty("sendaNano").orNull == "true"
+
 android {
+    sourceSets["main"].java.srcDir(if (nanoEnabled) "src/nano/kotlin" else "src/offline/kotlin")
+    if (nanoEnabled) sourceSets["release"].manifest.srcFile("src/nano/AndroidManifest.xml")
     namespace = "dev.pranavr.senda"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -47,7 +51,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.pranavr.senda"
-        minSdk = flutter.minSdkVersion
+        minSdk = if (nanoEnabled) 26 else flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -86,6 +90,7 @@ flutter {
 }
 
 dependencies {
+    if (nanoEnabled) implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("com.alphacephei:vosk-android:0.3.75@aar")
     implementation("net.java.dev.jna:jna:5.18.1@aar")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")

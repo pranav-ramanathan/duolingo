@@ -47,6 +47,29 @@ recognition prefers the on-device service and can use the bundled
 [offline recognizer](offline-speech.md). The first Android build downloads
 its verified model unless the build cache is already populated.
 
+## Free Talk with Gemini Nano
+
+The standard APK keeps API 24 support and uses Offline Tutor. To build for
+a Galaxy S24 or another AICore device, enable the ML Kit Prompt SDK
+(API 26 minimum) for that build. The first such build needs Google Maven
+access to populate the Gradle cache.
+
+```sh
+ORG_GRADLE_PROJECT_sendaNano=true scripts/android-build debug
+ORG_GRADLE_PROJECT_sendaNano=true scripts/android-build release
+```
+
+The release command uses the signing setup below. The Nano release manifest
+removes the internet permission declared by DataTransport. To inspect the
+packaged permissions, run `aapt dump permissions build/app/outputs/flutter-apk/app-release.apk`.
+
+Free Talk checks model readiness once per session. Only an already available
+model enables **On-device AI**. Senda never requests a model download.
+The prompt includes the topic, level, opening, up to four recent exchanges
+and the current message. If the model is unavailable, times out or returns
+an invalid response, **Offline Tutor** handles that turn and the rest of
+the session. Reopen Free Talk to check again.
+
 ## Release
 
 For an update to an existing distribution, restore the original signing
