@@ -7,6 +7,7 @@ import 'package:senda/art/fox.dart';
 import 'package:senda/art/icons.dart';
 import 'package:senda/audio/speech.dart';
 import 'package:senda/core/model.dart';
+import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 
@@ -138,7 +139,9 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _check(String text) {
     if (_phase != _Phase.learning || _session.answer != null) return;
+    final trace = Perf.start(PerfOp.lessonCheck);
     setState(() => _session.check(text));
+    trace?.finish();
     if (_session.answer?.correct == true) {
       unawaited(HapticFeedback.lightImpact());
     } else {
@@ -148,7 +151,9 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Future<void> _next() async {
     if (_phase != _Phase.learning || _session.answer == null) return;
+    final trace = Perf.start(PerfOp.lessonNext);
     setState(_session.advance);
+    trace?.finish();
     if (!_session.finished) return;
 
     // Lock the final transition synchronously, before storage or another tap.
@@ -156,23 +161,30 @@ class _LessonScreenState extends State<LessonScreen> {
     _clock?.cancel();
     final state = widget.state;
     final before = state.xp;
-    await state.complete(
-      _lesson,
-      correct: _session.correct,
-      missed: _session.missed,
-      xp: switch (widget.mode) {
-        LessonMode.legendary => 40,
-        LessonMode.normal => 15,
-        LessonMode.timed when !_untimed => 20,
-        _ => 10,
-      },
-      legendary: widget.mode == LessonMode.legendary,
-    );
-    if (!mounted) return;
-    setState(() {
-      _earned = state.xp - before;
-      _phase = _Phase.complete;
-    });
+    final completion = Perf.start(PerfOp.lessonComplete);
+    try {
+      await state.complete(
+        _lesson,
+        correct: _session.correct,
+        missed: _session.missed,
+        xp: switch (widget.mode) {
+          LessonMode.legendary => 40,
+          LessonMode.normal => 15,
+          LessonMode.timed when !_untimed => 20,
+          _ => 10,
+        },
+        legendary: widget.mode == LessonMode.legendary,
+      );
+      if (!mounted) return;
+      setState(() {
+        _earned = state.xp - before;
+        _phase = _Phase.complete;
+      });
+    } finally {
+      completion?.finish(
+        success: mounted && _phase == _Phase.complete && !state.saveFailed,
+      );
+    }
   }
 
   @override

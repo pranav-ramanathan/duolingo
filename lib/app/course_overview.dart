@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../art/icons.dart';
 import '../core/model.dart';
 import '../lesson/lesson_screen.dart';
+import '../perf/perf.dart';
 import '../placement/placement_flow.dart';
 import '../ui/kit.dart';
 
@@ -24,7 +25,8 @@ Future<void> showCourseOverview(
 
   final lesson = state.currentLesson;
   final review = state.completed.contains(lesson.id);
-  await Navigator.of(context).push<void>(
+  final trace = Perf.start(PerfOp.lessonOpen);
+  final route = Navigator.of(context).push<void>(
     MaterialPageRoute(
       builder: (_) => LessonScreen(
         state: state,
@@ -33,6 +35,8 @@ Future<void> showCourseOverview(
       ),
     ),
   );
+  trace?.finish();
+  await route;
 }
 
 class _SpanishOverview extends StatelessWidget {

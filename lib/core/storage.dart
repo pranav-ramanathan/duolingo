@@ -1,10 +1,15 @@
 part of 'model.dart';
 
 Future<Course> _loadCourse(AssetBundle bundle) async {
-  final source = await bundle.loadString('assets/course/es.json');
-  final course = Course.fromJson(_object(jsonDecode(source)));
-  if (course.code != 'es') throw const FormatException('Expected Spanish.');
-  return course;
+  final source = await Perf.read(
+    PerfOp.courseRead,
+    () => bundle.loadString('assets/course/es.json'),
+  );
+  return Perf.sync(PerfOp.courseParse, () {
+    final course = Course.fromJson(_object(jsonDecode(source)));
+    if (course.code != 'es') throw const FormatException('Expected Spanish.');
+    return course;
+  });
 }
 
 Map<String, dynamic> _object(Object? value) {
@@ -54,15 +59,31 @@ Future<LearningState> _loadProfile(
   DateTime Function() now,
   Future<SharedPreferences> Function() openPreferences,
 ) async {
+  final trace = Perf.start(PerfOp.storageRead);
   final SharedPreferences prefs;
   try {
-    prefs = await openPreferences();
+    prefs = await Perf.read(PerfOp.storageOpen, openPreferences);
   } on Exception {
+    trace?.finish(success: false);
     // Keep the session playable. Do not overwrite a profile we could not read.
     return LearningState.inMemory(courses: [course], now: now)
       .._saveFailed = true;
   }
 
+  final state = Perf.sync(
+    PerfOp.storageRestore,
+    () => _latestProfile(course, now, prefs),
+  );
+  trace?.finish();
+  await state.refreshDay();
+  return state;
+}
+
+LearningState _latestProfile(
+  Course course,
+  DateTime Function() now,
+  SharedPreferences prefs,
+) {
   final learners = _Learners(prefs);
   LearningState? active;
   for (var id = 0; id < LearningState.maxLearners; id++) {
@@ -93,10 +114,8 @@ Future<LearningState> _loadProfile(
       active = latest;
     }
   }
-  final state = learners.active =
+  return learners.active =
       active ?? LearningState._(course, now, learners, 0);
-  await state.refreshDay();
-  return state;
 }
 
 void _restore(LearningState state, Map<String, dynamic> json) {
@@ -143,24 +162,28 @@ void _restore(LearningState state, Map<String, dynamic> json) {
   state._progress.restore(_object(courses['es']));
 }
 
-Future<void> _persist(LearningState state) async {
+Future<void> _persist(LearningState state, [PerfTrace? save]) async {
   final revision = state._revision + 1;
   final name = state.name;
-  final data = jsonEncode({
-    'revision': revision,
-    'learner': state.learnerId,
-    'activation': state._activation,
-    'name': name,
-    'goal': state.goal,
-    'gems': state.gems,
-    'sound': state.sound,
-    'dark': state.dark,
-    'onboarded': state.onboarded,
-    'freezes': state._freezePurchases,
-    'repairedDays': state._repairs.values.toList(),
-    'days': state._days.map((key, day) => MapEntry('$key', day)),
-    'courses': {state.course.code: state._progress},
-  });
+  final trace = Perf.start(PerfOp.storageWrite);
+  final data = Perf.sync(
+    PerfOp.storageEncode,
+    () => jsonEncode({
+      'revision': revision,
+      'learner': state.learnerId,
+      'activation': state._activation,
+      'name': name,
+      'goal': state.goal,
+      'gems': state.gems,
+      'sound': state.sound,
+      'dark': state.dark,
+      'onboarded': state.onboarded,
+      'freezes': state._freezePurchases,
+      'repairedDays': state._repairs.values.toList(),
+      'days': state._days.map((key, day) => MapEntry('$key', day)),
+      'courses': {state.course.code: state._progress},
+    }),
+  );
   final prefs = state._learners.preferences;
   final slot = _slot(state.learnerId, revision);
   var saved = prefs == null;
@@ -174,9 +197,11 @@ Future<void> _persist(LearningState state) async {
     }
     if (saved) writes.remove(slot);
   }
+  trace?.finish(success: saved);
   if (saved) {
     state._revision = revision;
     state._learners.saved[state.learnerId] = (name: name, data: data);
   }
   state._setSaveFailed(!saved);
+  save?.finish(success: saved);
 }

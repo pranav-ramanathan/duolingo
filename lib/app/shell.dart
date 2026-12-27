@@ -4,6 +4,7 @@ import '../art/icons.dart';
 import '../core/model.dart';
 import '../goals/goals_screen.dart';
 import '../learn/learn_screen.dart';
+import '../perf/perf.dart';
 import '../practice/practice_screen.dart';
 import '../profile/profile_screen.dart';
 import '../talk/talk_screen.dart';
@@ -56,17 +57,45 @@ class _SendaShellState extends State<SendaShell> with RestorationMixin {
 
   void _open(_Tab tab) {
     if (tab == _current.value) return;
+    final trace = Perf.enabled
+        ? Perf.start(switch (tab) {
+            _Tab.learn => PerfOp.learn,
+            _Tab.quests => PerfOp.quests,
+            _Tab.league => PerfOp.league,
+            _Tab.talk => PerfOp.talk,
+            _Tab.practice => PerfOp.practice,
+            _Tab.profile => PerfOp.profile,
+          })
+        : null;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() {
       _visited.add(tab);
       _current.value = tab;
     });
+    trace?.finish();
   }
 
   @override
   Widget build(BuildContext context) {
     final current = _current.value;
+    final stack = IndexedStack(
+      index: current.index,
+      sizing: StackFit.expand,
+      children: [
+        for (final tab in _Tab.values)
+          if (!_visited.contains(tab))
+            const SizedBox.shrink()
+          else
+            TickerMode(
+              enabled: tab == current,
+              child: ExcludeFocus(
+                excluding: tab != current,
+                child: tab.screen(state: widget.state),
+              ),
+            ),
+      ],
+    );
     return PopScope<Object?>(
       canPop: current == _Tab.learn,
       onPopInvokedWithResult: (didPop, _) {
@@ -75,23 +104,12 @@ class _SendaShellState extends State<SendaShell> with RestorationMixin {
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: IndexedStack(
-            index: current.index,
-            sizing: StackFit.expand,
-            children: [
-              for (final tab in _Tab.values)
-                if (!_visited.contains(tab))
-                  const SizedBox.shrink()
-                else
-                  TickerMode(
-                    enabled: tab == current,
-                    child: ExcludeFocus(
-                      excluding: tab != current,
-                      child: tab.screen(state: widget.state),
-                    ),
-                  ),
-            ],
-          ),
+          child: Perf.enabled
+              ? NotificationListener<ScrollNotification>(
+                  onNotification: Perf.onScroll,
+                  child: stack,
+                )
+              : stack,
         ),
         bottomNavigationBar: _TabBar(current: current, onSelect: _open),
       ),

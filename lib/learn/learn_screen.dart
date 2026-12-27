@@ -8,6 +8,7 @@ import 'package:senda/art/icons.dart';
 import 'package:senda/audio/speech.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/lesson/lesson_screen.dart';
+import 'package:senda/perf/perf.dart';
 import 'package:senda/placement/placement_flow.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
@@ -236,12 +237,15 @@ class _CoursePathState extends State<_CoursePath> {
 
   Future<void> _start(Lesson lesson, LessonMode mode) async {
     if (!mounted || !widget.state.isUnlocked(lesson)) return;
-    await Navigator.of(context).push<void>(
+    final trace = Perf.start(PerfOp.lessonOpen);
+    final route = Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) =>
             LessonScreen(state: widget.state, lesson: lesson, mode: mode),
       ),
     );
+    trace?.finish();
+    await route;
   }
 
   @override
