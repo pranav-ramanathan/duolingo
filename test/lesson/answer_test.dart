@@ -135,6 +135,45 @@ void main() {
     expect(Answer.grade('水', 'お茶').correct, isFalse);
   });
 
+  test('a separate “no” does not negate the next statement', () {
+    for (final input in [
+      'No, como carne.',
+      '¡NO! Como carne.',
+      'No. Como carne.',
+      'No… como carne.',
+    ]) {
+      final answer = Answer.grade(input, 'No como carne.');
+      expect(answer.correct, isFalse, reason: input);
+      expect(answer.changedWords, {0});
+      expect(answer.correction, (start: 0, end: 2));
+      expect(answer.explanation, contains('negative'));
+    }
+    final reply = Answer.grade(
+      'No está debajo de la mesa.',
+      'No, está debajo de la mesa.',
+    );
+    expect(reply.correct, isFalse);
+    expect(reply.explanation, contains('separate'));
+    final later = Answer.grade(
+      'Te veo, pero no, te oigo.',
+      'Te veo, pero no te oigo.',
+    );
+    expect(later.correct, isFalse);
+    expect(later.changedWords, {3});
+  });
+
+  test('keeps ordinary punctuation optional around negation', () {
+    for (final (typed, expected) in [
+      ('¡No como carne!', 'No como carne.'),
+      ('Perdona no entiendo', 'Perdona, no entiendo.'),
+      ('No gracias', 'No, gracias.'),
+      ('No sin azúcar', 'No, sin azúcar.'),
+      ('¡No!', 'No'),
+    ]) {
+      expect(Answer.grade(typed, expected).correct, isTrue, reason: typed);
+    }
+  });
+
   test('preserves the shared English article and trailing please', () {
     final answer = Answer.grade(
       'A slice of toast, please.',
