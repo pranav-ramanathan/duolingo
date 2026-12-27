@@ -27,7 +27,7 @@ class _UnitLayout {
   ];
 
   Color get color => _colors[index % _colors.length];
-  static const perSection = 12;
+  static const perSection = Course.unitsPerSection;
   int get section => index ~/ perSection + 1;
   int get number => index % perSection + 1;
   int get chest => unit.lessons.length;
@@ -50,6 +50,7 @@ class _PathUnit extends StatelessWidget {
     required this.path,
     required this.nextTitle,
     required this.onStart,
+    required this.onCheckpoint,
     required this.onCurrent,
     required this.onGuide,
     required this.onPreview,
@@ -60,6 +61,7 @@ class _PathUnit extends StatelessWidget {
   final _CoursePath path;
   final String? nextTitle;
   final void Function(Lesson, LessonMode) onStart;
+  final VoidCallback onCheckpoint;
   final VoidCallback onCurrent;
   final VoidCallback onGuide;
   final ValueChanged<_Preview> onPreview;
@@ -125,6 +127,15 @@ class _PathUnit extends StatelessWidget {
       final message = remaining == 1
           ? 'Finish “${path.current.title}” to unlock this lesson.'
           : 'Complete $remaining more lessons, starting with “${path.current.title}”.';
+      if (layout.index > path.state.currentUnit) {
+        return _Preview(
+          anchor: anchor,
+          title: lesson.title,
+          detail: '$message Or pass a checkpoint to start this unit.',
+          primary: 'Take checkpoint',
+          onPrimary: onCheckpoint,
+        );
+      }
       return _locked(anchor, lesson.title, message);
     }
     final done = path.completed.contains(lesson.id);
@@ -294,6 +305,8 @@ class _PathUnit extends StatelessWidget {
     final gold = !trophy && path.legendary.contains(lesson!.id);
     final locked = trophy ? !finished : !path.state.isUnlocked(lesson!);
     final current = row == layout.current;
+    final available =
+        !trophy && !locked && !current && !path.completed.contains(lesson!.id);
     final label = trophy
         ? 'Unit ${layout.number} trophy'
         : 'Lesson ${row + 1}, ${lesson!.title}';
@@ -303,6 +316,8 @@ class _PathUnit extends StatelessWidget {
         ? 'Current lesson'
         : gold
         ? 'Legendary'
+        : available
+        ? 'Available'
         : 'Completed';
     final node = LessonNode(
       color: gold || (trophy && finished) ? InkColors.yellow : layout.color,
@@ -313,12 +328,9 @@ class _PathUnit extends StatelessWidget {
       child: CustomPaint(
         painter: current ? const _CurrentGleam() : null,
         child: Center(
-          child: _NodeIcon(
-            row: row,
-            locked: locked,
-            gold: gold,
-            trophy: trophy,
-          ),
+          child: available
+              ? const Icon(Icons.play_arrow_rounded)
+              : _NodeIcon(row: row, locked: locked, gold: gold, trophy: trophy),
         ),
       ),
     );

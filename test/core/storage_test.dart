@@ -82,39 +82,44 @@ void main() {
     },
   );
 
-  test('six learners include the original and keep distinct names', () async {
-    var current = await open();
-    expect(await current.addLearner(' '), isFalse);
-    expect(await current.addLearner(' learner '), isFalse);
-    const names = ['Learner', 'Mar', 'Roy', 'Sal', 'Zoe', 'Kim'];
-    await current.completeRoleplay('Coffee to go');
-    for (final (index, name) in names.indexed.skip(1)) {
-      expect(await current.addLearner(name), isTrue);
-      current = current.activeLearner;
+  test(
+    'six learners retain separate names, placement and library progress',
+    () async {
+      var current = await open();
+      expect(await current.addLearner(' '), isFalse);
+      expect(await current.addLearner(' learner '), isFalse);
+      const names = ['Learner', 'Mar', 'Roy', 'Sal', 'Zoe', 'Kim'];
       await current.completeRoleplay('Coffee to go');
-      await current.completeRoleplay('library/story-0$index');
-      await current.completeRoleplay('library/radio-0$index');
-      await finish(current, xp: index);
-    }
-    expect(await current.addLearner('Sam'), isFalse);
-    expect(await current.switchLearner(6), isFalse);
-    await current.configure(name: ' MAR ');
-    final restored = await open();
-    expect(restored.name, 'Kim');
-    expect(restored.learners.values, names);
-    for (final (id, name) in names.indexed) {
-      expect(await restored.activeLearner.switchLearner(id), isTrue);
-      final selected = restored.activeLearner;
-      expect(selected.name, name);
-      expect(selected.completedRoleplays, {
-        'Coffee to go',
-        if (id > 0) 'library/story-0$id',
-        if (id > 0) 'library/radio-0$id',
-      });
-      await selected.completeRoleplay('Coffee to go');
-      expect(selected.xp, id == 0 ? 10 : 30 + id);
-    }
-  });
+      for (final (index, name) in names.indexed.skip(1)) {
+        expect(await current.addLearner(name), isTrue);
+        current = current.activeLearner;
+        await current.configure(startingUnit: index);
+        await current.completeRoleplay('Coffee to go');
+        await current.completeRoleplay('library/story-0$index');
+        await current.completeRoleplay('library/radio-0$index');
+        await finish(current, xp: index);
+      }
+      expect(await current.addLearner('Sam'), isFalse);
+      expect(await current.switchLearner(6), isFalse);
+      await current.configure(name: ' MAR ');
+      final restored = await open();
+      expect(restored.name, 'Kim');
+      expect(restored.learners.values, names);
+      for (final (id, name) in names.indexed) {
+        expect(await restored.activeLearner.switchLearner(id), isTrue);
+        final selected = restored.activeLearner;
+        expect(selected.name, name);
+        expect(selected.currentUnit, id);
+        expect(selected.completedRoleplays, {
+          'Coffee to go',
+          if (id > 0) 'library/story-0$id',
+          if (id > 0) 'library/radio-0$id',
+        });
+        await selected.completeRoleplay('Coffee to go');
+        expect(selected.xp, id == 0 ? 10 : 30 + id);
+      }
+    },
+  );
 
   test('a pending streak repair belongs to its active learner', () async {
     final ana = await open();

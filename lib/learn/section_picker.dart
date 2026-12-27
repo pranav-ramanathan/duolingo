@@ -4,11 +4,13 @@ class _SectionPicker extends StatelessWidget {
   const _SectionPicker({
     required this.units,
     required this.active,
+    required this.currentUnit,
     required this.completed,
   });
 
   final List<_UnitLayout> units;
   final _UnitLayout active;
+  final int currentUnit;
   final Set<String> completed;
 
   @override
@@ -66,7 +68,7 @@ class _SectionPicker extends StatelessWidget {
         .where((lesson) => completed.contains(lesson.id))
         .length;
     final done = count == unit.lessons.length;
-    final locked = !done && layout.current < 0;
+    final locked = !done && layout.index > currentUnit;
     final selected = active.index == layout.index;
     return ListTile(
       key: ValueKey('browse-${unit.id}'),

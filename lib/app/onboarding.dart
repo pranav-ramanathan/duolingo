@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../art/fox.dart';
 import '../art/icons.dart';
 import '../core/model.dart';
+import '../placement/placement_flow.dart';
 import '../profile/settings_screen.dart' show showLearners;
 import '../ui/kit.dart';
 
@@ -47,14 +48,24 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
     setState(() => _started.value = false);
   }
 
-  Future<void> _finish({bool quick = false}) async {
+  Future<void> _finish({bool quick = false, bool placement = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     FocusManager.instance.primaryFocus?.unfocus();
+    int? unit;
+    if (placement) {
+      unit = await showPlacement(context, widget.state);
+      if (!mounted) return;
+      if (unit == null) {
+        setState(() => _saving = false);
+        return;
+      }
+    }
     await widget.state.configure(
       goal: quick ? null : _goal.value,
       name: quick || _named ? null : _name.value.text.trim(),
       onboarded: true,
+      startingUnit: unit,
     );
   }
 
@@ -169,6 +180,12 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
           ActionButton(
             label: 'Start learning',
             onPressed: _saving ? null : _finish,
+          ),
+          const SizedBox(height: 12),
+          ActionButton(
+            label: 'Take a placement test',
+            outlined: true,
+            onPressed: _saving ? null : () => _finish(placement: true),
           ),
         ],
       ),
