@@ -6,10 +6,12 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
+    private var llm: LlmChannel? = null
     private var speech: SpeechChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        llm = LlmChannel(flutterEngine.dartExecutor.binaryMessenger)
         speech = SpeechChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
@@ -42,6 +44,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        llm?.dispose()
+        llm = null
         speech?.dispose()
         speech = null
         super.cleanUpFlutterEngine(flutterEngine)

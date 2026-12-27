@@ -5,17 +5,14 @@ import 'package:senda/app/system_bars.dart';
 import 'package:senda/audio/speech.dart';
 import 'package:senda/core/model.dart';
 
+import 'hybrid_tutor.dart';
 import 'open_ended_tutor.dart';
 
 class FreeTalkScreen extends StatefulWidget {
-  const FreeTalkScreen({
-    super.key,
-    required this.state,
-    this.backend = const OfflineSpanishTutorBackend(),
-  });
+  const FreeTalkScreen({super.key, required this.state, this.backend});
 
   final LearningState state;
-  final OpenEndedTutorBackend backend;
+  final OpenEndedTutorBackend? backend;
 
   @override
   State<FreeTalkScreen> createState() => _FreeTalkScreenState();
@@ -23,6 +20,7 @@ class FreeTalkScreen extends StatefulWidget {
 
 class _FreeTalkScreenState extends State<FreeTalkScreen>
     with WidgetsBindingObserver {
+  late final _backend = widget.backend ?? HybridOpenEndedTutorBackend();
   final _draft = TextEditingController();
   final _history = <TalkTurn>[];
   TalkTopic? _topic;
@@ -39,6 +37,13 @@ class _FreeTalkScreenState extends State<FreeTalkScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (_backend case HybridOpenEndedTutorBackend hybrid) {
+      unawaited(
+        hybrid.available.then((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+    }
   }
 
   @override
@@ -111,7 +116,7 @@ class _FreeTalkScreenState extends State<FreeTalkScreen>
       _busy = true;
     });
     try {
-      final reply = await widget.backend.respond(
+      final reply = await _backend.respond(
         history: List.unmodifiable(_history),
         topic: _topic!,
         level: _level,
@@ -230,6 +235,22 @@ class _FreeTalkScreenState extends State<FreeTalkScreen>
     final latest = _history.lastOrNull?.tutor;
     return Column(
       children: [
+        if (!recap)
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: theme.colorScheme.surfaceContainerHigh,
+              shape: const StadiumBorder(),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              child: Text(
+                _backend is HybridOpenEndedTutorBackend && _backend.onDevice
+                    ? 'On-device AI'
+                    : 'Offline Tutor',
+                style: theme.textTheme.labelSmall,
+              ),
+            ),
+          ),
         Expanded(
           child: ListView.builder(
             reverse: !recap,
