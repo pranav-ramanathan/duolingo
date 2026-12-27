@@ -26,7 +26,7 @@ class QuestsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _MonthHeader(activity),
+            RepaintBoundary(child: _MonthHeader(activity)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(

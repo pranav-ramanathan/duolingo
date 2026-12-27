@@ -137,19 +137,18 @@ class LibraryBundle extends CachingAssetBundle {
   int loads = 0;
 
   @override
-  Future<ByteData> load(String key) => rootBundle.load(key);
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async {
-    if (otherAssets[key] case final String asset) return asset;
-    if (key != 'assets/library/es.json') {
-      return super.loadString(key, cache: cache);
+  Future<ByteData> load(String key) async {
+    if (otherAssets[key] case final String asset) {
+      return ByteData.sublistView(utf8.encode(asset));
     }
+    if (key != 'assets/library/es.json') return rootBundle.load(key);
     loads++;
-    return source ??
+    final json =
+        source ??
         jsonEncode({
           'episodes': [story, radio, shortStory],
         });
+    return ByteData.sublistView(utf8.encode(json));
   }
 }
 

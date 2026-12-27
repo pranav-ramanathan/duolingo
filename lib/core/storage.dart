@@ -3,7 +3,7 @@ part of 'model.dart';
 Future<Course> _loadCourse(AssetBundle bundle) async {
   final source = await Perf.read(
     PerfOp.courseRead,
-    () => bundle.loadString('assets/course/es.json'),
+    () => readTextAsset(bundle, 'assets/course/es.json'),
   );
   return Perf.sync(PerfOp.courseParse, () {
     final course = Course.fromJson(_object(jsonDecode(source)));
@@ -54,18 +54,43 @@ Object? _readSlot(SharedPreferences prefs, String slot) {
   return write != null && cached == write.attempt ? write.before : cached;
 }
 
+Future<SharedPreferences?> _readPreferences(
+  Future<SharedPreferences> Function() openPreferences,
+  bool reload,
+) async {
+  try {
+    final prefs = await Perf.read(PerfOp.storageOpen, openPreferences);
+    if (reload) await prefs.reload();
+    return prefs;
+  } on Exception {
+    return null;
+  }
+}
+
 Future<LearningState> _loadProfile(
-  Course course,
+  Future<Course> courseLoad,
   DateTime Function() now,
   Future<SharedPreferences> Function() openPreferences, {
   bool reload = true,
 }) async {
   final trace = Perf.start(PerfOp.storageRead);
-  final SharedPreferences prefs;
+  late final Course course;
+  late final SharedPreferences? loadedPreferences;
   try {
-    prefs = await Perf.read(PerfOp.storageOpen, openPreferences);
-    if (reload) await prefs.reload();
-  } on Exception {
+    await Future.wait<void>([
+      courseLoad.then((value) {
+        course = value;
+      }),
+      _readPreferences(openPreferences, reload).then((value) {
+        loadedPreferences = value;
+      }),
+    ]);
+  } catch (_) {
+    trace?.finish(success: false);
+    rethrow;
+  }
+  final prefs = loadedPreferences;
+  if (prefs == null) {
     trace?.finish(success: false);
     // Keep the session playable. Do not overwrite a profile we could not read.
     return LearningState.inMemory(courses: [course], now: now)

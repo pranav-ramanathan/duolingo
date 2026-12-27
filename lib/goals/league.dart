@@ -15,106 +15,108 @@ class LeagueScreen extends StatelessWidget {
       final text = Theme.of(context).textTheme;
       return SingleChildScrollView(
         key: const PageStorageKey('league'),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        '${league.name} League',
-                        style: text.headlineMedium,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'View XP history',
-                    icon: const Icon(Icons.bar_chart_rounded, size: 26),
-                    color: InkColors.muted(context),
-                    onPressed: () => _showWeek(context, activity),
-                  ),
-                  IconButton(
-                    tooltip: 'How leagues work',
-                    icon: const Icon(Icons.help_outline_rounded, size: 26),
-                    color: InkColors.muted(context),
-                    onPressed: () => _rules(context, activity),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _Countdown(activity.nextMonday.difference(activity.now)),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Offline rivals',
-                      textAlign: TextAlign.end,
-                      style: text.titleSmall!.copyWith(
-                        color: InkColors.muted(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-              child: Row(
-                children: [
-                  for (final tier in League.values)
+        child: RepaintBoundary(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                child: Row(
+                  children: [
                     Expanded(
-                      flex: tier == league ? 3 : 2,
                       child: Semantics(
-                        button: true,
-                        selected: tier == league,
-                        label: '${tier.name} League, ${tier.minimum} XP',
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => _previewTier(context, activity, tier),
-                          child: Center(
-                            child: _Shield(
-                              tier,
-                              size: tier == league ? 78 : 50,
-                              locked: tier.index > league.index,
+                        header: true,
+                        child: Text(
+                          '${league.name} League',
+                          style: text.headlineMedium,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'View XP history',
+                      icon: const Icon(Icons.bar_chart_rounded, size: 26),
+                      color: InkColors.muted(context),
+                      onPressed: () => _showWeek(context, activity),
+                    ),
+                    IconButton(
+                      tooltip: 'How leagues work',
+                      icon: const Icon(Icons.help_outline_rounded, size: 26),
+                      color: InkColors.muted(context),
+                      onPressed: () => _rules(context, activity),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _Countdown(activity.nextMonday.difference(activity.now)),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Offline rivals',
+                        textAlign: TextAlign.end,
+                        style: text.titleSmall!.copyWith(
+                          color: InkColors.muted(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                child: Row(
+                  children: [
+                    for (final tier in League.values)
+                      Expanded(
+                        flex: tier == league ? 3 : 2,
+                        child: Semantics(
+                          button: true,
+                          selected: tier == league,
+                          label: '${tier.name} League, ${tier.minimum} XP',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => _previewTier(context, activity, tier),
+                            child: Center(
+                              child: _Shield(
+                                tier,
+                                size: tier == league ? 78 : 50,
+                                locked: tier.index > league.index,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Text(
-                league.next == null
-                    ? '${league.target} XP for a podium spot'
-                    : 'Top 3 advance with ${league.target}+ XP',
-                textAlign: TextAlign.center,
-                style: text.titleMedium,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Text(
+                  league.next == null
+                      ? '${league.target} XP for a podium spot'
+                      : 'Top 3 advance with ${league.target}+ XP',
+                  textAlign: TextAlign.center,
+                  style: text.titleMedium,
+                ),
               ),
-            ),
-            const Divider(),
-            for (final (index, row) in rows.indexed) ...[
-              if (index == 3) _Zone(atTop: league.next == null),
-              _RankingRow(
-                row: row,
-                rank: index + 1,
-                name:
-                    row.rival?.name ??
-                    (state.name == 'Learner' ? 'You' : '${state.name} · You'),
-                activity: activity,
-              ),
+              const Divider(),
+              for (final (index, row) in rows.indexed) ...[
+                if (index == 3) _Zone(atTop: league.next == null),
+                _RankingRow(
+                  row: row,
+                  rank: index + 1,
+                  name:
+                      row.rival?.name ??
+                      (state.name == 'Learner' ? 'You' : '${state.name} · You'),
+                  activity: activity,
+                ),
+              ],
+              const SizedBox(height: 16),
             ],
-            const SizedBox(height: 16),
-          ],
+          ),
         ),
       );
     },

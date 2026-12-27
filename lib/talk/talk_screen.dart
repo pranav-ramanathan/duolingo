@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/core/model.dart';
+import 'package:senda/core/text_asset.dart';
 import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
 
@@ -51,8 +52,7 @@ class _CatalogueState extends State<_Catalogue> {
     final code = widget.state.course.code;
     _scenes = Perf.read(
       PerfOp.talkRead,
-      () =>
-          _assets!.loadString('assets/conversations/$code.json', cache: false),
+      () => readTextAsset(_assets!, 'assets/conversations/$code.json'),
     ).then((source) => Perf.sync(PerfOp.talkParse, () => Scene.parse(source)));
   }
 

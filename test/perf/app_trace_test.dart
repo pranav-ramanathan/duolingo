@@ -125,6 +125,16 @@ void main() {
         'scroll',
       ]),
     );
+    final course = starts.singleWhere((event) => event['op'] == 'course.load');
+    final courseEnd = events.singleWhere(
+      (event) => event['end'] == course['seq'],
+    );
+    final open = starts.singleWhere((event) => event['op'] == 'storage.open');
+    final restore = starts.singleWhere(
+      (event) => event['op'] == 'storage.restore',
+    );
+    expect(open['seq'], lessThan(courseEnd['seq']));
+    expect(restore['seq'], greaterThan(courseEnd['seq']));
     expect(names.where((name) => name.startsWith('tab.')), [
       'tab.quests',
       'tab.league',

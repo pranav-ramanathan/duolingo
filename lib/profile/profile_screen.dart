@@ -22,10 +22,12 @@ class ProfileScreen extends StatelessWidget {
         restorationId: 'profile-scroll',
         child: Column(
           children: [
-            ProfileBanner(
-              openSettings: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SettingsScreen(state: state),
+            RepaintBoundary(
+              child: ProfileBanner(
+                openSettings: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(state: state),
+                  ),
                 ),
               ),
             ),
