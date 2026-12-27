@@ -7,6 +7,7 @@ import 'package:senda/audio/speech.dart';
 import 'package:senda/core/model.dart';
 import 'package:senda/lesson/answer.dart' show Answer, answerKey;
 import 'package:senda/lesson/lesson_screen.dart';
+import 'package:senda/library/library_screen.dart';
 import 'package:senda/ui/kit.dart';
 import 'package:senda/ui/src/depth_button.dart';
 import 'package:senda/ui/src/foundation.dart'
@@ -41,6 +42,7 @@ class PracticeScreen extends StatelessWidget {
         children: [
           _FeaturedReview(onTap: () => start(LessonMode.review)),
           const _Section('Skills'),
+          _LibraryButtons(state),
           _Skill('Speak', Glyph.microphone, () => start(LessonMode.speaking)),
           _Skill('Listen', Glyph.headphones, () => start(LessonMode.listening)),
           _Skill(
@@ -143,7 +145,7 @@ class _FeaturedReview extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       color: InkColors.blue,
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 21),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -233,7 +235,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(21, 19, 21, 12),
+    padding: const EdgeInsets.fromLTRB(21, 12, 21, 10),
     child: Semantics(
       header: true,
       child: Text(
@@ -245,6 +247,73 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _LibraryButtons extends StatelessWidget {
+  const _LibraryButtons(this.state);
+
+  final LearningState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = InkColors.surface(context);
+    Widget entry({required bool radio}) {
+      final title = radio ? 'Radio' : 'Stories';
+      final accent = radio ? InkColors.orange : InkColors.purple;
+      final edge = MediaQuery.highContrastOf(context)
+          ? InkColors.muted(context)
+          : Color.alphaBlend(accent.withValues(alpha: .5), surface);
+      return DepthButton(
+        label: title,
+        value: radio ? 'Listen in Spanish' : 'Read in Spanish',
+        fill: Color.alphaBlend(accent.withValues(alpha: .12), surface),
+        lip: edge,
+        border: edge,
+        onTap: () => _push(
+          context,
+          LibraryScreen(state: state, type: radio ? 'radio' : 'story'),
+        ),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 10, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 18),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SendaIcon(radio ? Glyph.radio : Glyph.book, size: 40),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(21, 0, 21, 8),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final stories = entry(radio: false);
+          final radio = entry(radio: true);
+          if (bounds.maxWidth < 310 ||
+              MediaQuery.textScalerOf(context).scale(18) > 21) {
+            return Column(
+              children: [stories, const SizedBox(height: 8), radio],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: stories),
+              const SizedBox(width: 12),
+              Expanded(child: radio),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _Skill extends StatelessWidget {
@@ -260,7 +329,7 @@ class _Skill extends StatelessWidget {
     final line = controlLine(context);
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(21, 0, 21, 11),
+      padding: const EdgeInsets.fromLTRB(21, 0, 21, 8),
       child: Stack(
         clipBehavior: Clip.none,
         children: [

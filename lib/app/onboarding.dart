@@ -117,7 +117,7 @@ class _OnboardingState extends State<Onboarding> with RestorationMixin {
                   const _Prompt(),
                   const SizedBox(height: 16),
                   Text(
-                    'Earn XP with each Spanish lesson.',
+                    'Earn XP with lessons and practice.',
                     style: text.bodyLarge?.copyWith(
                       color: InkColors.muted(context),
                     ),
