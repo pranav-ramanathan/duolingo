@@ -909,6 +909,1734 @@
           "tip": "In 'te la mando', the photo is 'la' and the friend receiving it is 'te'."
         }
       ]
+    },
+    {
+      "title": "The twins in the photo",
+      "goal": "Show a friend a photo of your twin nieces. Point out Inés, describe the twins and say when you see them.",
+      "turns": [
+        {
+          "prompt": "¿Quiénes son estas dos niñas?",
+          "translation": "Who are these two girls?",
+          "replies": [
+            "Son mis sobrinas.",
+            "Mis sobrinas.",
+            "Son las hijas de mi hermana."
+          ],
+          "hint": "Introduce them as your nieces.",
+          "tip": "The plural 'quiénes' invites a plural answer like 'son mis sobrinas'."
+        },
+        {
+          "prompt": "¡Se parecen mucho! ¿Tienen la misma edad?",
+          "translation": "They look so much alike! Are they the same age?",
+          "replies": [
+            "Sí, son gemelas.",
+            "Son gemelas.",
+            "Sí, son hermanas gemelas."
+          ],
+          "hint": "Say they're twins.",
+          "tip": "Use the feminine ending of 'gemelas' for two girls."
+        },
+        {
+          "prompt": "Una se llama Inés, ¿verdad? ¿Cuál es?",
+          "translation": "One's called Inés, right? Which one is she?",
+          "replies": [
+            "La de la derecha.",
+            "Inés es la de la derecha.",
+            "La de la derecha es Inés."
+          ],
+          "hint": "Point out the girl on the right.",
+          "tip": "'La' keeps the gender of 'niña' even when you leave the noun out."
+        },
+        {
+          "prompt": "¿A quién se parece Inés?",
+          "translation": "Who does Inés look like?",
+          "replies": [
+            "A su padre.",
+            "Se parece a su padre.",
+            "A su papá."
+          ],
+          "hint": "Say she looks like her dad.",
+          "tip": "Even in a short answer, keep the 'a' from 'se parece a'."
+        },
+        {
+          "prompt": "¿Y Sofía? ¿Habla tanto como Inés?",
+          "translation": "And Sofía? Does she talk as much as Inés?",
+          "replies": [
+            "No, es más tímida.",
+            "Sofía es más tímida que Inés.",
+            "No, Sofía es más tímida."
+          ],
+          "hint": "Say Sofía is shyer.",
+          "tip": "If the other person is clear, you can stop after 'más tímida'."
+        },
+        {
+          "prompt": "¿Las ves a menudo?",
+          "translation": "Do you see them often?",
+          "replies": [
+            "Las veo los domingos.",
+            "Sí, todos los domingos.",
+            "Los domingos."
+          ],
+          "hint": "Say you see them on Sundays.",
+          "tip": "Use 'las' for both nieces and 'los' for the days of the week."
+        }
+      ]
+    },
+    {
+      "title": "Sandwiches for the hike",
+      "goal": "Buy a quarter kilo of mild cheese in thin slices and six slices of ham. Ask for separate packages.",
+      "turns": [
+        {
+          "prompt": "¿Qué le pongo para los bocadillos?",
+          "translation": "What can I get you for the sandwiches?",
+          "replies": [
+            "Un cuarto de kilo de queso, por favor.",
+            "Doscientos cincuenta gramos de queso.",
+            "Un cuarto de queso."
+          ],
+          "hint": "Order a quarter kilo of cheese.",
+          "tip": "A quarter kilo is 'doscientos cincuenta gramos'. The ending of 'doscientos' agrees with 'gramos'."
+        },
+        {
+          "prompt": "¿Lo quiere suave o fuerte?",
+          "translation": "Would you like it mild or strong?",
+          "replies": [
+            "Suave, por favor.",
+            "Lo quiero suave.",
+            "Prefiero el suave."
+          ],
+          "hint": "Choose the mild cheese.",
+          "tip": "'El suave' leaves out 'queso' but keeps its masculine article."
+        },
+        {
+          "prompt": "¿En un trozo o en lonchas?",
+          "translation": "In one piece or in slices?",
+          "replies": [
+            "En lonchas, por favor.",
+            "¿Me lo corta en lonchas?",
+            "En rebanadas, por favor."
+          ],
+          "hint": "Ask for slices.",
+          "tip": "'En' introduces the shape you want after cutting."
+        },
+        {
+          "prompt": "¿Gruesas o finas?",
+          "translation": "Thick or thin?",
+          "replies": [
+            "Finas, por favor.",
+            "Las prefiero finas.",
+            "Que sean finas, por favor."
+          ],
+          "hint": "Ask for thin slices.",
+          "tip": "'Finas' describes the slices, so its ending follows 'lonchas'."
+        },
+        {
+          "prompt": "Aquí tiene el queso. ¿Algo más?",
+          "translation": "Here's your cheese. Anything else?",
+          "replies": [
+            "Seis lonchas de jamón, por favor.",
+            "También quiero seis lonchas de jamón.",
+            "Sí, seis rebanadas de jamón."
+          ],
+          "hint": "Add six slices of ham.",
+          "tip": "Count the slices with 'seis lonchas'. The word for the ham itself, 'jamón', stays singular."
+        },
+        {
+          "prompt": "¿Se lo envuelvo todo junto?",
+          "translation": "Shall I wrap it all together?",
+          "replies": [
+            "Por separado, por favor.",
+            "No, en dos paquetes.",
+            "El queso y el jamón por separado, por favor."
+          ],
+          "hint": "Ask for the two foods to be wrapped separately.",
+          "tip": "'Por separado' works for wrapping purchases as well as paying separate bills."
+        }
+      ]
+    },
+    {
+      "title": "An autumn walk",
+      "goal": "Help a friend pack for an autumn walk in the hills. Explain the forecast and suggest what to bring.",
+      "turns": [
+        {
+          "prompt": "¿Cuándo prefieres ir a la sierra?",
+          "translation": "When do you prefer to go to the mountains?",
+          "replies": [
+            "En otoño.",
+            "Prefiero ir en otoño.",
+            "Me gusta más ir en otoño."
+          ],
+          "hint": "Pick autumn.",
+          "tip": "With 'prefiero', keep the next verb in its base form, as in 'prefiero ir'."
+        },
+        {
+          "prompt": "¿Y qué tiempo suele hacer allí en otoño?",
+          "translation": "And what's the weather usually like there in autumn?",
+          "replies": [
+            "Suele hacer fresco.",
+            "Normalmente hace fresco.",
+            "Hace fresco."
+          ],
+          "hint": "Say it's usually cool.",
+          "tip": "'Hace fresco' describes cool weather. 'Tengo frío' describes how you feel."
+        },
+        {
+          "prompt": "Voy este sábado. ¿Dónde miro el tiempo?",
+          "translation": "I'm going this Saturday. Where can I check the forecast?",
+          "replies": [
+            "En el móvil.",
+            "Lo puedes mirar en el móvil.",
+            "Puedes mirarlo en el celular."
+          ],
+          "hint": "Suggest checking on a phone.",
+          "tip": "In 'mirarlo', the ending 'lo' refers back to 'el tiempo'."
+        },
+        {
+          "prompt": "Aquí dice que habrá niebla. ¿Todo el día?",
+          "translation": "It says here it'll be foggy. All day?",
+          "replies": [
+            "No, solo por la mañana.",
+            "Solo por la mañana.",
+            "No, por la mañana nada más."
+          ],
+          "hint": "Say the fog is only in the morning.",
+          "tip": "'Por la mañana' covers a stretch of time within the day."
+        },
+        {
+          "prompt": "¿Y por la tarde?",
+          "translation": "What about the afternoon?",
+          "replies": [
+            "Va a salir el sol.",
+            "Por la tarde saldrá el sol.",
+            "Saldrá el sol."
+          ],
+          "hint": "Say the sun will come out.",
+          "tip": "'Saldrá' uses the short future stem 'saldr-' from 'salir'."
+        },
+        {
+          "prompt": "Entonces, ¿me basta con una camiseta?",
+          "translation": "So will just a T-shirt be enough?",
+          "replies": [
+            "Llévate un jersey por si refresca.",
+            "Llévate un jersey.",
+            "Llévate también un suéter."
+          ],
+          "hint": "Recommend taking a sweater too.",
+          "tip": "'Llévate' suggests your friend should take something along when leaving."
+        }
+      ]
+    },
+    {
+      "title": "The closed metro line",
+      "goal": "Get to the hospital during a metro closure. Find the replacement bus, check your ticket and confirm where to get off.",
+      "turns": [
+        {
+          "prompt": "La línea dos está cortada. ¿Adónde va?",
+          "translation": "Line two is closed. Where are you headed?",
+          "replies": [
+            "Al hospital.",
+            "Voy al hospital.",
+            "Necesito llegar al hospital."
+          ],
+          "hint": "Give the hospital as your destination.",
+          "tip": "Say 'al hospital' because the destination takes 'a' and the noun takes 'el'."
+        },
+        {
+          "prompt": "Hay un autobús de sustitución.",
+          "translation": "There's a replacement bus.",
+          "replies": [
+            "¿Dónde para?",
+            "¿Dónde está la parada?",
+            "¿De dónde sale?"
+          ],
+          "hint": "Ask where to catch it.",
+          "tip": "'¿Dónde para?' asks where it stops. '¿De dónde sale?' asks where it leaves from."
+        },
+        {
+          "prompt": "Sale de la puerta principal, justo enfrente.",
+          "translation": "It leaves from the main entrance, straight across from here.",
+          "replies": [
+            "¿Me sirve este billete?",
+            "¿Puedo usar este billete?",
+            "¿Me vale este boleto?"
+          ],
+          "hint": "Ask whether your ticket works on the bus.",
+          "tip": "'Este' agrees with masculine 'billete' or 'boleto'."
+        },
+        {
+          "prompt": "Sí, le sirve. No tiene que volver a pagar.",
+          "translation": "Yes, it works. You don't have to pay again.",
+          "replies": [
+            "¿Cuántas paradas faltan para el hospital?",
+            "¿Cuántas paradas hay hasta el hospital?",
+            "¿Cuántas paradas son?"
+          ],
+          "hint": "Ask how many stops it is to the hospital.",
+          "tip": "You can leave the destination out of '¿Cuántas paradas son?' once both people know it."
+        },
+        {
+          "prompt": "Son cinco paradas. Fíjese en el puente.",
+          "translation": "It's five stops. Look out for the bridge.",
+          "replies": [
+            "¿Me bajo antes del puente?",
+            "¿Tengo que bajar antes del puente?",
+            "¿Bajo antes de cruzar el puente?"
+          ],
+          "hint": "Check if you get off before the bridge.",
+          "tip": "'Antes de' takes a noun or an infinitive. Use 'del' before 'puente' and 'de' before 'cruzar'."
+        },
+        {
+          "prompt": "Sí, justo antes. El hospital queda a la izquierda.",
+          "translation": "Yes, just before it. The hospital is on the left.",
+          "replies": [
+            "Muchas gracias por la ayuda.",
+            "Muchas gracias.",
+            "Muy amable, gracias."
+          ],
+          "hint": "Thank the person for the directions.",
+          "tip": "Give the reason for your thanks with 'por', as in 'gracias por la ayuda'."
+        }
+      ]
+    },
+    {
+      "title": "A viewing after work",
+      "goal": "Call about a studio. Check the rent and bills, ask about your dog and arrange a visit for Thursday after six.",
+      "turns": [
+        {
+          "prompt": "Buenas tardes. ¿Qué anuncio le interesa?",
+          "translation": "Good afternoon. Which listing are you interested in?",
+          "replies": [
+            "El del estudio.",
+            "Llamo por el anuncio del estudio.",
+            "Me interesa el estudio."
+          ],
+          "hint": "Say you're calling about the studio.",
+          "tip": "In 'el del estudio', the first 'el' stands for 'el anuncio'. The second is part of 'del'."
+        },
+        {
+          "prompt": "El estudio sigue disponible. ¿Qué quería saber?",
+          "translation": "The studio is still available. What would you like to know?",
+          "replies": [
+            "¿Cuánto cuesta el alquiler al mes?",
+            "¿Cuánto se paga al mes?",
+            "¿Cuánto es la renta mensual?"
+          ],
+          "hint": "Ask about the monthly rent.",
+          "tip": "'Al mes' gives a monthly rate without needing the adjective 'mensual'."
+        },
+        {
+          "prompt": "Son ochocientos euros al mes.",
+          "translation": "It's eight hundred euros a month.",
+          "replies": [
+            "¿Qué gastos están incluidos?",
+            "¿Incluye los gastos?",
+            "¿Están incluidos los gastos?"
+          ],
+          "hint": "Check whether any bills are included.",
+          "tip": "'Incluidos' agrees with plural 'gastos'. When the rent does the including, use singular 'incluye'."
+        },
+        {
+          "prompt": "El agua está incluida. La luz se paga aparte.",
+          "translation": "Water is included. Electricity is billed separately.",
+          "replies": [
+            "¿Se admiten perros?",
+            "Tengo un perro. ¿Se admiten mascotas?",
+            "¿Aceptan perros?"
+          ],
+          "hint": "Ask if dogs are allowed.",
+          "tip": "A general question about dogs uses bare 'perros', with no article."
+        },
+        {
+          "prompt": "Sí, puede traer a su perro. ¿Quiere ver el estudio?",
+          "translation": "Yes, you can bring your dog. Would you like to see the studio?",
+          "replies": [
+            "¿Podría verlo el jueves?",
+            "Sí, ¿puedo verlo el jueves?",
+            "¿Qué tal el jueves?"
+          ],
+          "hint": "Suggest coming to see it on Thursday.",
+          "tip": "In 'verlo', 'lo' refers to the studio even though the dog was mentioned too."
+        },
+        {
+          "prompt": "El jueves puedo a las seis y media. ¿Le va bien?",
+          "translation": "I'm free at six thirty on Thursday. Does that work for you?",
+          "replies": [
+            "Sí, me viene bien.",
+            "Sí, perfecto.",
+            "A las seis y media me va bien."
+          ],
+          "hint": "Accept the visit on Thursday at six thirty.",
+          "tip": "The agent asks if the time suits you with 'le va bien'. Switch to 'me va bien' in your reply."
+        }
+      ]
+    },
+    {
+      "title": "An earlier dental visit",
+      "goal": "Move Tuesday's dental appointment to Monday because a tooth hurts. Take the five o'clock slot and ask for a text.",
+      "turns": [
+        {
+          "prompt": "Clínica dental, buenos días. ¿En qué puedo ayudarle?",
+          "translation": "Dental clinic, good morning. How can I help?",
+          "replies": [
+            "Quería cambiar mi cita.",
+            "Necesito cambiar mi cita.",
+            "Quisiera cambiar mi turno."
+          ],
+          "hint": "Say you'd like to reschedule your appointment.",
+          "tip": "'Quería' is a gentle way to introduce a request on the phone."
+        },
+        {
+          "prompt": "¿Para cuándo tiene la cita?",
+          "translation": "When is your appointment scheduled for?",
+          "replies": [
+            "Para el martes a las once.",
+            "El martes a las once.",
+            "Tengo cita el martes a las once."
+          ],
+          "hint": "Give the original time of Tuesday at eleven.",
+          "tip": "An appointment can be 'para el martes' even though you say 'es el martes' with 'ser'."
+        },
+        {
+          "prompt": "¿Necesita venir antes? ¿Qué le pasa?",
+          "translation": "Do you need to come in sooner? What's wrong?",
+          "replies": [
+            "Sí, me duele una muela.",
+            "Me duele una muela.",
+            "Sí, tengo dolor de muelas."
+          ],
+          "hint": "Explain that you have a toothache.",
+          "tip": "With 'doler', the tooth is the subject and 'me' tells who feels the pain."
+        },
+        {
+          "prompt": "¿Desde cuándo tiene ese dolor?",
+          "translation": "How long have you had that pain?",
+          "replies": [
+            "Desde ayer.",
+            "Me duele desde ayer.",
+            "Tengo dolor desde ayer."
+          ],
+          "hint": "Say it started yesterday.",
+          "tip": "'Desde' can introduce 'ayer' by itself. You only need 'hace' with a duration like 'dos días'."
+        },
+        {
+          "prompt": "El lunes tengo un hueco a las cinco. ¿Le viene bien?",
+          "translation": "I have an opening Monday at five. Does that work for you?",
+          "replies": [
+            "Sí, el lunes a las cinco me viene bien.",
+            "Sí, perfecto.",
+            "El lunes a las cinco está bien."
+          ],
+          "hint": "Accept Monday at five.",
+          "tip": "'Me viene bien' is singular because you are agreeing to one time slot."
+        },
+        {
+          "prompt": "Ya tiene la nueva cita. ¿Necesita algo más?",
+          "translation": "Your new appointment is booked. Do you need anything else?",
+          "replies": [
+            "¿Me lo confirma por mensaje?",
+            "¿Puede mandarme la confirmación por mensaje?",
+            "Sí, ¿me envía un mensaje de confirmación?"
+          ],
+          "hint": "Ask for confirmation by text.",
+          "tip": "A question in the present, like '¿Me envía...?', can be a polite request."
+        }
+      ]
+    },
+    {
+      "title": "A sweater that doesn't fit",
+      "goal": "Exchange a sweater that's too big for a smaller green one. Show the receipt and try on the replacement.",
+      "turns": [
+        {
+          "prompt": "Buenas, ¿qué desea?",
+          "translation": "Hello, what would you like?",
+          "replies": [
+            "Quería cambiar este jersey.",
+            "Quisiera cambiar este suéter.",
+            "Me gustaría cambiar este jersey."
+          ],
+          "hint": "Ask to exchange your sweater.",
+          "tip": "For clothing, 'cambiar' means to exchange and 'devolver' means to return."
+        },
+        {
+          "prompt": "¿Hay algún problema con la talla?",
+          "translation": "Is there a problem with the size?",
+          "replies": [
+            "Sí, me queda grande.",
+            "Me queda un poco grande.",
+            "Sí, me va grande."
+          ],
+          "hint": "Say it's too big for you.",
+          "tip": "One sweater takes 'queda'. With two garments, the same wearer would say 'me quedan grandes'."
+        },
+        {
+          "prompt": "¿Tiene el tique de compra?",
+          "translation": "Do you have the receipt?",
+          "replies": [
+            "Sí, aquí tiene.",
+            "Aquí está el recibo.",
+            "Sí, lo tengo aquí."
+          ],
+          "hint": "Show the assistant your receipt.",
+          "tip": "'Aquí tiene' offers the receipt. 'Aquí está' points out where it is."
+        },
+        {
+          "prompt": "¿Qué talla necesita?",
+          "translation": "What size do you need?",
+          "replies": [
+            "Una talla menos, por favor.",
+            "Una talla más pequeña.",
+            "Quisiera un talle menos."
+          ],
+          "hint": "Ask for one size smaller.",
+          "tip": "Place 'más' before 'pequeña' or put 'menos' directly after 'talla'."
+        },
+        {
+          "prompt": "En esa talla lo tengo en verde y en gris.",
+          "translation": "In that size I have it in green and gray.",
+          "replies": [
+            "El verde, por favor.",
+            "Prefiero el verde.",
+            "Me quedo con el verde."
+          ],
+          "hint": "Choose the green one.",
+          "tip": "'Verde' works for either gender. Use the article 'el' to refer to 'el jersey'."
+        },
+        {
+          "prompt": "Aquí tiene el verde. ¿Quiere probárselo?",
+          "translation": "Here's the green one. Would you like to try it on?",
+          "replies": [
+            "Sí, ¿dónde están los probadores?",
+            "Sí, me gustaría probármelo.",
+            "Sí, por favor."
+          ],
+          "hint": "Say you'd like to try it on.",
+          "tip": "Use 'me' when talking about trying it on yourself. In 'probármelo', 'lo' stands for the sweater."
+        }
+      ]
+    },
+    {
+      "title": "An exam during your shift",
+      "goal": "Swap your Friday afternoon shift for a coworker's Saturday morning shift. Explain why and agree to ask your boss.",
+      "turns": [
+        {
+          "prompt": "¿Qué turno tienes el viernes?",
+          "translation": "Which shift do you have on Friday?",
+          "replies": [
+            "El de tarde.",
+            "Trabajo de tarde.",
+            "Tengo el turno de tarde."
+          ],
+          "hint": "Say you have the afternoon shift.",
+          "tip": "'El de tarde' keeps the article of 'el turno' and leaves the repeated noun out."
+        },
+        {
+          "prompt": "¿Y no tienes clase ese día?",
+          "translation": "Don't you have class that day?",
+          "replies": [
+            "Ese día tengo un examen.",
+            "Tengo un examen.",
+            "Es que tengo un examen."
+          ],
+          "hint": "Explain that you have an exam that day.",
+          "tip": "Use 'ese día' to refer back to a day someone else just mentioned."
+        },
+        {
+          "prompt": "Vaya, ¿coincide con tu turno?",
+          "translation": "Oh, does it overlap with your shift?",
+          "replies": [
+            "Sí, ¿me cambias el turno?",
+            "Sí, ¿podemos cambiar de turno?",
+            "Sí, ¿puedes cambiar de turno conmigo?"
+          ],
+          "hint": "Confirm the clash and ask to swap shifts.",
+          "tip": "'Conmigo' combines 'con' and the pronoun for 'me' into one word."
+        },
+        {
+          "prompt": "Yo trabajo el sábado por la mañana.",
+          "translation": "I work on Saturday morning.",
+          "replies": [
+            "Puedo cubrirte el sábado.",
+            "El sábado por la mañana puedo trabajar.",
+            "Puedo hacer tu turno el sábado."
+          ],
+          "hint": "Offer to take the Saturday shift.",
+          "tip": "'Cubrirte' says who you can stand in for. 'Hacer tu turno' names the shift itself."
+        },
+        {
+          "prompt": "Vale, te cubro el viernes. ¿Se lo preguntas a la jefa?",
+          "translation": "Okay, I'll cover Friday. Will you ask the boss?",
+          "replies": [
+            "Sí, se lo pregunto yo.",
+            "Sí, voy a hablar con ella.",
+            "Claro, voy a preguntárselo."
+          ],
+          "hint": "Agree to ask your boss about the swap.",
+          "tip": "The final 'yo' in 'se lo pregunto yo' emphasizes that you'll be the one to ask."
+        },
+        {
+          "prompt": "Estupendo. ¿Me avisas cuando te conteste?",
+          "translation": "Great. Will you let me know when she replies?",
+          "replies": [
+            "Sí, te aviso en cuanto me conteste.",
+            "Sí, te aviso.",
+            "Claro, te escribo cuando me responda."
+          ],
+          "hint": "Promise to pass on her answer.",
+          "tip": "Use 'me conteste' for a reply you expect to receive later."
+        }
+      ]
+    },
+    {
+      "title": "Two more for dinner",
+      "goal": "Accept a birthday invitation for yourself and your partner, Lara. Mention she's vegetarian and offer to bring dessert.",
+      "turns": [
+        {
+          "prompt": "El sábado celebro mi cumpleaños en casa. ¿Te apuntas?",
+          "translation": "I'm celebrating my birthday at home on Saturday. Are you in?",
+          "replies": [
+            "¡Claro que voy!",
+            "¡Sí, me apunto!",
+            "¡Sí, me encantaría ir!"
+          ],
+          "hint": "Accept the invitation.",
+          "tip": "'Me apunto' turns the invitation '¿Te apuntas?' into a first-person answer."
+        },
+        {
+          "prompt": "¡Genial! ¿Vienes por tu cuenta?",
+          "translation": "Great! Are you coming on your own?",
+          "replies": [
+            "¿Puedo ir con Lara, mi pareja?",
+            "¿Puedo llevar a Lara?",
+            "¿Puede venir también mi pareja, Lara?"
+          ],
+          "hint": "Ask if your partner, Lara, can come too.",
+          "tip": "When you bring a person, keep the personal 'a' in 'llevar a Lara'."
+        },
+        {
+          "prompt": "¡Claro! Voy a hacer pollo. ¿Lara come carne?",
+          "translation": "Of course! I'm going to make chicken. Does Lara eat meat?",
+          "replies": [
+            "No, es vegetariana.",
+            "No, Lara es vegetariana.",
+            "Es vegetariana."
+          ],
+          "hint": "Explain that Lara is vegetarian.",
+          "tip": "Use 'es' and the feminine adjective 'vegetariana' to describe Lara."
+        },
+        {
+          "prompt": "Le preparo algo de verdura. ¿A ti te gusta el pollo?",
+          "translation": "I'll make her a vegetable dish. Do you like chicken?",
+          "replies": [
+            "A mí me encanta el pollo.",
+            "A mí me gusta mucho.",
+            "Me encanta."
+          ],
+          "hint": "Say you love chicken.",
+          "tip": "'A mí' draws attention to your taste after talking about Lara's."
+        },
+        {
+          "prompt": "Pues ya tengo el menú. Solo me falta el postre.",
+          "translation": "That's the menu sorted. I just need dessert.",
+          "replies": [
+            "Yo llevo el postre.",
+            "Me ocupo del postre.",
+            "Si quieres, llevo yo el postre."
+          ],
+          "hint": "Offer to take care of dessert.",
+          "tip": "'Del' combines the 'de' in 'me ocupo de' with 'el postre'."
+        },
+        {
+          "prompt": "¡Gracias! ¿Qué vais a traer?",
+          "translation": "Thanks! What are you two going to bring?",
+          "replies": [
+            "Vamos a llevar una tarta de chocolate.",
+            "Una tarta de chocolate.",
+            "Una torta de chocolate."
+          ],
+          "hint": "Say you'll bring a chocolate cake.",
+          "tip": "The host uses 'traer' for food coming to the party. As guests going there, you can say 'vamos a llevar'."
+        }
+      ]
+    },
+    {
+      "title": "The first bike ride",
+      "goal": "Tell a friend how you learned to ride at eight. Describe your Saturday routine, a fall and your first ride to the fountain.",
+      "turns": [
+        {
+          "prompt": "¿A qué edad aprendiste a montar en bici?",
+          "translation": "How old were you when you learned to ride a bike?",
+          "replies": [
+            "A los ocho años.",
+            "Tenía ocho años.",
+            "Cuando tenía ocho años."
+          ],
+          "hint": "Say you were eight.",
+          "tip": "'A los ocho años' gives the age at an event. 'Tenía ocho años' describes how old you were then."
+        },
+        {
+          "prompt": "¿Dónde practicabas?",
+          "translation": "Where did you usually practice?",
+          "replies": [
+            "En el parque.",
+            "Practicaba en el parque.",
+            "Iba al parque."
+          ],
+          "hint": "Say you used to practice in the park.",
+          "tip": "The ending '-abas' in 'practicabas' asks about a habit. Answer about yourself with '-aba'."
+        },
+        {
+          "prompt": "¿Ibas a menudo?",
+          "translation": "Did you go often?",
+          "replies": [
+            "Todos los sábados.",
+            "Iba los sábados.",
+            "Sí, todos los sábados."
+          ],
+          "hint": "Mention your Saturday routine.",
+          "tip": "'Todos los sábados' pairs naturally with 'iba' for repeated trips."
+        },
+        {
+          "prompt": "¿Quién te ayudó el día que aprendiste?",
+          "translation": "Who helped you the day you learned?",
+          "replies": [
+            "Mi padre.",
+            "Me ayudó mi padre.",
+            "Mi papá me ayudó."
+          ],
+          "hint": "Say your dad helped you.",
+          "tip": "'Ayudó' picks out one day. Use 'me ayudaba' to describe what he used to do."
+        },
+        {
+          "prompt": "¿Y te caíste alguna vez?",
+          "translation": "And did you ever fall off?",
+          "replies": [
+            "Sí, me caí, pero no me hice daño.",
+            "Sí, pero no me lastimé.",
+            "Me caí, pero no me hice daño."
+          ],
+          "hint": "Say you fell but didn't hurt yourself.",
+          "tip": "'Te caíste' in the question becomes 'me caí' when you tell your side."
+        },
+        {
+          "prompt": "Menos mal. ¿Hasta dónde llegaste al final?",
+          "translation": "What a relief. How far did you get in the end?",
+          "replies": [
+            "Hasta la fuente.",
+            "Llegué hasta la fuente.",
+            "Al final llegué hasta la fuente."
+          ],
+          "hint": "Say you made it to the fountain.",
+          "tip": "Keep 'hasta' in a short answer about the farthest point you reached."
+        }
+      ]
+    },
+    {
+      "title": "Lost and found",
+      "goal": "Identify your blue backpack with white stripes. Say where you left it, what was inside and where you wrote your name.",
+      "turns": [
+        {
+          "prompt": "Oficina de objetos perdidos. ¿Qué ha perdido?",
+          "translation": "Lost and found. What have you lost?",
+          "replies": [
+            "He perdido una mochila.",
+            "Perdí mi mochila.",
+            "Una mochila."
+          ],
+          "hint": "Report a missing backpack.",
+          "tip": "In Spain, 'he perdido' is common for a recent loss that still matters now."
+        },
+        {
+          "prompt": "¿Dónde la dejó?",
+          "translation": "Where did you leave it?",
+          "replies": [
+            "En el autobús, debajo del asiento.",
+            "La dejé debajo del asiento del autobús.",
+            "En el bus, bajo el asiento."
+          ],
+          "hint": "Say you left it under a bus seat.",
+          "tip": "Keep 'del' in 'debajo del asiento' because the noun takes 'el'."
+        },
+        {
+          "prompt": "¿Cuándo se dio cuenta?",
+          "translation": "When did you realize?",
+          "replies": [
+            "Al bajar del autobús.",
+            "Cuando me bajé.",
+            "Me di cuenta al bajar."
+          ],
+          "hint": "Say you noticed as you got off.",
+          "tip": "'Al bajar' is a short way of saying 'cuando bajé'. The same person does both things."
+        },
+        {
+          "prompt": "¿De qué color es la mochila?",
+          "translation": "What color is the backpack?",
+          "replies": [
+            "Es azul con rayas blancas.",
+            "Azul con rayas blancas.",
+            "Es azul de rayas blancas."
+          ],
+          "hint": "Describe a blue backpack with white stripes.",
+          "tip": "'Blancas' agrees with 'rayas', even though the backpack itself is singular."
+        },
+        {
+          "prompt": "Tengo una así. ¿Qué llevaba dentro?",
+          "translation": "I have one like that. What did you have inside?",
+          "replies": [
+            "Las llaves y una libreta.",
+            "Llevaba unas llaves y un cuaderno.",
+            "Dentro tenía mis llaves y una libreta."
+          ],
+          "hint": "Mention your keys and a notebook.",
+          "tip": "You can answer '¿Qué llevaba dentro?' with just the items. For a full reply, start with 'llevaba'."
+        },
+        {
+          "prompt": "Aquí están las llaves. ¿Escribió su nombre en algún sitio?",
+          "translation": "Here are the keys. Did you write your name anywhere?",
+          "replies": [
+            "Sí, en la tapa.",
+            "En la portada pone mi nombre.",
+            "Mi nombre está escrito en la cubierta."
+          ],
+          "hint": "Say your name is on the notebook cover.",
+          "tip": "'Pone' can report written words on a label or cover, even without an explicit subject."
+        }
+      ]
+    },
+    {
+      "title": "Two nights in Granada",
+      "goal": "Plan a Friday-to-Sunday trip to Granada. Set a budget, choose transport, split the bookings and make a rainy-day plan.",
+      "turns": [
+        {
+          "prompt": "Tengo un fin de semana libre. ¿Adónde vamos?",
+          "translation": "I've got a weekend off. Where shall we go?",
+          "replies": [
+            "¿Qué tal Granada?",
+            "Podríamos ir a Granada.",
+            "Me gustaría ir a Granada."
+          ],
+          "hint": "Suggest Granada.",
+          "tip": "'¿Qué tal...?' can introduce a suggestion with just a place name."
+        },
+        {
+          "prompt": "¡Granada me encanta! ¿Qué días te vienen bien?",
+          "translation": "I love Granada! Which days work for you?",
+          "replies": [
+            "Del viernes al domingo.",
+            "Podríamos ir de viernes a domingo.",
+            "Del viernes al domingo me viene bien."
+          ],
+          "hint": "Choose Friday through Sunday.",
+          "tip": "Give a range with 'del... al...' or leave out both articles in 'de... a...'."
+        },
+        {
+          "prompt": "Dos noches, entonces. ¿Cuánto gastamos como máximo?",
+          "translation": "Two nights, then. How much should we spend at most?",
+          "replies": [
+            "Cien euros por persona.",
+            "Como mucho, cien euros cada uno.",
+            "El límite son cien euros por persona."
+          ],
+          "hint": "Set a limit of a hundred euros each.",
+          "tip": "Use 'por persona' for an individual limit. 'Entre los dos' would make it a shared total."
+        },
+        {
+          "prompt": "El tren cuesta más que el autobús. ¿Cuál cogemos?",
+          "translation": "The train costs more than the bus. Which one shall we take?",
+          "replies": [
+            "El autobús, que sale más barato.",
+            "Vamos en autobús.",
+            "El autobús."
+          ],
+          "hint": "Choose the cheaper bus.",
+          "tip": "Use 'en' with transport after 'ir'. With 'coger' or 'tomar', name the vehicle with its article."
+        },
+        {
+          "prompt": "Vale, yo reservo los billetes. ¿Qué haces tú?",
+          "translation": "Okay, I'll book the tickets. What will you do?",
+          "replies": [
+            "Yo me encargo del alojamiento.",
+            "Yo me encargo de buscar alojamiento.",
+            "Me ocupo de buscar alojamiento."
+          ],
+          "hint": "Take responsibility for finding a place to stay.",
+          "tip": "Use 'del' before 'alojamiento' but keep 'de' on its own before the action 'buscar'."
+        },
+        {
+          "prompt": "Perfecto. Si el sábado llueve, ¿qué hacemos?",
+          "translation": "Perfect. If it rains on Saturday, what shall we do?",
+          "replies": [
+            "Podemos visitar la catedral.",
+            "¿Qué tal si vamos a la catedral?",
+            "Si llueve, podemos visitar la catedral."
+          ],
+          "hint": "Suggest a visit to the cathedral.",
+          "tip": "'¿Qué tal si...?' followed by a present verb lets your friend weigh in on a backup plan."
+        }
+      ]
+    },
+    {
+      "title": "Where will the choir sing?",
+      "goal": "Discuss the courtyard and the hall with another singer. Suggest trying both and agree on a day to decide.",
+      "turns": [
+        {
+          "prompt": "Tenemos que elegir dónde ensayar. ¿Qué sitio prefieres?",
+          "translation": "We have to choose where to rehearse. Which place do you prefer?",
+          "replies": [
+            "Prefiero el patio.",
+            "Me quedo con el patio.",
+            "A mí me gusta más el patio."
+          ],
+          "hint": "Give the courtyard your vote.",
+          "tip": "'Me quedo con' can express a choice between two options."
+        },
+        {
+          "prompt": "¿Y qué ventaja tiene el patio?",
+          "translation": "And what advantage does the courtyard have?",
+          "replies": [
+            "Es gratis.",
+            "No cuesta nada ensayar allí.",
+            "No hay que pagar por usarlo."
+          ],
+          "hint": "Mention that it costs nothing to use.",
+          "tip": "'No cuesta nada' puts 'no' before the verb and 'nada' after it."
+        },
+        {
+          "prompt": "Es verdad, pero desde el patio se oye el bar.",
+          "translation": "That's true, but you can hear the bar from the courtyard.",
+          "replies": [
+            "En eso tienes razón.",
+            "Es cierto, se oye bastante ruido.",
+            "Sí, el ruido es un problema."
+          ],
+          "hint": "Acknowledge the point about the noise.",
+          "tip": "'En eso' lets you agree with one part of an argument."
+        },
+        {
+          "prompt": "Entonces, ¿reservamos el salón pequeño?",
+          "translation": "So, shall we book the small hall?",
+          "replies": [
+            "No creo que quepamos todos.",
+            "No sé si cabemos todos.",
+            "Me preocupa que no haya espacio para todos."
+          ],
+          "hint": "Politely raise a doubt about everyone fitting.",
+          "tip": "'Quepamos' includes you and the other singers."
+        },
+        {
+          "prompt": "¿Se te ocurre otra solución?",
+          "translation": "Can you think of another solution?",
+          "replies": [
+            "¿Y si probamos los dos?",
+            "Podríamos ensayar en ambos sitios.",
+            "Propongo que probemos los dos lugares."
+          ],
+          "hint": "Propose trying both spaces.",
+          "tip": "'Los dos' can replace 'el patio y el salón' once both are clear."
+        },
+        {
+          "prompt": "Bien, los podemos probar esta semana. ¿Cuándo decidimos?",
+          "translation": "Good, we can try them this week. When shall we decide?",
+          "replies": [
+            "Decidimos el viernes.",
+            "¿Qué tal el viernes?",
+            "El viernes podemos tomar una decisión."
+          ],
+          "hint": "Set Friday as the day to decide.",
+          "tip": "'El viernes' means this particular Friday. 'Los viernes' would make it a habit."
+        }
+      ]
+    },
+    {
+      "title": "Two cakes in the dark",
+      "goal": "Tell a friend what happened on your grandmother's eightieth birthday and when the power came back.",
+      "turns": [
+        {
+          "prompt": "¿Qué celebraban el sábado en casa de tu abuela?",
+          "translation": "What were you celebrating at your grandmother's house on Saturday?",
+          "replies": [
+            "Mi abuela cumplía ochenta años.",
+            "Mi abuela cumplía ochenta.",
+            "Celebrábamos los ochenta años de mi abuela."
+          ],
+          "hint": "Say your grandmother was turning eighty.",
+          "tip": "With 'cumplía', the age comes directly after the verb."
+        },
+        {
+          "prompt": "¿Y por qué están todos a oscuras en la foto?",
+          "translation": "And why is everyone in the dark in the photo?",
+          "replies": [
+            "Se fue la luz.",
+            "Hubo un apagón.",
+            "Se nos cortó la luz."
+          ],
+          "hint": "Explain that the power went out.",
+          "tip": "In this setting, 'la luz' refers to the electricity in the house."
+        },
+        {
+          "prompt": "¿Quién llegó con esa caja tan grande?",
+          "translation": "Who arrived with that huge box?",
+          "replies": [
+            "Mi tío. Traía una tarta.",
+            "Fue mi tío, que trajo un pastel.",
+            "Mi tío llegó con una torta."
+          ],
+          "hint": "Identify your uncle and say he brought a cake.",
+          "tip": "'Trajo' tells what he brought on that occasion. 'Traía' describes what he was carrying."
+        },
+        {
+          "prompt": "¿Y por qué se reían tanto al ver la caja?",
+          "translation": "And why were you all laughing so much when you saw the box?",
+          "replies": [
+            "Porque ya había comprado una tarta.",
+            "Es que yo ya había comprado un pastel.",
+            "Yo ya había comprado una torta."
+          ],
+          "hint": "Explain that you'd already bought a cake.",
+          "tip": "The purchase came first, so 'ya había comprado' fits here."
+        },
+        {
+          "prompt": "¡Dos tartas! ¿Cuántos deseos pidió tu abuela?",
+          "translation": "Two cakes! How many wishes did your grandmother make?",
+          "replies": [
+            "Pidió uno por cada tarta.",
+            "Dos, uno por cada pastel.",
+            "Un deseo por cada torta."
+          ],
+          "hint": "Say she made one wish per cake.",
+          "tip": "'Por cada' distributes the wishes across the cakes."
+        },
+        {
+          "prompt": "¿Y cuándo volvió la luz?",
+          "translation": "And when did the power come back?",
+          "replies": [
+            "En cuanto sopló.",
+            "Volvió justo cuando sopló.",
+            "Apenas sopló, volvió la luz."
+          ],
+          "hint": "Say the power returned as soon as she blew.",
+          "tip": "After 'en cuanto', use 'sopló' for the one puff that ended the story."
+        }
+      ]
+    },
+    {
+      "title": "A backpack at the workshop",
+      "goal": "Claim your missing backpack at the workshop desk. Identify it by the strap and notebook, then thank the attendant.",
+      "turns": [
+        {
+          "prompt": "Buenas tardes. ¿Qué ha perdido?",
+          "translation": "Good afternoon. What have you lost?",
+          "replies": [
+            "Se me quedó una mochila en el taller.",
+            "Dejé mi mochila en el taller.",
+            "Olvidé mi mochila en el taller."
+          ],
+          "hint": "Explain that you left a backpack in the workshop.",
+          "tip": "'Se me quedó' is a natural way to report an accidental loss."
+        },
+        {
+          "prompt": "Nos han traído dos. ¿De qué color es la suya?",
+          "translation": "We've had two handed in. What color is yours?",
+          "replies": [
+            "La mía es azul marino.",
+            "Es de color azul marino.",
+            "Mi mochila es azul marino."
+          ],
+          "hint": "Say yours is navy blue.",
+          "tip": "'La suya' becomes 'la mía' when you answer about your bag."
+        },
+        {
+          "prompt": "Las dos son azules. ¿Tiene algún defecto la suya?",
+          "translation": "Both are blue. Is there anything wrong with yours?",
+          "replies": [
+            "Le falta una correa.",
+            "A la mía le falta una correa.",
+            "No tiene una de las correas."
+          ],
+          "hint": "Mention the missing strap.",
+          "tip": "'Le falta' introduces a part the bag should have."
+        },
+        {
+          "prompt": "¿Recuerda qué hay dentro?",
+          "translation": "Do you remember what's inside?",
+          "replies": [
+            "Hay un cuaderno de cuadros.",
+            "Llevo un cuaderno cuadriculado.",
+            "Dentro tiene un cuaderno cuadriculado."
+          ],
+          "hint": "Tell the attendant about the notebook with graph paper.",
+          "tip": "Both 'de cuadros' and 'cuadriculado' describe pages with a grid."
+        },
+        {
+          "prompt": "Veo unas letras en la tapa. ¿Qué son?",
+          "translation": "I see some letters on the cover. What are they?",
+          "replies": [
+            "Son mis iniciales.",
+            "Son las iniciales de mi nombre.",
+            "Ahí puse mis iniciales."
+          ],
+          "hint": "Say they're your initials.",
+          "tip": "'Son' matches the plural 'letras' in the question."
+        },
+        {
+          "prompt": "Todo coincide. Aquí tiene su mochila.",
+          "translation": "Everything matches. Here's your backpack.",
+          "replies": [
+            "Gracias por guardármela.",
+            "Muchas gracias por haberla guardado para mí.",
+            "Le agradezco que me la haya guardado."
+          ],
+          "hint": "Thank the attendant for looking after it.",
+          "tip": "In 'guardármela', 'me' means for me and 'la' means the bag."
+        }
+      ]
+    },
+    {
+      "title": "The empty lot next door",
+      "goal": "Help a neighbor plan a vegetable garden. Offer a hose, make space for strollers and choose your watering day.",
+      "turns": [
+        {
+          "prompt": "¿Qué podríamos hacer con el terreno de la esquina?",
+          "translation": "What could we do with the lot on the corner?",
+          "replies": [
+            "Podríamos convertirlo en un huerto.",
+            "¿Y si hacemos una huerta?",
+            "Propongo crear un huerto allí."
+          ],
+          "hint": "Suggest turning it into a vegetable garden.",
+          "tip": "The 'lo' in 'convertirlo' stands for 'el terreno'."
+        },
+        {
+          "prompt": "Me gusta la idea. ¿Qué hay que hacer antes de empezar?",
+          "translation": "I like the idea. What do we have to do before we start?",
+          "replies": [
+            "Primero hay que pedir permiso.",
+            "Hace falta pedir permiso.",
+            "Tenemos que conseguir un permiso."
+          ],
+          "hint": "Say you need permission first.",
+          "tip": "'Pedir permiso' uses no article when you're asking for authorization."
+        },
+        {
+          "prompt": "Yo me encargo de eso. El grifo está lejos, ¿verdad?",
+          "translation": "I'll handle that. The tap is far away, right?",
+          "replies": [
+            "Sí, pero puedo prestar una manguera.",
+            "Yo les presto una manguera.",
+            "Tengo una manguera que puedo prestar."
+          ],
+          "hint": "Offer to lend a hose.",
+          "tip": "'Prestarles' includes the people who will borrow the hose."
+        },
+        {
+          "prompt": "¿Dejamos espacio entre las plantas para un camino?",
+          "translation": "Should we leave room between the plants for a path?",
+          "replies": [
+            "Sí, uno ancho para que pasen los carritos.",
+            "Dejemos un camino ancho para los cochecitos.",
+            "Sí, que sea ancho para que pasen las carriolas."
+          ],
+          "hint": "Suggest a wide path so strollers can get through.",
+          "tip": "Use 'para que' with 'pasen' to explain the reason for the width."
+        },
+        {
+          "prompt": "¿Y cómo nos organizamos con el riego?",
+          "translation": "And how do we organize the watering?",
+          "replies": [
+            "Podemos turnarnos para regar.",
+            "¿Y si nos turnamos?",
+            "Propongo que nos turnemos para regar."
+          ],
+          "hint": "Propose taking turns.",
+          "tip": "'Nos' in 'nos turnamos' includes everyone sharing the work."
+        },
+        {
+          "prompt": "Bien. ¿Qué día te viene mejor a ti?",
+          "translation": "Good. Which day works best for you?",
+          "replies": [
+            "Me viene bien el lunes.",
+            "Yo puedo regar el lunes.",
+            "Me encargo del lunes."
+          ],
+          "hint": "Volunteer to water on Monday.",
+          "tip": "'Me viene bien' describes a time that suits you."
+        }
+      ]
+    },
+    {
+      "title": "An opening at the bookshop",
+      "goal": "Interview for a bookseller job. Describe how you found a scarce book, then discuss Saturday shifts and a start date.",
+      "turns": [
+        {
+          "prompt": "Gracias por venir. ¿Qué sección le interesa más?",
+          "translation": "Thank you for coming. Which section interests you most?",
+          "replies": [
+            "Me interesa más la sección infantil.",
+            "La infantil es la que más me interesa.",
+            "Prefiero la sección de libros para niños."
+          ],
+          "hint": "Express a preference for children's books.",
+          "tip": "'La infantil' works once you've heard 'sección' in the question."
+        },
+        {
+          "prompt": "¿Desde cuándo trabaja en ventas?",
+          "translation": "How long have you worked in sales?",
+          "replies": [
+            "Trabajo en ventas desde hace dos años.",
+            "Llevo dos años en ventas.",
+            "Hace dos años que trabajo en ventas."
+          ],
+          "hint": "Say you've been in sales for two years.",
+          "tip": "'Desde hace' gives a duration measured back from today."
+        },
+        {
+          "prompt": "Cuénteme cómo ayudó a un cliente con un problema.",
+          "translation": "Tell me how you helped a customer with a problem.",
+          "replies": [
+            "Una clienta buscaba un libro agotado.",
+            "Un cliente quería un libro que ya no teníamos.",
+            "Una clienta necesitaba un libro que se había agotado."
+          ],
+          "hint": "Start with a customer looking for a sold-out book.",
+          "tip": "Use 'buscaba' to set up the problem before describing your solution."
+        },
+        {
+          "prompt": "¿Y cómo consiguió el libro?",
+          "translation": "And how did you get the book?",
+          "replies": [
+            "Llamé a otra sucursal.",
+            "Hablé por teléfono con otra tienda de la cadena.",
+            "Lo encontré llamando a otra sucursal."
+          ],
+          "hint": "Say you called a different branch.",
+          "tip": "'Otra sucursal' refers to a second shop in the same business."
+        },
+        {
+          "prompt": "Aquí abrimos los sábados. ¿Le viene bien ese día?",
+          "translation": "We open on Saturdays here. Does that day work for you?",
+          "replies": [
+            "Sí, puedo trabajar los sábados.",
+            "Sí, los sábados estoy disponible.",
+            "Ese día me viene bien."
+          ],
+          "hint": "Confirm you can work on Saturdays.",
+          "tip": "'Los sábados' covers every Saturday on a regular schedule."
+        },
+        {
+          "prompt": "En ese caso, ¿cuándo podría incorporarse?",
+          "translation": "In that case, when could you start?",
+          "replies": [
+            "Podría empezar el quince.",
+            "Me podría incorporar el día quince.",
+            "El quince estaría disponible para empezar."
+          ],
+          "hint": "Offer to start on the fifteenth.",
+          "tip": "'Incorporarse' in a job interview means to join the team."
+        }
+      ]
+    },
+    {
+      "title": "A silent video call",
+      "goal": "Help a friend whose microphone is muted. Use the chat to guide them through the settings, then check the sound.",
+      "turns": [
+        {
+          "prompt": "Te escribo por el chat. ¿Me ves? ¿Me oyes?",
+          "translation": "I'm writing in the chat. Can you see me? Can you hear me?",
+          "replies": [
+            "Te veo, pero no te oigo.",
+            "Sí te veo, pero no te escucho.",
+            "Veo tu imagen, pero no oigo tu voz."
+          ],
+          "hint": "Say you can see your friend but can't hear them.",
+          "tip": "In 'te veo', 'te' refers to the friend on the screen."
+        },
+        {
+          "prompt": "¿Has probado a subir el volumen?",
+          "translation": "Have you tried turning up the volume?",
+          "replies": [
+            "Ya he subido el volumen.",
+            "Sí, ya lo subí.",
+            "Ya lo he subido."
+          ],
+          "hint": "Confirm that you've already turned it up.",
+          "tip": "Once 'el volumen' is clear, 'lo' can replace it before the verb."
+        },
+        {
+          "prompt": "Entonces debe de ser mi micrófono. ¿Qué abro?",
+          "translation": "Then it must be my microphone. What should I open?",
+          "replies": [
+            "Abre los ajustes de sonido.",
+            "Entra en la configuración de sonido.",
+            "Abrí los ajustes de audio."
+          ],
+          "hint": "Direct your friend to the sound settings.",
+          "tip": "'Ajustes' and 'configuración' are common labels for settings."
+        },
+        {
+          "prompt": "Ya estoy ahí. ¿Qué busco?",
+          "translation": "I'm there now. What am I looking for?",
+          "replies": [
+            "Busca el icono del micrófono.",
+            "Fíjate en el símbolo del micrófono.",
+            "Busca el dibujo de un micrófono."
+          ],
+          "hint": "Point your friend to the microphone icon.",
+          "tip": "After 'busca', name the icon directly."
+        },
+        {
+          "prompt": "Tiene una raya roja. ¿Cómo lo activo?",
+          "translation": "It has a red line across it. How do I turn it on?",
+          "replies": [
+            "Haz clic en el icono.",
+            "Dale clic al icono del micrófono.",
+            "Haz clic en él para activarlo."
+          ],
+          "hint": "Ask your friend to click the icon.",
+          "tip": "'En él' points back to the icon. The accent marks 'él' as a pronoun."
+        },
+        {
+          "prompt": "Ya no veo la raya. ¿Qué tal ahora?",
+          "translation": "I can't see the line anymore. How is it now?",
+          "replies": [
+            "¡Ahora sí te oigo bien!",
+            "Ya te escucho perfectamente.",
+            "Ahora se oye tu voz con claridad."
+          ],
+          "hint": "Confirm that you can hear your friend clearly.",
+          "tip": "'Ahora sí' signals that something finally works after a failed attempt."
+        }
+      ]
+    },
+    {
+      "title": "The old mill road",
+      "goal": "Show a friend where you spent your summers. Recall a bicycle mishap and tell them what became of the mill.",
+      "turns": [
+        {
+          "prompt": "¿Venías mucho a este pueblo durante tu infancia?",
+          "translation": "Did you come to this village often as a child?",
+          "replies": [
+            "Sí, pasaba aquí todos los veranos.",
+            "Venía cada verano.",
+            "Sí, aquí pasaba el verano todos los años."
+          ],
+          "hint": "Say you spent every summer here.",
+          "tip": "'Todos los veranos' makes the repeated visits clear."
+        },
+        {
+          "prompt": "¿Hasta dónde iban en bici tu hermana y tú?",
+          "translation": "How far did you and your sister ride your bikes?",
+          "replies": [
+            "Íbamos hasta el río.",
+            "Solíamos ir en bici hasta el río.",
+            "Llegábamos al río."
+          ],
+          "hint": "Tell your friend you used to ride to the river.",
+          "tip": "'Hasta' draws attention to how far you went."
+        },
+        {
+          "prompt": "¿Y esa foto con las manos llenas de grasa?",
+          "translation": "And what's the story behind that photo with grease all over your hands?",
+          "replies": [
+            "Se me salió la cadena.",
+            "Ese día se salió la cadena de mi bici.",
+            "Fue cuando se me salió la cadena."
+          ],
+          "hint": "Explain that your bike chain came off.",
+          "tip": "'Se me salió' lets you describe the accident without blaming anyone."
+        },
+        {
+          "prompt": "¿Quién consiguió arreglarla?",
+          "translation": "Who managed to fix it?",
+          "replies": [
+            "La arregló mi hermana.",
+            "Mi hermana fue quien la arregló.",
+            "Mi hermana pudo arreglarla."
+          ],
+          "hint": "Credit your sister with the repair.",
+          "tip": "In 'arreglarla', 'la' recalls the chain. You can answer with just the person."
+        },
+        {
+          "prompt": "Mira, ahora hay un museo. ¿Qué había antes?",
+          "translation": "Look, there's a museum now. What was here before?",
+          "replies": [
+            "Era un molino.",
+            "Aquí había un molino.",
+            "Antes esto era un molino."
+          ],
+          "hint": "Say the building used to be a mill.",
+          "tip": "'Antes era' describes the building's former use."
+        },
+        {
+          "prompt": "¿Te gustaría volver a hacer la ruta?",
+          "translation": "Would you like to do the route again?",
+          "replies": [
+            "Me encantaría volver en bici.",
+            "Sí, me encantaría hacerla en bicicleta.",
+            "¡Claro! Me encantaría regresar en bici."
+          ],
+          "hint": "Say you'd love to return by bike.",
+          "tip": "Use 'me encantaría' to respond more warmly than a simple 'sí'."
+        }
+      ]
+    },
+    {
+      "title": "The unopened letter",
+      "goal": "Recommend a film about two sisters without revealing the ending. Explain what made its seaside setting memorable.",
+      "turns": [
+        {
+          "prompt": "Quiero ir al cine. ¿Qué tipo de película viste ayer?",
+          "translation": "I want to go to the movies. What kind of movie did you see yesterday?",
+          "replies": [
+            "Vi un drama ambientado en un puerto.",
+            "Era un drama que transcurre en un puerto.",
+            "Un drama que pasa en una ciudad portuaria."
+          ],
+          "hint": "Tell your friend it was a drama set in a port town.",
+          "tip": "'Vi' names what you saw. 'Ambientado' describes the masculine noun 'drama'."
+        },
+        {
+          "prompt": "¿Quiénes son las protagonistas?",
+          "translation": "Who are the main characters?",
+          "replies": [
+            "Dos hermanas que llevan años sin hablarse.",
+            "Son dos hermanas que no se hablan desde hace años.",
+            "Son hermanas y hace años que no se hablan."
+          ],
+          "hint": "Introduce two sisters who haven't spoken in years.",
+          "tip": "'Se hablan' can mean they speak to each other. Add 'no' to show the silence between them."
+        },
+        {
+          "prompt": "¿Y qué pone en esa carta que sale en el cartel?",
+          "translation": "And what does that letter on the poster say?",
+          "replies": [
+            "No te lo voy a contar.",
+            "Prefiero que lo descubras tú.",
+            "Eso tendrás que descubrirlo en el cine."
+          ],
+          "hint": "Keep the contents a surprise for your friend.",
+          "tip": "'Lo' can stand for the answer to the whole question about the letter."
+        },
+        {
+          "prompt": "Bueno, dime qué te gustó del sonido.",
+          "translation": "All right, tell me what you liked about the sound.",
+          "replies": [
+            "Se oye el mar hasta en la cocina.",
+            "Me gustó que se oyera el mar incluso en la cocina.",
+            "Hasta en la cocina se escucha el mar."
+          ],
+          "hint": "Mention hearing the sea even in the kitchen.",
+          "tip": "Put 'hasta' before the place you found surprising."
+        },
+        {
+          "prompt": "He leído que es lenta. ¿Vale la pena verla?",
+          "translation": "I read that it's slow. Is it worth seeing?",
+          "replies": [
+            "Aunque es lenta, vale la pena verla.",
+            "Sí, es lenta, pero te la recomiendo.",
+            "Es lenta, pero merece la pena."
+          ],
+          "hint": "Acknowledge the slow pace but recommend it.",
+          "tip": "'Aunque' lets the reservation and the recommendation sit together."
+        },
+        {
+          "prompt": "¿Te animas a venir conmigo el viernes?",
+          "translation": "Would you be up for coming with me on Friday?",
+          "replies": [
+            "¡Claro! La volvería a ver con gusto.",
+            "Sí, me encantaría verla otra vez.",
+            "Cuenta conmigo. La vería de nuevo con mucho gusto."
+          ],
+          "hint": "Accept and say you'd happily see it again.",
+          "tip": "'Volvería a verla' expresses interest in a second viewing."
+        }
+      ]
+    },
+    {
+      "title": "A change of class",
+      "goal": "Exchange messages with the pottery school. Explain a work conflict, request a Thursday place and ask for written confirmation.",
+      "turns": [
+        {
+          "prompt": "Buenos días. ¿A qué curso se refiere su consulta?",
+          "translation": "Good morning. Which course is your inquiry about?",
+          "replies": [
+            "Le escribo sobre el curso de cerámica.",
+            "Mi consulta se refiere al curso de cerámica.",
+            "Quisiera consultar algo sobre el curso de cerámica."
+          ],
+          "hint": "Open formally and identify the pottery course.",
+          "tip": "'Le escribo sobre' is a short formal way to introduce a topic."
+        },
+        {
+          "prompt": "Está en el grupo de los martes. ¿Qué problema hay con el horario?",
+          "translation": "You're in the Tuesday group. What's the problem with the schedule?",
+          "replies": [
+            "La clase coincide con mi turno de trabajo.",
+            "El nuevo horario se cruza con mi turno de trabajo.",
+            "A esa hora tengo que trabajar."
+          ],
+          "hint": "Explain that the class overlaps with your shift.",
+          "tip": "In 'coincide con', 'con' links the class to the work shift."
+        },
+        {
+          "prompt": "Hay otro grupo los jueves. ¿Le interesaría?",
+          "translation": "There's another group on Thursdays. Would you be interested?",
+          "replies": [
+            "Sí, quisiera cambiarme al grupo del jueves.",
+            "Me gustaría pasar al grupo de los jueves.",
+            "Sí, le agradecería que me cambiara a ese grupo."
+          ],
+          "hint": "Politely ask to move to that group.",
+          "tip": "'Quisiera' plus an infinitive offers a polite request in writing."
+        },
+        {
+          "prompt": "Nos queda una plaza. ¿Ya ha pagado la cuota?",
+          "translation": "We have one place left. Have you paid the fee yet?",
+          "replies": [
+            "Sí, ya he pagado la cuota completa.",
+            "Sí, pagué el importe total.",
+            "Ya aboné la cuota íntegra."
+          ],
+          "hint": "Confirm that you paid the full amount.",
+          "tip": "'Íntegra' and 'completa' both describe a fee paid in full."
+        },
+        {
+          "prompt": "Para tramitar el cambio necesitamos el recibo.",
+          "translation": "We need the receipt to process the change.",
+          "replies": [
+            "Le adjunto el recibo.",
+            "Adjunto el comprobante de pago.",
+            "Le envío el justificante de pago adjunto."
+          ],
+          "hint": "Say that proof of payment is attached.",
+          "tip": "'Le adjunto' names the reader before the verb and the attachment after it."
+        },
+        {
+          "prompt": "Gracias. Ya tiene plaza en el grupo del jueves. ¿Algo más?",
+          "translation": "Thank you. You now have a place in the Thursday group. Anything else?",
+          "replies": [
+            "¿Podría confirmármelo por escrito? Gracias.",
+            "Le agradecería una confirmación por escrito. Muchas gracias.",
+            "¿Me lo confirma por escrito, por favor? Gracias."
+          ],
+          "hint": "Request written confirmation and thank the school.",
+          "tip": "'Por escrito' specifies the form of confirmation you need."
+        }
+      ]
+    },
+    {
+      "title": "A correction on the radio",
+      "goal": "Tell a neighbor about work on the bridge. Correct the closure date, explain who can cross and share the official link.",
+      "turns": [
+        {
+          "prompt": "¿Es verdad que van a cerrar el puente viejo?",
+          "translation": "Is it true they're going to close the old bridge?",
+          "replies": [
+            "Sí, según el ayuntamiento van a repararlo.",
+            "Sí, la municipalidad anunció que lo van a arreglar.",
+            "Sí, el ayuntamiento dice que van a reparar el puente."
+          ],
+          "hint": "Confirm the repair plans and name the town council as your source.",
+          "tip": "Start with 'según' to say where the information comes from."
+        },
+        {
+          "prompt": "¿Dijeron cuánto duraría el cierre?",
+          "translation": "Did they say how long the closure would last?",
+          "replies": [
+            "Dijeron que duraría tres semanas.",
+            "Sí, anunciaron que serían tres semanas.",
+            "Según el aviso, durará tres semanas."
+          ],
+          "hint": "Report the estimate of three weeks.",
+          "tip": "After 'dijeron que', 'duraría' reports a prediction made earlier."
+        },
+        {
+          "prompt": "Oí que cerraban el lunes. ¿Sigue en pie esa fecha?",
+          "translation": "I heard they were closing it on Monday. Is that date still correct?",
+          "replies": [
+            "No, al final cierran el martes.",
+            "Han corregido el aviso. Será el martes.",
+            "No, resulta que el cierre será el martes."
+          ],
+          "hint": "Correct the date to Tuesday.",
+          "tip": "'Al final' can introduce a revised plan after an earlier announcement."
+        },
+        {
+          "prompt": "¿Podré cruzar el puente en bici?",
+          "translation": "Will I be able to cross the bridge by bike?",
+          "replies": [
+            "No, solo podrán pasar los peatones.",
+            "Dijeron que solo se podrá cruzar a pie.",
+            "No, únicamente dejarán pasar a los peatones."
+          ],
+          "hint": "Say that only pedestrians will be allowed through.",
+          "tip": "'A pie' describes the way someone has to cross."
+        },
+        {
+          "prompt": "Entonces tendré que ir en autobús. ¿Cuánto va a costar?",
+          "translation": "Then I'll have to go by bus. How much will it cost?",
+          "replies": [
+            "Dijeron que sería gratis.",
+            "La alcaldesa aseguró que no costaría nada.",
+            "Según el ayuntamiento, el autobús será gratuito."
+          ],
+          "hint": "Report that the bus will be free.",
+          "tip": "Use 'sería' when repeating what someone predicted about the price."
+        },
+        {
+          "prompt": "¿Dónde puedo comprobarlo?",
+          "translation": "Where can I check that?",
+          "replies": [
+            "Te pasaré el enlace oficial.",
+            "Ahora te mando el enlace del ayuntamiento.",
+            "Te voy a enviar el enlace oficial."
+          ],
+          "hint": "Offer to send the official link.",
+          "tip": "'Te paso' is a conversational way to offer to send something right away."
+        }
+      ]
+    },
+    {
+      "title": "A portrait on the gallery wall",
+      "goal": "Help a friend choose a portrait for a photo exhibition. React to the news later and wish them well on opening night.",
+      "turns": [
+        {
+          "prompt": "Solo puedo enviar una foto. ¿Cuál elegirías, el puerto o el retrato?",
+          "translation": "I can only send one photo. Which would you choose, the harbor or the portrait?",
+          "replies": [
+            "Yo elegiría el retrato.",
+            "Te recomiendo el retrato.",
+            "Me quedaría con el retrato."
+          ],
+          "hint": "Recommend the portrait.",
+          "tip": "'Elegiría' gives your own choice as gentle advice."
+        },
+        {
+          "prompt": "¿No te parece que está un poco oscuro?",
+          "translation": "Don't you think it's a little dark?",
+          "replies": [
+            "Se ve bien la cara.",
+            "La cara se distingue perfectamente.",
+            "Un poco, pero se ve muy bien el rostro."
+          ],
+          "hint": "Reassure your friend that the face is easy to see.",
+          "tip": "'Se ve bien' tells your friend the important detail is clear."
+        },
+        {
+          "prompt": "De acuerdo, voy a enviarlo ahora mismo.",
+          "translation": "All right, I'm going to send it right now.",
+          "replies": [
+            "¡Ojalá lo elijan!",
+            "Espero que seleccionen tu retrato.",
+            "¡Ojalá que lo escojan!"
+          ],
+          "hint": "Say you hope they choose the portrait.",
+          "tip": "'Ojalá' needs the subjunctive. Use 'lo' for the masculine noun 'retrato'."
+        },
+        {
+          "prompt": "¿Te acuerdas del retrato que envié el mes pasado? ¡Lo han elegido!",
+          "translation": "Remember the portrait I sent last month? They chose it!",
+          "replies": [
+            "¡Me alegra que lo hayan elegido!",
+            "¡Qué alegría que hayan seleccionado tu retrato!",
+            "¡Me alegro mucho de que te hayan elegido!"
+          ],
+          "hint": "Express delight that your friend's work was selected.",
+          "tip": "'Hayan elegido' describes the earlier choice you're celebrating now."
+        },
+        {
+          "prompt": "La inauguración es esta noche. ¿Podrás venir?",
+          "translation": "The opening is tonight. Will you be able to come?",
+          "replies": [
+            "Lo siento, esta noche no puedo ir.",
+            "Siento no poder ir esta noche.",
+            "Me da pena, pero hoy no podré ir."
+          ],
+          "hint": "Say you're sorry you can't make it tonight.",
+          "tip": "'Siento' plus an infinitive works when you're the person who can't go."
+        },
+        {
+          "prompt": "Te mandaré fotos. ¡Estoy temblando de los nervios!",
+          "translation": "I'll send you photos. I'm shaking with nerves!",
+          "replies": [
+            "¡Que te vaya muy bien esta noche!",
+            "¡Te deseo mucho éxito esta noche!",
+            "¡Ojalá te salga todo de maravilla!"
+          ],
+          "hint": "Wish your friend a successful evening.",
+          "tip": "Start a short good wish with 'que' and a subjunctive verb like 'vaya'."
+        }
+      ]
+    },
+    {
+      "title": "Clouds over the meteor shower",
+      "goal": "Plan a night of stargazing with a friend. Choose a nearby spot, suggest a backup if it rains and agree when to call.",
+      "turns": [
+        {
+          "prompt": "¿Dónde veremos la lluvia de estrellas esta noche?",
+          "translation": "Where will we watch the meteor shower tonight?",
+          "replies": [
+            "En las afueras, porque hay menos luz.",
+            "Podríamos ir a las afueras. Allí hay menos luz.",
+            "En las afueras se verá mejor porque hay menos luz."
+          ],
+          "hint": "Suggest the outskirts because there's less light.",
+          "tip": "Use 'en las afueras' for the edge of town."
+        },
+        {
+          "prompt": "¿Y no sería mejor ir hasta la sierra?",
+          "translation": "Wouldn't it be better to go all the way to the mountains?",
+          "replies": [
+            "Si tuviera coche, iría a la sierra.",
+            "Iría si tuviera un auto.",
+            "Si tuviera carro, sí iría."
+          ],
+          "hint": "Explain that you'd go there if you had a car.",
+          "tip": "'Si tuviera' imagines having the car. 'Iría' gives the trip you'd make."
+        },
+        {
+          "prompt": "Entonces vamos andando a las afueras. ¿Y si está nublado?",
+          "translation": "Then let's walk to the outskirts. What if it's cloudy?",
+          "replies": [
+            "Esperemos un rato. Puede que despeje.",
+            "Yo esperaría un poco, por si despeja.",
+            "Podemos esperar. Tal vez se despeje."
+          ],
+          "hint": "Suggest waiting because it might clear up.",
+          "tip": "'Puede que' pairs with 'despeje' to give a reason to wait."
+        },
+        {
+          "prompt": "¿Y qué hacemos si empieza a llover?",
+          "translation": "And what do we do if it starts to rain?",
+          "replies": [
+            "Podríamos ver la transmisión en directo.",
+            "Si llueve, vemos la transmisión en vivo.",
+            "¿Y si vemos la emisión en directo?"
+          ],
+          "hint": "Suggest watching the live broadcast.",
+          "tip": "'Podríamos' proposes a backup without making the decision for your friend."
+        },
+        {
+          "prompt": "¿Qué vas a llevar por si hace frío?",
+          "translation": "What will you bring in case it's cold?",
+          "replies": [
+            "Llevaré una manta.",
+            "Voy a llevar una cobija.",
+            "Yo llevo una frazada."
+          ],
+          "hint": "Offer to bring a blanket.",
+          "tip": "'Por si' means in case. You can answer with what you'll bring."
+        },
+        {
+          "prompt": "¿A qué hora me llamas para decidir?",
+          "translation": "What time will you call me to decide?",
+          "replies": [
+            "En cualquier caso, te llamaré a las diez.",
+            "De todas formas, te llamo a las diez.",
+            "Pase lo que pase, voy a llamarte a las diez."
+          ],
+          "hint": "Promise to call at ten either way.",
+          "tip": "'De todas formas' keeps the promise in place even if the weather changes."
+        }
+      ]
     }
   ]
 }
