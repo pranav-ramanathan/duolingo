@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:senda/core/model.dart';
+import 'package:senda/core/spanish_numbers.dart';
 
 part 'spanish_phrases.dart';
 
@@ -279,7 +280,17 @@ String _core(_Form form) {
       .replaceFirstMapped(_room, (m) => '${m[1]} ')
       .replaceFirst('quinientos gramos ', 'medio kilo ')
       .split(' ')
-      .map((word) => _spoken[word] ?? word)
+      .map((word) {
+        final mapped = _spoken[word];
+        if (mapped != null) return mapped;
+        final digits = RegExp(r'^\d{1,3}$').hasMatch(word)
+            ? int.tryParse(word)
+            : null;
+        final spoken = digits != null && digits >= 2
+            ? spanishNumberWords(digits)
+            : null;
+        return spoken != null ? _plain(spoken) : word;
+      })
       .join(' ')
       .replaceFirstMapped(_hour, (m) => m[1]!);
 }

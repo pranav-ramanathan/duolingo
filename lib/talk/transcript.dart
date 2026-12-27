@@ -417,16 +417,23 @@ class ConversationSummary extends StatelessWidget {
     required this.dialogue,
     required this.earned,
     required this.alreadyCompleted,
+    this.saving = false,
+    this.saveFailed = false,
   });
   final Dialogue dialogue;
   final int earned;
   final bool alreadyCompleted;
+  final bool saving;
+  final bool saveFailed;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final result = switch ((dialogue.finished, alreadyCompleted)) {
-      (true, _) => earned > 0 ? '+$earned XP' : 'Practiced again',
+      (true, _) when saving => 'Saving…',
+      (true, _) when earned > 0 =>
+        saveFailed ? '+$earned XP (in memory)' : '+$earned XP',
+      (true, _) => 'Practiced again',
       (false, true) => 'Already completed',
       (false, false) => 'Finish the scene to earn XP',
     };

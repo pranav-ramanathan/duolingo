@@ -211,35 +211,55 @@ class _LessonScreenState extends State<LessonScreen> {
                     streak: widget.state.streak,
                     saveFailed: widget.state.saveFailed,
                   ),
-                  _Phase.expired => _TimeUp(
-                    solved: _session.solved,
-                    total: _session.total,
-                    onRepeat: () => setState(_start),
-                    onResume: () => setState(() {
-                      _untimed = true;
-                      _phase = _Phase.learning;
-                    }),
-                    onExit: _exit,
-                  ),
-                  _Phase.learning => Column(
+                  _Phase.learning || _Phase.expired => Stack(
                     children: [
-                      _LessonHeader(
-                        progress: _session.progress,
-                        seconds: _timed ? 60 - _elapsed : null,
-                        onExit: _exit,
-                      ),
-                      Expanded(
-                        child: _ExerciseView(
-                          key: ObjectKey(_session.prompt),
-                          session: _session,
-                          course: _course,
-                          sound: widget.state.sound,
-                          keyboard: MediaQuery.viewInsetsOf(context).bottom > 0,
-                          onCheck: _check,
-                          onContinue: _next,
-                          onReplace: () => setState(_session.replaceAudio),
+                      Offstage(
+                        offstage: _phase == _Phase.expired,
+                        child: IgnorePointer(
+                          ignoring: _phase == _Phase.expired,
+                          child: ExcludeSemantics(
+                            excluding: _phase == _Phase.expired,
+                            child: Column(
+                              children: [
+                                _LessonHeader(
+                                  progress: _session.progress,
+                                  seconds: _timed ? 60 - _elapsed : null,
+                                  onExit: _exit,
+                                ),
+                                Expanded(
+                                  child: _ExerciseView(
+                                    key: ObjectKey(_session.prompt),
+                                    session: _session,
+                                    course: _course,
+                                    sound: widget.state.sound,
+                                    keyboard:
+                                        MediaQuery.viewInsetsOf(
+                                          context,
+                                        ).bottom >
+                                        0,
+                                    suspended: _phase == _Phase.expired,
+                                    onCheck: _check,
+                                    onContinue: _next,
+                                    onReplace: () =>
+                                        setState(_session.replaceAudio),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
+                      if (_phase == _Phase.expired)
+                        _TimeUp(
+                          solved: _session.solved,
+                          total: _session.total,
+                          onRepeat: () => setState(_start),
+                          onResume: () => setState(() {
+                            _untimed = true;
+                            _phase = _Phase.learning;
+                          }),
+                          onExit: _exit,
+                        ),
                     ],
                   ),
                 },

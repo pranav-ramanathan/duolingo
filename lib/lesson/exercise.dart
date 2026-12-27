@@ -10,6 +10,7 @@ class _ExerciseView extends StatefulWidget {
     required this.course,
     required this.sound,
     required this.keyboard,
+    this.suspended = false,
     required this.onCheck,
     required this.onContinue,
     required this.onReplace,
@@ -19,6 +20,7 @@ class _ExerciseView extends StatefulWidget {
   final Course course;
   final bool sound;
   final bool keyboard;
+  final bool suspended;
   final ValueChanged<String> onCheck;
   final VoidCallback onContinue;
   final VoidCallback onReplace;
@@ -77,6 +79,12 @@ class _ExerciseViewState extends State<_ExerciseView>
             state == AppLifecycleState.paused)) {
       setState(_stop);
     }
+  }
+
+  @override
+  void didUpdateWidget(_ExerciseView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.suspended && !oldWidget.suspended) _stop();
   }
 
   @override

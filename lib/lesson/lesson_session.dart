@@ -83,6 +83,7 @@ class Prompt {
     expected,
     alternatives: alternatives,
     spanish: kind != Exercise.choice,
+    spoken: kind == Exercise.speak,
   );
 }
 

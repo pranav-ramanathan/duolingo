@@ -15,6 +15,8 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
   Timer? _clock;
   Timer? _deal;
   bool _finished = false;
+  bool _saving = false;
+  bool _awarded = false;
 
   @override
   void initState() {
@@ -31,6 +33,8 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
     ]);
     _remaining = _seconds;
     _finished = false;
+    _saving = false;
+    _awarded = false;
   }
 
   @override
@@ -72,17 +76,35 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
     _clock?.cancel();
     _clock = null;
     _deal?.cancel();
-    setState(() => _finished = true);
-    if (_round.matched.isNotEmpty || _round.missed.isNotEmpty) {
-      unawaited(
-        widget.state.complete(
-          null,
-          correct: _round.matched.difference(_round.missed),
-          missed: _round.missed,
-          xp: _round.xp,
-        ),
-      );
+    final shouldSave = _round.matched.isNotEmpty || _round.missed.isNotEmpty;
+    setState(() {
+      _finished = true;
+      _saving = shouldSave;
+    });
+    if (shouldSave) {
+      unawaited(_saveRound());
     }
+  }
+
+  Future<void> _saveRound() async {
+    if (_awarded) return;
+    _awarded = true;
+    await widget.state.complete(
+      null,
+      correct: _round.matched.difference(_round.missed),
+      missed: _round.missed,
+      xp: _round.xp,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+  }
+
+  Future<void> _retrySave() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    await widget.state.refreshDay();
+    if (!mounted) return;
+    setState(() => _saving = false);
   }
 
   @override
@@ -119,21 +141,26 @@ class _MatchPairsScreenState extends State<_MatchPairsScreen> {
         ),
       );
     }
-    return Scaffold(
-      body: SafeArea(
-        child: _finished
-            ? _RoundResult(
-                round: _round,
-                state: widget.state,
-                playAgain: () => setState(_reset),
-              )
-            : Column(
-                children: [
-                  _timerBar(),
-                  Expanded(child: _board()),
-                  _statusBar(),
-                ],
-              ),
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        body: SafeArea(
+          child: _finished
+              ? _RoundResult(
+                  round: _round,
+                  state: widget.state,
+                  saving: _saving,
+                  onRetry: _retrySave,
+                  playAgain: () => setState(_reset),
+                )
+              : Column(
+                  children: [
+                    _timerBar(),
+                    Expanded(child: _board()),
+                    _statusBar(),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -339,11 +366,15 @@ class _RoundResult extends StatelessWidget {
   const _RoundResult({
     required this.round,
     required this.state,
+    required this.saving,
+    required this.onRetry,
     required this.playAgain,
   });
 
   final PairRound round;
   final LearningState state;
+  final bool saving;
+  final VoidCallback onRetry;
   final VoidCallback playAgain;
 
   @override
@@ -394,27 +425,52 @@ class _RoundResult extends StatelessWidget {
               listenable: state,
               builder: (context, _) {
                 final missed = state.mistakes.intersection(round.missed);
-                if (missed.isEmpty) return const SizedBox.shrink();
-                final items = state.reviewItems
-                    .where((phrase) => missed.contains(phrase.id))
-                    .toList();
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ActionButton(
-                    label: 'Review mistakes',
-                    color: InkColors.blue,
-                    onPressed: () =>
-                        _start(context, state, items, LessonMode.mistakes),
-                  ),
+                final saveFailed =
+                    !saving &&
+                    state.saveFailed &&
+                    (round.matched.isNotEmpty || round.missed.isNotEmpty);
+                return Column(
+                  children: [
+                    if (saveFailed) ...[
+                      const Text(
+                        'Progress is in memory. Saving to this device failed.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      ActionButton(
+                        label: 'Retry save',
+                        color: InkColors.blue,
+                        onPressed: onRetry,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (!saving && missed.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: ActionButton(
+                          label: 'Review mistakes',
+                          color: InkColors.blue,
+                          onPressed: () {
+                            final items = state.reviewItems
+                                .where((phrase) => missed.contains(phrase.id))
+                                .toList();
+                            _start(context, state, items, LessonMode.mistakes);
+                          },
+                        ),
+                      ),
+                  ],
                 );
               },
             ),
-            ActionButton(label: 'Play again', onPressed: playAgain),
+            ActionButton(
+              label: 'Play again',
+              onPressed: saving ? null : playAgain,
+            ),
             const SizedBox(height: 12),
             ActionButton(
-              label: 'Done',
+              label: saving ? 'Saving…' : 'Done',
               outlined: true,
-              onPressed: () => Navigator.pop(context),
+              onPressed: saving ? null : () => Navigator.pop(context),
             ),
           ],
         ),

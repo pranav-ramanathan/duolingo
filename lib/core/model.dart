@@ -50,6 +50,7 @@ class LearningState extends ChangeNotifier {
       spanish,
       now ?? DateTime.now,
       openPreferences ?? SharedPreferences.getInstance,
+      reload: openPreferences == null,
     );
   }
 
@@ -450,6 +451,10 @@ class LearningState extends ChangeNotifier {
   }
 
   Future<void> refreshDay() async {
+    if (!_canEdit) return;
+    if (_learners.preferences != null) {
+      await _writes;
+    }
     if (!_canEdit) return;
     final today = _today;
     final changed = today != _lastSeen;

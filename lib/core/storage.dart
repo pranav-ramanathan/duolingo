@@ -57,12 +57,14 @@ Object? _readSlot(SharedPreferences prefs, String slot) {
 Future<LearningState> _loadProfile(
   Course course,
   DateTime Function() now,
-  Future<SharedPreferences> Function() openPreferences,
-) async {
+  Future<SharedPreferences> Function() openPreferences, {
+  bool reload = true,
+}) async {
   final trace = Perf.start(PerfOp.storageRead);
   final SharedPreferences prefs;
   try {
     prefs = await Perf.read(PerfOp.storageOpen, openPreferences);
+    if (reload) await prefs.reload();
   } on Exception {
     trace?.finish(success: false);
     // Keep the session playable. Do not overwrite a profile we could not read.

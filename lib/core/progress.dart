@@ -17,12 +17,22 @@ class _CourseProgress {
       for (final lesson in unit.lessons) lesson.id: index,
   };
   int startingUnit = 0;
+  String? _unknownStartingUnit;
   final completed = <String>{};
   final legendary = <String>{};
   final chests = <String>{};
   final roleplays = <String>{};
   final roleplayRecaps = <String, RoleplayRecap>{};
   final cards = <String, _Card>{};
+  // Preserve well-formed IDs from a newer/larger course bundle across saves.
+  final _extraCompleted = <String>{};
+  final _extraLegendary = <String>{};
+  final _extraChests = <String>{};
+  final _extraCards = <String, _Card>{};
+
+  static final _unitId = RegExp(r'^[a-z]+/\d+$');
+  static final _lessonId = RegExp(r'^[a-z]+/\d+/\d+$');
+  static final _phraseId = RegExp(r'^[a-z]+/\d+/\d+/\d+$');
 
   // Earlier lessons stay playable without counting as completed.
   Lesson get current => course.units
@@ -65,26 +75,69 @@ class _CourseProgress {
   }
 
   Map<String, Object> toJson() => {
-    if (startingUnit > 0) 'startingUnit': course.units[startingUnit].id,
-    'completed': completed.toList(),
-    'legendary': legendary.toList(),
-    'chests': chests.toList(),
+    if (startingUnit > 0)
+      'startingUnit': course.units[startingUnit].id
+    else if (_unknownStartingUnit != null)
+      'startingUnit': _unknownStartingUnit!,
+    'completed': [...completed, ..._extraCompleted],
+    'legendary': [...legendary, ..._extraLegendary],
+    'chests': [...chests, ..._extraChests],
     'roleplays': roleplays.toList(),
     if (roleplayRecaps.isNotEmpty) 'roleplayRecaps': roleplayRecaps,
-    'cards': cards,
+    'cards': {...cards, ..._extraCards},
   };
 
   void restore(Map<String, dynamic> json) {
     final lessonIds = lessons.map((lesson) => lesson.id).toSet();
     final unitIds = course.units.map((unit) => unit.id).toSet();
-    // Older saves have no starting unit. Ignore an unknown ID without
-    // discarding the rest of the learner's progress.
-    final start = course.units.indexWhere((u) => u.id == json['startingUnit']);
-    if (start >= 0) startingUnit = start;
-    completed.addAll(_strings(json['completed']).where(lessonIds.contains));
-    legendary.addAll(_strings(json['legendary']).where(completed.contains));
-    chests.addAll(_strings(json['chests']).where(unitIds.contains));
-    roleplays.addAll(_strings(json['roleplays']));
+    final rawStart = json['startingUnit'];
+    if (rawStart != null) {
+      if (rawStart is! String || !_unitId.hasMatch(rawStart)) {
+        throw const FormatException('Invalid starting unit.');
+      }
+      final start = course.units.indexWhere((u) => u.id == rawStart);
+      if (start >= 0) {
+        startingUnit = start;
+      } else {
+        _unknownStartingUnit = rawStart;
+      }
+    }
+    for (final id in _strings(json['completed'])) {
+      if (!_lessonId.hasMatch(id)) {
+        throw const FormatException('Invalid completed lesson ID.');
+      }
+      if (lessonIds.contains(id)) {
+        completed.add(id);
+      } else {
+        _extraCompleted.add(id);
+      }
+    }
+    for (final id in _strings(json['legendary'])) {
+      if (!_lessonId.hasMatch(id)) {
+        throw const FormatException('Invalid legendary lesson ID.');
+      }
+      if (completed.contains(id)) {
+        legendary.add(id);
+      } else if (_extraCompleted.contains(id)) {
+        _extraLegendary.add(id);
+      }
+    }
+    for (final id in _strings(json['chests'])) {
+      if (!_unitId.hasMatch(id)) {
+        throw const FormatException('Invalid chest ID.');
+      }
+      if (unitIds.contains(id)) {
+        chests.add(id);
+      } else {
+        _extraChests.add(id);
+      }
+    }
+    for (final id in _strings(json['roleplays'])) {
+      if (id.trim().isEmpty) {
+        throw const FormatException('Invalid roleplay ID.');
+      }
+      roleplays.add(id);
+    }
     final recaps = json['roleplayRecaps'];
     if (recaps is Map<String, dynamic>) {
       for (final entry in recaps.entries) {
@@ -92,8 +145,14 @@ class _CourseProgress {
       }
     }
     for (final entry in _object(json['cards']).entries) {
+      if (!_phraseId.hasMatch(entry.key)) {
+        throw const FormatException('Invalid card ID.');
+      }
+      final card = _Card.restore(_object(entry.value));
       if (phrases.containsKey(entry.key)) {
-        cards[entry.key] = _Card.restore(_object(entry.value));
+        cards[entry.key] = card;
+      } else {
+        _extraCards[entry.key] = card;
       }
     }
   }
@@ -113,7 +172,11 @@ class _Card {
   static _Card answer(_Card? previous, int day, {required bool missed}) {
     if (missed) return _Card(0, day, previous?.learned ?? false);
     // Extra practice before the due date cannot skip future review intervals.
-    if (previous != null && previous.due > day && !previous.missed) {
+    // Rebase impossible future dates produced before a backward clock jump.
+    if (previous != null &&
+        !previous.missed &&
+        previous.due > day &&
+        previous.due <= day + _intervals[previous.level - 1]) {
       return previous;
     }
     final level = min((previous?.level ?? 0) + 1, _intervals.length);
@@ -192,12 +255,19 @@ class _Day {
     'claims': claims.toList(),
   };
 
+  static const _validClaims = {'goal', 'xp', 'lessons', 'perfect'};
+
   factory _Day.restore(Map<String, dynamic> json) {
     final day = _Day(frozen: json['frozen'] as bool)
       ..xp = _count(json['xp'])
       ..lessons = _count(json['lessons'])
       ..perfect = _count(json['perfect']);
-    day.claims.addAll(_strings(json['claims']));
+    for (final claim in _strings(json['claims'])) {
+      if (!_validClaims.contains(claim)) {
+        throw const FormatException('Invalid claim.');
+      }
+      day.claims.add(claim);
+    }
     if (day.perfect > day.lessons ||
         (day.frozen &&
             (day.xp > 0 || day.lessons > 0 || day.claims.isNotEmpty))) {
