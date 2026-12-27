@@ -42,8 +42,10 @@ the debug signing key. Debug builds and IDE sync leave the release signing
 configuration unloaded, even when signing files are present. Debug and
 profile builds allow internet access for Flutter tooling. The release
 manifest omits that permission and disables Android backup. Speech input
-uses an optional microphone and requires runtime permission. Speech
-services are supplied by the device.
+uses an optional microphone and requires runtime permission. Spanish
+recognition prefers the on-device service and can use the bundled
+[offline recognizer](offline-speech.md). The first Android build downloads
+its verified model unless the build cache is already populated.
 
 ## Release
 

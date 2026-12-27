@@ -37,6 +37,14 @@ The [voice credits](../assets/licenses/voices.txt) document the synthesis
 models and source recordings used for locally generated speech. The app
 lists these credits under Senda voices when the file is bundled.
 
+## Offline speech recognition
+
+The [speech recognition notices](../assets/licenses/offline-speech.txt)
+cover Vosk Android 0.3.75, the small Spanish model 0.42, Java Native Access
+5.18.1 and native dependencies. The app lists these separately from the
+pronunciation recordings. See [offline speech](offline-speech.md) for the
+model source and verification steps.
+
 ## Senda artwork
 
 Senda draws its original [fox in seven poses](../lib/art/fox.dart),

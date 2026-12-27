@@ -14,6 +14,9 @@ void main() {
       unorderedEquals([
         'Fluento',
         'Nunito',
+        'Vosk Android',
+        'Vosk Spanish model',
+        'Java Native Access',
         if (manifest.listAssets().contains('assets/licenses/voices.txt'))
           'Senda voices',
       ]),
