@@ -1,0 +1,7 @@
+# Content candidates
+
+Run `python3 tools/content/farm_tatoeba.py --sentences sentences_detailed.tsv.bz2 --links links.tsv.bz2 --output candidates.json`. HTTPS URLs are also accepted. The detailed sentence export must include the license column and named contributors. Only explicitly CC BY 2.0 FR sentences on both sides are accepted; retain IDs, credits and metadata when distributing. Obtain the official Tatoeba exports separately and check their current format and license. No audio is downloaded. Candidate translations, language, region, safety, CEFR and topic classification are heuristics and require human review. Reuse is prioritized across lessons, not guaranteed; inspect the hapax report. Output is not ready to ship.
+
+Run `python3 tools/content/build_glossary.py --kaikki spanish.jsonl` (omit `--kaikki` for an offline course-only fallback). The output separates metadata and entries. An empty `en` list means no translation is known, not that the token has a usable gloss. Wiktionary-derived entries are CC BY-SA 4.0; retain attribution and provide the applicable source and contributor history before distributing. Kaikki forms and glosses can be ambiguous, so every entry requires review. The fallback does not infer individual word translations from sentence pairs.
+
+`python3 tools/content/audit_curriculum.py [course.json] [--glossary glossary.json]` reports course target coverage; alternatives, conversation replies and library lines are included by the glossary builder. Topic counts use keyword heuristics and are not curriculum quality assessments.
