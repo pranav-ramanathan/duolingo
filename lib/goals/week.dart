@@ -15,45 +15,47 @@ String _weekTarget(Activity activity) {
 
 void _showWeek(BuildContext context, Activity activity) {
   final text = Theme.of(context).textTheme;
-  _details(
-    context,
-    title: 'Your week',
-    body: Column(
-      children: [
-        Text('${activity.weekXp} XP this week', style: text.titleLarge),
-        Text('${activity.lastWeekXp} XP last week', style: text.bodySmall),
-        const SizedBox(height: 18),
-        _DayStrip(activity),
-        const SizedBox(height: 14),
-        Text(_weekTarget(activity), style: text.titleMedium),
-        const SizedBox(height: 6),
-        Text(
-          'If the week ended now, you’d start Monday in the ${activity.projectedLeague.name} League.',
-        ),
-        const SizedBox(height: 12),
-        for (final tier in League.values.skip(1))
-          Row(
-            children: [
-              _Shield(tier, size: 38),
-              const SizedBox(width: 10),
-              Expanded(child: Text(tier.name, textAlign: TextAlign.start)),
-              Text('${tier.minimum} XP', style: text.titleSmall),
-              const SizedBox(width: 6),
-              Icon(
-                activity.weekXp >= tier.minimum
-                    ? Icons.check_circle_rounded
-                    : Icons.lock_rounded,
-                color: activity.weekXp >= tier.minimum
-                    ? _success(context)
-                    : InkColors.muted(context),
-                semanticLabel: activity.weekXp >= tier.minimum
-                    ? 'Reached'
-                    : 'Locked',
-                size: 18,
-              ),
-            ],
+  unawaited(
+    _details(
+      context,
+      title: 'Your week',
+      body: Column(
+        children: [
+          Text('${activity.weekXp} XP this week', style: text.titleLarge),
+          Text('${activity.lastWeekXp} XP last week', style: text.bodySmall),
+          const SizedBox(height: 18),
+          _DayStrip(activity),
+          const SizedBox(height: 14),
+          Text(_weekTarget(activity), style: text.titleMedium),
+          const SizedBox(height: 6),
+          Text(
+            'If the week ended now, you’d start Monday in the ${activity.projectedLeague.name} League.',
           ),
-      ],
+          const SizedBox(height: 12),
+          for (final tier in League.values.skip(1))
+            Row(
+              children: [
+                _Shield(tier, size: 38),
+                const SizedBox(width: 10),
+                Expanded(child: Text(tier.name, textAlign: TextAlign.start)),
+                Text('${tier.minimum} XP', style: text.titleSmall),
+                const SizedBox(width: 6),
+                Icon(
+                  activity.weekXp >= tier.minimum
+                      ? Icons.check_circle_rounded
+                      : Icons.lock_rounded,
+                  color: activity.weekXp >= tier.minimum
+                      ? _success(context)
+                      : InkColors.muted(context),
+                  semanticLabel: activity.weekXp >= tier.minimum
+                      ? 'Reached'
+                      : 'Locked',
+                  size: 18,
+                ),
+              ],
+            ),
+        ],
+      ),
     ),
   );
 }

@@ -70,7 +70,7 @@ class _CollectionScreenState extends State<_CollectionScreen> with _Playback {
     }
     void flashcards() {
       _leaveList();
-      _push(context, _Flashcards(state.course, items));
+      unawaited(_push(context, _Flashcards(state.course, items)));
     }
 
     final compact =
@@ -187,12 +187,12 @@ class _CollectionScreenState extends State<_CollectionScreen> with _Playback {
       _leaveList();
       final mode = widget.mistakes ? LessonMode.mistakes : LessonMode.words;
       if (starter || widget.mistakes || _order != _Order.course) {
-        _start(context, state, items, mode);
+        unawaited(_start(context, state, items, mode));
       } else {
         // Keep the list in course order, but practice due words first.
         final ids = items.map((item) => item.id).toSet();
         final words = state.reviewItems.where((item) => ids.contains(item.id));
-        _start(context, state, words.toList(), mode);
+        unawaited(_start(context, state, words.toList(), mode));
       }
     }
 
@@ -374,11 +374,13 @@ class _EmptyMistakes extends StatelessWidget {
             color: InkColors.blue,
             onPressed: () {
               final review = state.reviewItems;
-              _start(
-                context,
-                state,
-                review.isEmpty ? state.currentLesson.items : review,
-                LessonMode.review,
+              unawaited(
+                _start(
+                  context,
+                  state,
+                  review.isEmpty ? state.currentLesson.items : review,
+                  LessonMode.review,
+                ),
               );
             },
           ),

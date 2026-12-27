@@ -67,7 +67,7 @@ class _ExerciseViewState extends State<_ExerciseView>
             _prompt.kind == Exercise.choice ||
             _prompt.kind == Exercise.speak)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _request == 0) _play();
+        if (mounted && _request == 0) unawaited(_play());
       });
     }
   }

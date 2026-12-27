@@ -454,7 +454,14 @@ class _RoundResult extends StatelessWidget {
                             final items = state.reviewItems
                                 .where((phrase) => missed.contains(phrase.id))
                                 .toList();
-                            _start(context, state, items, LessonMode.mistakes);
+                            unawaited(
+                              _start(
+                                context,
+                                state,
+                                items,
+                                LessonMode.mistakes,
+                              ),
+                            );
                           },
                         ),
                       ),

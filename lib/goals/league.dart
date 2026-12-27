@@ -144,31 +144,33 @@ class LeagueScreen extends StatelessWidget {
   void _previewTier(BuildContext context, Activity activity, League tier) {
     final remaining = tier.minimum - activity.weekXp;
     final next = tier.next;
-    _details(
-      context,
-      art: _Shield(tier, size: 100),
-      title: '${tier.name} League',
-      body: Column(
-        children: [
-          if (tier == activity.league)
+    unawaited(
+      _details(
+        context,
+        art: _Shield(tier, size: 100),
+        title: '${tier.name} League',
+        body: Column(
+          children: [
+            if (tier == activity.league)
+              Text(
+                'You earned ${activity.lastWeekXp} XP last week. This is your current league.',
+              )
+            else if (remaining > 0)
+              Text(
+                'Earn ${tier.minimum} XP this week to reach ${tier.name} on Monday. You need $remaining more XP.',
+              )
+            else
+              Text(
+                'Your ${activity.weekXp} XP is enough for the ${activity.projectedLeague.name} League next Monday.',
+              ),
+            const SizedBox(height: 12),
             Text(
-              'You earned ${activity.lastWeekXp} XP last week. This is your current league.',
-            )
-          else if (remaining > 0)
-            Text(
-              'Earn ${tier.minimum} XP this week to reach ${tier.name} on Monday. You need $remaining more XP.',
-            )
-          else
-            Text(
-              'Your ${activity.weekXp} XP is enough for the ${activity.projectedLeague.name} League next Monday.',
+              next == null
+                  ? 'Reach ${tier.target} XP in Emerald to finish on the podium.'
+                  : 'In ${tier.name}, ${tier.target} XP puts you in the top 3 and earns at least ${next.name} next week.',
             ),
-          const SizedBox(height: 12),
-          Text(
-            next == null
-                ? 'Reach ${tier.target} XP in Emerald to finish on the podium.'
-                : 'In ${tier.name}, ${tier.target} XP puts you in the top 3 and earns at least ${next.name} next week.',
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -244,29 +246,31 @@ class _RankingRow extends StatelessWidget {
       return;
     }
     final difference = row.xp - activity.weekXp;
-    _details(
-      context,
-      art: _Avatar(row.rival, size: 90),
-      title: name,
-      body: Column(
-        children: [
-          Text(
-            'Offline rival',
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall!.copyWith(color: InkColors.muted(context)),
-          ),
-          const SizedBox(height: 12),
-          Text('$name has a fixed score of ${row.xp} XP in this league.'),
-          const SizedBox(height: 8),
-          Text(
-            difference > 0
-                ? 'Earn $difference more XP to pass $name.'
-                : difference == 0
-                ? 'You’re tied, so you take the higher spot.'
-                : 'You’re ${-difference} XP ahead of $name!',
-          ),
-        ],
+    unawaited(
+      _details(
+        context,
+        art: _Avatar(row.rival, size: 90),
+        title: name,
+        body: Column(
+          children: [
+            Text(
+              'Offline rival',
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall!.copyWith(color: InkColors.muted(context)),
+            ),
+            const SizedBox(height: 12),
+            Text('$name has a fixed score of ${row.xp} XP in this league.'),
+            const SizedBox(height: 8),
+            Text(
+              difference > 0
+                  ? 'Earn $difference more XP to pass $name.'
+                  : difference == 0
+                  ? 'You’re tied, so you take the higher spot.'
+                  : 'You’re ${-difference} XP ahead of $name!',
+            ),
+          ],
+        ),
       ),
     );
   }

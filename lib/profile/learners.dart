@@ -1,9 +1,11 @@
 part of 'settings_screen.dart';
 
 void showLearners(BuildContext context, LearningState state) {
-  Navigator.push<void>(
-    context,
-    MaterialPageRoute(builder: (_) => _LearnersScreen(state)),
+  unawaited(
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => _LearnersScreen(state)),
+    ),
   );
 }
 

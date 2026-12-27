@@ -163,10 +163,11 @@ def check_release_and_lint_guards(root: Path) -> list[str]:
         violations.append("analysis_options.yaml: missing analysis_options.yaml")
     else:
         content = analysis.read_text(encoding="utf-8")
-        if not re.search(r"^\s*unawaited_futures:\s*true\s*$", content, re.MULTILINE):
-            violations.append(
-                "analysis_options.yaml: expected 'unawaited_futures: true' lint rule"
-            )
+        for rule in ("unawaited_futures", "discarded_futures"):
+            if not re.search(rf"^\s*{rule}:\s*true\s*$", content, re.MULTILINE):
+                violations.append(
+                    f"analysis_options.yaml: expected '{rule}: true' lint rule"
+                )
 
     for path in _iter_dart_files(root, "lib"):
         rel = path.relative_to(root)

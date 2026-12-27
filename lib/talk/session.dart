@@ -64,7 +64,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     WidgetsBinding.instance.addObserver(this);
     if (_call && !_muted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _play(_prompt);
+        if (mounted) unawaited(_play(_prompt));
       });
     }
   }
@@ -162,7 +162,9 @@ class _ConversationScreenState extends State<ConversationScreen>
       return;
     }
     if (_chat.hasClients) _chat.jumpTo(0);
-    if (_call && !_muted) _play(_prompt, rate: reply.accepted ? 1 : .78);
+    if (_call && !_muted) {
+      unawaited(_play(_prompt, rate: reply.accepted ? 1 : .78));
+    }
   }
 
   void _retry({required bool call}) {
@@ -171,7 +173,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       _recap = false;
       _usedCall = _call = call;
     });
-    if (call && !_muted) _play(_prompt);
+    if (call && !_muted) unawaited(_play(_prompt));
   }
 
   Future<void> _saveRoleplay() async {
@@ -214,7 +216,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       _muted = !_muted;
       if (_muted) _captions = true;
     });
-    if (!_muted) _play(_prompt);
+    if (!_muted) unawaited(_play(_prompt));
   }
 
   Future<void> _help({bool suggestions = false}) async {
@@ -381,12 +383,14 @@ class _ConversationScreenState extends State<ConversationScreen>
             }
             final scene = widget.scene;
             final recap = scene.recapFrom(widget.state.roleplayRecaps);
-            _playLines([
-              for (final (index, turn) in scene.turns.indexed) ...[
-                turn.prompt,
-                turn.replyFor(recap?.turns[index]),
-              ],
-            ]);
+            unawaited(
+              _playLines([
+                for (final (index, turn) in scene.turns.indexed) ...[
+                  turn.prompt,
+                  turn.replyFor(recap?.turns[index]),
+                ],
+              ]),
+            );
           },
         ),
       ],
@@ -413,7 +417,7 @@ class _ConversationScreenState extends State<ConversationScreen>
               _usedCall = true;
               _typing = _draft.text.isNotEmpty;
             });
-            if (!_muted) _play(_prompt);
+            if (!_muted) unawaited(_play(_prompt));
           },
         ),
     ],

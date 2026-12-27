@@ -55,7 +55,7 @@ class _SendaAppState extends State<SendaApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => _state?.refreshDay());
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {

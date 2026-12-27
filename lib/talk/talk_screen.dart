@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:senda/art/fox.dart';
 import 'package:senda/core/model.dart';
@@ -81,10 +83,12 @@ class _CatalogueState extends State<_Catalogue> {
       builder: (_) => screen,
     );
     _pages.add(page);
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(page).whenComplete(() => _pages.remove(page));
+    unawaited(
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(page).whenComplete(() => _pages.remove(page)),
+    );
   }
 
   void _open(Scene scene, {required bool call, bool recap = false}) => _push(

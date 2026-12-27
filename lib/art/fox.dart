@@ -50,14 +50,14 @@ class _SendaFoxState extends State<SendaFox>
     if (widget.animate &&
         TickerMode.of(context) &&
         !MediaQuery.disableAnimationsOf(context)) {
-      _motion.forward();
+      unawaited(_motion.forward());
     }
   }
 
   void _scheduleNext(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
       _pause = Timer(const Duration(milliseconds: 2450), () {
-        _motion.forward(from: 0);
+        unawaited(_motion.forward(from: 0));
       });
     }
   }

@@ -172,15 +172,17 @@ class _EpisodePlayerState extends State<EpisodePlayer>
       final reduceMotion =
           MediaQuery.disableAnimationsOf(context) ||
           MediaQuery.accessibleNavigationOf(context);
-      Scrollable.ensureVisible(
-        anchor,
-        alignmentPolicy: tall
-            ? ScrollPositionAlignmentPolicy.explicit
-            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 240),
-        curve: Curves.easeOut,
+      unawaited(
+        Scrollable.ensureVisible(
+          anchor,
+          alignmentPolicy: tall
+              ? ScrollPositionAlignmentPolicy.explicit
+              : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
+          curve: Curves.easeOut,
+        ),
       );
     });
   }
@@ -199,7 +201,7 @@ class _EpisodePlayerState extends State<EpisodePlayer>
       setState(() => _asking = true);
       _reveal(_quiz);
     } else if (_last) {
-      _finish();
+      unawaited(_finish());
     } else {
       setState(() {
         _index++;

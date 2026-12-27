@@ -203,10 +203,12 @@ class _CoursePathState extends State<_CoursePath> {
         MediaQuery.accessibleNavigationOf(context)) {
       _scroll.jumpTo(target);
     } else {
-      _scroll.animateTo(
-        target,
-        duration: const Duration(milliseconds: 380),
-        curve: Curves.easeOutCubic,
+      unawaited(
+        _scroll.animateTo(
+          target,
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.easeOutCubic,
+        ),
       );
     }
   }
@@ -228,9 +230,11 @@ class _CoursePathState extends State<_CoursePath> {
   }
 
   void _guide(_UnitLayout layout) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => _Guidebook(course: _course, layout: layout),
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => _Guidebook(course: _course, layout: layout),
+        ),
       ),
     );
   }

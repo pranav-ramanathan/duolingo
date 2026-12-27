@@ -107,6 +107,7 @@ include: package:flutter_lints/flutter.yaml
 linter:
   rules:
     unawaited_futures: true
+    discarded_futures: true
 """.lstrip(),
     )
 
@@ -261,9 +262,22 @@ void main() {
             "const String perfFlag = 'SENDA_PERF';\n",
         )
         violations = lint.check_release_and_lint_guards(self.root)
-        self.assertEqual(len(violations), 2)
+        self.assertEqual(len(violations), 3)
+        self.assertTrue(any("discarded_futures" in v for v in violations))
         self.assertTrue(any("unawaited_futures" in v for v in violations))
         self.assertTrue(any("SENDA_PERF" in v for v in violations))
+
+    def test_discarded_futures_must_be_enabled(self) -> None:
+        for value in ("false", "# true"):
+            with self.subTest(value=value):
+                _write(
+                    self.root,
+                    "analysis_options.yaml",
+                    f"linter:\n  rules:\n    unawaited_futures: true\n    discarded_futures: {value}\n",
+                )
+                violations = lint.check_release_and_lint_guards(self.root)
+                self.assertEqual(len(violations), 1)
+                self.assertIn("discarded_futures", violations[0])
 
     def test_release_and_lint_guards_allow_guarded_perf(self) -> None:
         _write(
