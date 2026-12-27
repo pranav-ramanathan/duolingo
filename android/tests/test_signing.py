@@ -61,24 +61,38 @@ class SigningTests(unittest.TestCase):
                 return b'{"frameworkVersion":"3.35.3"}'
 
         self.addCleanup(os.chdir, Path.cwd())
-        for command in ("bootstrap", "debug", "release"):
+        for command, flags in (("bootstrap", []), ("debug", []), ("release", []),
+                               ("release", ["--universal"])):
             calls.clear()
             env = dict(HOME=str(self.home), ANDROID_HOME=str(self.home),
                        JAVA_HOME=str(self.home), PATH="", SENDA_SIGN_RELEASE="1")
-            with self.subTest(command=command), patch.dict(os.environ, env, clear=True), \
-                    patch.object(sys, "argv", [str(SCRIPT), command]), \
+            with self.subTest(command=command, flags=flags), patch.dict(os.environ, env, clear=True), \
+                    patch.object(sys, "argv", [str(SCRIPT), command, *flags]), \
                     patch("subprocess.run", tool), patch("subprocess.check_output", tool), \
                     patch("builtins.print"):
                 runpy.run_path(str(SCRIPT), run_name="__main__")
                 flagged = [args for args, flag in calls if flag is not None]
+                targets = [arg for args, _ in calls for arg in args
+                           if str(arg).startswith("--target-platform")]
+                arm64 = command == "release" and "--universal" not in flags
+                self.assertEqual(targets, ["--target-platform=android-arm64"] if arm64 else [])
                 if command == "release":
                     self.assertEqual(len(flagged), 1)
                     self.assertEqual(flagged[0][:3], ["flutter", "build", "apk"])
                     self.assertIn("--release", flagged[0])
                     self.assertIn("--no-android-gradle-daemon", flagged[0])
+                    self.assertNotIn("--split-per-abi", flagged[0])
                 else:
                     self.assertFalse(flagged)
                     self.assertFalse(any(Path(args[0]).name == "keytool" for args, _ in calls))
+
+    def test_universal_requires_release_before_setup(self):
+        for command in ("bootstrap", "debug", "init-signing"):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, SCRIPT, command, "--universal"],
+                                        capture_output=True, text=True, env={"HOME": str(self.home)})
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--universal requires release", result.stderr)
 
     def gradle(self, *tasks, opt_in=False, expect_config=False):
         # Check the Android model during configuration, before any task runs.
@@ -88,6 +102,11 @@ class SigningTests(unittest.TestCase):
             gradle.projectsEvaluated {
                 if (gradle.parent != null) return
                 def app = gradle.rootProject.project(':app')
+                def allAbis = ['armeabi-v7a', 'arm64-v8a', 'x86_64'] as Set
+                def arm64 = ['arm64-v8a'] as Set
+                def target = app.findProperty('target-platform')
+                assert app.android.buildTypes.debug.ndk.abiFilters == allAbis
+                assert app.android.buildTypes.release.ndk.abiFilters == (target == 'android-arm64' ? arm64 : allAbis)
                 def expected = System.getenv('EXPECT_SIGNING') == 'true'
                 def config = app.android.buildTypes.release.signingConfig
                 assert (config != null) == expected
@@ -128,7 +147,8 @@ class SigningTests(unittest.TestCase):
                 self.assertIn("scripts/android-build release", result.stdout)
 
     def test_explicit_standalone_gate_checks_files(self):
-        result = self.gradle(":app:checkReleaseSigning", opt_in=True, expect_config=True)
+        result = self.gradle(":app:checkReleaseSigning", "-Ptarget-platform=android-arm64",
+                             opt_in=True, expect_config=True)
         self.assertEqual(result.returncode, 0, result.stdout)
         (self.keys / "password").unlink()
         result = self.gradle(":app:checkReleaseSigning", opt_in=True)
