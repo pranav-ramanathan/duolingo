@@ -288,6 +288,45 @@ void main() {
     expect(first.roleplayRecaps, hasLength(1));
   });
 
+  testWidgets('pausing a retry keeps the recap and promises no second payout', (
+    tester,
+  ) async {
+    final state = await showTalk(tester);
+    await finishScene(state, Scene.parse(_assets.source).first);
+    await tester.pumpAndSettle();
+    final original = state.roleplayRecaps['Coffee to go'];
+    await tap(tester, find.text('History'));
+    await tap(tester, find.text('Coffee to go'));
+    await tap(tester, find.text('CHAT AGAIN'));
+    await send(tester, 'Quisiera un café.');
+    await tap(tester, find.byTooltip('End roleplay'));
+    expect(find.textContaining('Finish the scene to earn XP'), findsNothing);
+    expect(find.textContaining('Already completed'), findsOneWidget);
+    await tap(tester, find.text('DONE'));
+    expect(state.roleplayRecaps['Coffee to go'], same(original));
+    expect(state.xp, 10);
+  });
+
+  testWidgets('switching learners also dismisses private recent turns', (
+    tester,
+  ) async {
+    const private = 'Private speech in an unfinished retry';
+    audio((call) async => call.method == 'listen' ? private : true);
+    final first = await showTalk(tester, sound: false);
+    await finishScene(first, Scene.parse(_assets.source).first);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('History'));
+    await tap(tester, find.text('Coffee to go'));
+    await tap(tester, find.text('CALL AGAIN'));
+    await tap(tester, find.text('TAP TO SPEAK'));
+    await tap(tester, find.byTooltip('Recent turns'));
+    expect(find.text(private), findsWidgets);
+    await showTalk(tester);
+    expect(find.text(private), findsNothing);
+    expect(find.text('Recent turns'), findsNothing);
+    expect(find.text('Talk'), findsOneWidget);
+  });
+
   testWidgets(
     'chat offers hints and accepts typed answers, then reviews every turn',
     (tester) async {

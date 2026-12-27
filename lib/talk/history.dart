@@ -19,6 +19,7 @@ class ConversationHistory extends StatelessWidget {
   Future<void> _clear(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      routeSettings: RouteSettings(arguments: ModalRoute.of(context)),
       builder: (context) => AlertDialog(
         scrollable: true,
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),

@@ -188,6 +188,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     _dialogue.requestHelp();
     final reply = await showModalBottomSheet<String>(
       context: context,
+      routeSettings: RouteSettings(arguments: ModalRoute.of(context)),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => HelpSheet(
@@ -206,6 +207,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     setState(_stop);
     final openChat = await showModalBottomSheet<bool>(
       context: context,
+      routeSettings: RouteSettings(arguments: ModalRoute.of(context)),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => FractionallySizedBox(
@@ -388,7 +390,13 @@ class _ConversationScreenState extends State<ConversationScreen>
           onReplay: _play,
           scrollController: _review ? null : _chat,
           summary: _review
-              ? ConversationSummary(dialogue: _dialogue, earned: _earned)
+              ? ConversationSummary(
+                  dialogue: _dialogue,
+                  earned: _earned,
+                  alreadyCompleted: widget.state.completedRoleplays.contains(
+                    widget.scene.id,
+                  ),
+                )
               : null,
         );
 

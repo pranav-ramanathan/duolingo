@@ -416,16 +416,20 @@ class ConversationSummary extends StatelessWidget {
     super.key,
     required this.dialogue,
     required this.earned,
+    required this.alreadyCompleted,
   });
   final Dialogue dialogue;
   final int earned;
+  final bool alreadyCompleted;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final result = dialogue.finished
-        ? (earned > 0 ? '+$earned XP' : 'Practiced again')
-        : 'Finish the scene to earn XP';
+    final result = switch ((dialogue.finished, alreadyCompleted)) {
+      (true, _) => earned > 0 ? '+$earned XP' : 'Practiced again',
+      (false, true) => 'Already completed',
+      (false, false) => 'Finish the scene to earn XP',
+    };
     return Column(
       children: [
         SendaFox(

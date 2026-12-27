@@ -61,7 +61,14 @@ class _CatalogueState extends State<_Catalogue> {
     if (_pages.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         for (final page in _pages.toList().reversed) {
-          if (page.isActive) page.navigator?.removeRoute(page);
+          final navigator = page.navigator;
+          if (!page.isActive || navigator == null) continue;
+          // A recent-turns sheet can still show transient dictation.
+          // Dismiss only dialogs owned by this page, leaving other tabs alone.
+          navigator.popUntil(
+            (route) => !identical(route.settings.arguments, page),
+          );
+          navigator.removeRoute(page);
         }
       });
     }
