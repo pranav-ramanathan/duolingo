@@ -70,6 +70,17 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(samples["startup.android.displayed"], [1002, 231])
         self.assertEqual(report["ranking"][0]["name"], "startup.android.displayed")
 
+    def test_startup_ready_frame_before_first_reported_timing_resolves(self):
+        lines = log(
+            start("startup.dart.first_frame"), {"end": 1, "t": 1000, "frame": -1},
+            start("startup.dart.ready"), {"end": 3, "t": 2100, "frame": 1},
+            {"frames": [[2, 2400, 900, 4800, 1000, 2500]]},
+        )
+        report = self.trace(lines)
+        samples = {k: v["samples_ms"] for k, v in report["series"].items()}
+        self.assertEqual(samples["startup.dart.first_frame"], [3.8])
+        self.assertEqual(samples["startup.dart.ready"], [3.8])
+
     def test_overlapping_spans_and_restarts_use_distinct_ids(self):
         lines = log(
             start("storage.read", "span"), start("storage.read", "span", 2000),

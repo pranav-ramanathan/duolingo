@@ -76,9 +76,12 @@ class Attempt:
             return "timeout"
         if self.kind == "span":
             return None
-        # A warm-up frame can precede the first platform frame number.
-        if self.targets == [-1] and self.name in (FIRST, READY) and frames:
-            self.targets = [next(iter(frames))]
+        # A warm-up or initial frame (e.g. -1 or 1) can precede the first
+        # FrameTiming emitted by the engine after Perf.install registers.
+        if self.name in (FIRST, READY) and frames and len(self.targets) == 1:
+            earliest = min(frames)
+            if self.targets[0] < earliest:
+                self.targets = [earliest]
         if not self.targets or any(n not in frames for n in self.targets):
             return "missing frame"
         first = frames[self.targets[0]]
