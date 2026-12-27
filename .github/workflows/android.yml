@@ -1,0 +1,88 @@
+name: Android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A docs-only push must not cancel the previous push's app checks.
+  group: android-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FLUTTER_VERSION: '3.35.3'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # PRs check out a merge commit. Pushes can span several commits.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+
+      - name: Select app checks
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Check the full app if the previous commit is missing (new branch or force push).
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null || \
+              ! git diff --quiet "$BASE" HEAD -- \
+              android/ assets/ ':(glob)lib/**/*.dart' pubspec.yaml pubspec.lock .metadata \
+              scripts/android-build .github/workflows/android.yml; then
+            echo 'apk=true' >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BASE" HEAD -- test/ dart_test.yaml analysis_options.yaml scripts/check-app; then
+            exit 0
+          fi
+          echo 'host=true' >> "$GITHUB_OUTPUT"
+
+      - name: Cache Flutter and pub packages
+        if: steps.changes.outputs.host == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/flutter
+            ~/.pub-cache/hosted
+            ~/.pub-cache/hosted-hashes
+          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: flutter-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: Set up Flutter
+        if: steps.changes.outputs.host == 'true'
+        run: |
+          sdk="$RUNNER_TEMP/flutter"
+          if [[ ! -d "$sdk" ]]; then
+            git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$sdk"
+          fi
+          test "$(git -C "$sdk" rev-parse HEAD)" = a402d9a4376add5bc2d6b1e33e53edaae58c07f8
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+
+      - name: Check formatting, analyze and run Flutter tests
+        if: steps.changes.outputs.host == 'true'
+        run: ./scripts/check-app
+
+      - name: Set up JDK 21 and cache Gradle
+        if: steps.changes.outputs.apk == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle.kts
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
+
+      - name: Build and verify debug APK
+        if: steps.changes.outputs.apk == 'true'
+        env:
+          GRADLE_OPTS: -Dorg.gradle.workers.max=2
+        run: ./scripts/android-build debug
