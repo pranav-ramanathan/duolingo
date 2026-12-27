@@ -6,6 +6,7 @@ import 'package:senda/core/model.dart';
 import 'package:senda/core/text_asset.dart';
 import 'package:senda/perf/perf.dart';
 import 'package:senda/ui/kit.dart';
+import 'package:senda/ui/src/depth_button.dart';
 
 import 'dialogue.dart';
 import 'free_talk.dart';
@@ -299,11 +300,33 @@ class _CallPreview extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              ActionButton(
+              DepthButton(
                 label: 'Call Senda',
-                leading: const Icon(Icons.call_rounded),
-                color: Colors.white,
-                onPressed: onCall,
+                onTap: onCall,
+                fill: Colors.white,
+                lip: const Color(0xFF3FA356),
+                depth: 4,
+                minHeight: 52,
+                radius: BorderRadius.circular(16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.call_rounded, color: Color(0xFF12395B)),
+                      const SizedBox(width: 8),
+                      Text(
+                        'CALL SENDA',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: const Color(0xFF12395B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -355,98 +378,105 @@ class _SceneTile extends StatelessWidget {
     final line = InkColors.line(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        clipBehavior: Clip.antiAlias,
-        color: InkColors.surface(context),
-        shape: RoundedRectangleBorder(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: line, width: 2),
+          boxShadow: [BoxShadow(color: line, offset: const Offset(0, 3))],
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: done ? 'Completed. Chat about' : 'Chat about',
-                child: InkWell(
-                  onTap: onChat,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 4, 14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: color.withValues(alpha: .18),
+        child: Material(
+          clipBehavior: Clip.antiAlias,
+          color: InkColors.surface(context),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: line, width: 2),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: done ? 'Completed. Chat about' : 'Chat about',
+                  child: InkWell(
+                    onTap: onChat,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 4, 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: color.withValues(alpha: .18),
+                            ),
+                            child: Icon(
+                              icon,
+                              size: 28,
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? color
+                                  : Color.lerp(color, Colors.black, .36),
+                            ),
                           ),
-                          child: Icon(
-                            icon,
-                            size: 28,
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? color
-                                : Color.lerp(color, Colors.black, .36),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      scene.title,
-                                      style: text.titleMedium,
-                                    ),
-                                  ),
-                                  if (done)
-                                    const Padding(
-                                      padding: EdgeInsets.only(left: 4),
-                                      child: Icon(
-                                        Icons.check_circle_rounded,
-                                        color: InkColors.green,
-                                        size: 20,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        scene.title,
+                                        style: text.titleMedium,
                                       ),
                                     ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                scene.goal,
-                                style: text.bodySmall?.copyWith(
-                                  color: InkColors.muted(context),
+                                    if (done)
+                                      const Padding(
+                                        padding: EdgeInsets.only(left: 4),
+                                        child: Icon(
+                                          Icons.check_circle_rounded,
+                                          color: InkColors.green,
+                                          size: 20,
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  scene.goal,
+                                  style: text.bodySmall?.copyWith(
+                                    color: InkColors.muted(context),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: IconButton(
-                tooltip: 'Call Senda · ${scene.title}',
-                onPressed: onCall,
-                icon: const Icon(Icons.call_rounded),
-                style: IconButton.styleFrom(
-                  foregroundColor: Theme.of(
-                    context,
-                  ).textButtonTheme.style?.foregroundColor?.resolve({}),
-                  backgroundColor: InkColors.blue.withValues(alpha: .12),
-                  minimumSize: const Size.square(48),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: IconButton(
+                  tooltip: 'Call Senda · ${scene.title}',
+                  onPressed: onCall,
+                  icon: const Icon(Icons.call_rounded),
+                  style: IconButton.styleFrom(
+                    foregroundColor: Theme.of(
+                      context,
+                    ).textButtonTheme.style?.foregroundColor?.resolve({}),
+                    backgroundColor: InkColors.blue.withValues(alpha: .12),
+                    minimumSize: const Size.square(48),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
