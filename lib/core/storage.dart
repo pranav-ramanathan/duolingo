@@ -114,8 +114,7 @@ LearningState _latestProfile(
       active = latest;
     }
   }
-  return learners.active =
-      active ?? LearningState._(course, now, learners, 0);
+  return learners.active = active ?? LearningState._(course, now, learners, 0);
 }
 
 void _restore(LearningState state, Map<String, dynamic> json) {
