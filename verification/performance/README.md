@@ -23,6 +23,32 @@ Monotonic wall time includes process startup and exit. Successful warmups go in
 process exit so the parent can enforce the deadline without polling. On timeout,
 the harness kills and reaps that child before starting the next attempt.
 
+## Compare two medians
+
+Use independent trials under matching conditions. Exclude correlated samples
+such as consecutive frames. From `verification/performance`, compare the two
+files from the example above. Pass the baseline first.
+
+```sh
+python3 -B uncertainty.py out/before.json out/after.json --seed 0
+```
+
+`uncertainty.py` matches series by name and lists the longest baseline medians
+first. It reports the median difference in milliseconds (after minus baseline).
+For each of 2,000 resamples, it draws with replacement from each run
+independently. The 2.5th and 97.5th percentiles give the 95% bootstrap
+interval. The default seed is 0.
+
+An interval entirely below zero reads `faster` and one entirely above zero
+reads `slower`. These labels describe the samples. The interval cannot
+establish causality. A series is `inconclusive` if the interval includes zero
+or any trial failed. The same applies if either file lacks the series or has
+fewer than five samples for it.
+
+Successful warmups stay out of the samples. A failed warmup or measured trial
+sets exit status 1 and keeps the report. Bad input or arguments exit 2.
+Otherwise the command exits 0, even for an inconclusive comparison.
+
 ## Short-command timing check
 
 On an Apple silicon Mac with Python 3.12.11, each round ran `/bin/sleep 0.017`
