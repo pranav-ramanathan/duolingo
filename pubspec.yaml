@@ -22,6 +22,7 @@ flutter:
   assets:
     - assets/course/es.json
     - assets/conversations/es.json
+    - assets/library/es.json
     - assets/fonts/OFL.txt
     - assets/licenses/
   fonts:

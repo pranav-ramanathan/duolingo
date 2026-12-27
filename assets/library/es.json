@@ -1,0 +1,2030 @@
+{
+  "episodes": [
+    {
+      "id": "story-01",
+      "type": "story",
+      "title": "La maleta azul",
+      "subtitle": "The blue suitcase",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Leo",
+          "text": "Ana, el tren sale en cinco minutos.",
+          "translation": "Ana, the train leaves in five minutes."
+        },
+        {
+          "speaker": "Ana",
+          "text": "¡Y no encuentro mi maleta azul!",
+          "translation": "And I can't find my blue suitcase!",
+          "question": {
+            "prompt": "Why is Ana in a hurry?",
+            "choices": [
+              "Her bus is here.",
+              "Her train leaves soon.",
+              "Her train is late."
+            ],
+            "answer": 1,
+            "explanation": "Leo says the train leaves in five minutes, and Ana still needs her bag."
+          }
+        },
+        {
+          "speaker": "Leo",
+          "text": "¿Es esa, al lado de la puerta?",
+          "translation": "Is it that one by the door?"
+        },
+        {
+          "speaker": "Ana",
+          "text": "No, la mía tiene una estrella blanca.",
+          "translation": "No, mine has a white star.",
+          "question": {
+            "prompt": "How can Leo tell which bag is Ana's?",
+            "choices": [
+              "It has a blue star.",
+              "It has a white stripe.",
+              "It has a white star."
+            ],
+            "answer": 2,
+            "explanation": "Ana says “la mía” to refer to her own suitcase. Look for a white star."
+          }
+        },
+        {
+          "speaker": "Leo",
+          "text": "¿Y eso que tienes debajo?",
+          "translation": "What about that thing under you?"
+        },
+        {
+          "speaker": "Ana",
+          "text": "Es un banco, Leo.",
+          "translation": "It's a bench, Leo."
+        },
+        {
+          "speaker": "Leo",
+          "text": "¿Un banco azul con una estrella blanca?",
+          "translation": "A blue bench with a white star?"
+        },
+        {
+          "speaker": "Ana",
+          "text": "¡Ay! ¡Estoy sentada en mi maleta!",
+          "translation": "Oh! I'm sitting on my suitcase!",
+          "question": {
+            "prompt": "Where was the suitcase all along?",
+            "choices": [
+              "Under Ana",
+              "By the door",
+              "On the train"
+            ],
+            "answer": 0,
+            "explanation": "Ana thought she was sitting on a bench. The star gives it away."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-02",
+      "type": "story",
+      "title": "Dos cafés",
+      "subtitle": "Two coffees",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Nuria",
+          "text": "Buenos días. Dos cafés con leche, por favor.",
+          "translation": "Good morning. Two coffees with milk, please."
+        },
+        {
+          "speaker": "Julián",
+          "text": "¿Con azúcar?",
+          "translation": "With sugar?"
+        },
+        {
+          "speaker": "Nuria",
+          "text": "Solo uno. El otro, sin azúcar.",
+          "translation": "Just one. The other one without sugar.",
+          "question": {
+            "prompt": "How should Julián make the coffees?",
+            "choices": [
+              "Sweeten just one.",
+              "Sweeten both.",
+              "Leave both unsweetened."
+            ],
+            "answer": 0,
+            "explanation": "“Solo uno” means “just one.” Both coffees have milk."
+          }
+        },
+        {
+          "speaker": "Julián",
+          "text": "¿Para tomar aquí o para llevar?",
+          "translation": "For here or to go?"
+        },
+        {
+          "speaker": "Nuria",
+          "text": "Para tomar aquí. ¿A qué hora terminas hoy?",
+          "translation": "For here. What time do you finish today?"
+        },
+        {
+          "speaker": "Julián",
+          "text": "A las diez. ¿Por qué?",
+          "translation": "At ten. Why?",
+          "question": {
+            "prompt": "What happens at ten?",
+            "choices": [
+              "The café opens.",
+              "Nuria starts work.",
+              "Julián finishes work."
+            ],
+            "answer": 2,
+            "explanation": "Nuria asks when Julián finishes, and he answers “a las diez.”"
+          }
+        },
+        {
+          "speaker": "Nuria",
+          "text": "Mira el reloj, papá. Son las diez.",
+          "translation": "Look at the clock, Dad. It's ten."
+        },
+        {
+          "speaker": "Julián",
+          "text": "Ah, ¿el café sin azúcar es para mí?",
+          "translation": "Oh, is the coffee without sugar for me?"
+        },
+        {
+          "speaker": "Nuria",
+          "text": "Sí. Hoy desayunamos juntos.",
+          "translation": "Yes. Today we're having breakfast together.",
+          "question": {
+            "prompt": "What surprise has Nuria planned?",
+            "choices": [
+              "Coffee for a coworker",
+              "A drink to take home",
+              "Breakfast with her dad"
+            ],
+            "answer": 2,
+            "explanation": "She calls Julián “papá” and has a coffee ready for him as his shift ends."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-03",
+      "type": "story",
+      "title": "El nuevo vecino",
+      "subtitle": "The new neighbor",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Eva",
+          "text": "Hola, soy Eva. Vivo en el segundo.",
+          "translation": "Hi, I'm Eva. I live on the second floor."
+        },
+        {
+          "speaker": "Rubén",
+          "text": "Encantado. Soy Rubén, tu nuevo vecino.",
+          "translation": "Nice to meet you. I'm Rubén, your new neighbor."
+        },
+        {
+          "speaker": "Rubén",
+          "text": "Vivo justo encima de ti, con Bruno.",
+          "translation": "I live right above you, with Bruno.",
+          "question": {
+            "prompt": "Where does Rubén live?",
+            "choices": [
+              "Next door to Eva",
+              "One floor above Eva",
+              "One floor below Eva"
+            ],
+            "answer": 1,
+            "explanation": "“Justo encima de ti” means “right above you.”"
+          }
+        },
+        {
+          "speaker": "Eva",
+          "text": "¿Bruno es tu hermano?",
+          "translation": "Is Bruno your brother?"
+        },
+        {
+          "speaker": "Rubén",
+          "text": "No. Es bajito y tiene mucho pelo.",
+          "translation": "No. He's short and has a lot of hair."
+        },
+        {
+          "speaker": "Eva",
+          "text": "¿Habla español?",
+          "translation": "Does he speak Spanish?"
+        },
+        {
+          "speaker": "Rubén",
+          "text": "Bueno, entiende “pan”, “parque” y “vamos”.",
+          "translation": "Well, he understands “bread,” “park” and “let's go.”",
+          "question": {
+            "prompt": "Which food word does Bruno know?",
+            "choices": [
+              "Bread",
+              "Cheese",
+              "Milk"
+            ],
+            "answer": 0,
+            "explanation": "Of the words Rubén lists, “pan” is the one for bread."
+          }
+        },
+        {
+          "speaker": "Eva",
+          "text": "¿Y entiende la palabra “gato”?",
+          "translation": "And does he understand the word “cat”?"
+        },
+        {
+          "speaker": "Rubén",
+          "text": "¡Bruno, vuelve!",
+          "translation": "Bruno, come back!"
+        },
+        {
+          "speaker": "Eva",
+          "text": "¡Qué perro tan rápido!",
+          "translation": "What a fast dog!",
+          "question": {
+            "prompt": "Who has just run off?",
+            "choices": [
+              "Eva's cat",
+              "Rubén's dog",
+              "Rubén's brother"
+            ],
+            "answer": 1,
+            "explanation": "Rubén calls Bruno back, and Eva remarks on how fast the dog is."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-04",
+      "type": "story",
+      "title": "La lista de mamá",
+      "subtitle": "Mom's list",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Rosa",
+          "text": "Hola, Dani. ¿Qué necesitas hoy?",
+          "translation": "Hi, Dani. What do you need today?"
+        },
+        {
+          "speaker": "Dani",
+          "text": "Mamá quiere seis manzanas verdes y una pera.",
+          "translation": "Mom wants six green apples and a pear.",
+          "question": {
+            "prompt": "What did Dani's mom ask for?",
+            "choices": [
+              "Six pears and an apple",
+              "Six apples and a peach",
+              "Six apples and a pear"
+            ],
+            "answer": 2,
+            "explanation": "“Seis” goes with “manzanas.” There's just one pear on the list."
+          }
+        },
+        {
+          "speaker": "Rosa",
+          "text": "Aquí tienes. ¿Quieres una bolsa?",
+          "translation": "Here you go. Would you like a bag?"
+        },
+        {
+          "speaker": "Dani",
+          "text": "No, gracias. Tengo una en la mochila.",
+          "translation": "No, thanks. I have one in my backpack.",
+          "question": {
+            "prompt": "Why does Dani turn down the bag?",
+            "choices": [
+              "He wants a box.",
+              "He brought one.",
+              "He has no change."
+            ],
+            "answer": 1,
+            "explanation": "“Tengo una” refers to a bag Dani already has in his backpack."
+          }
+        },
+        {
+          "speaker": "Rosa",
+          "text": "Son tres euros en total.",
+          "translation": "That's three euros altogether."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Un momento. ¡Solo hay cinco manzanas en la bolsa!",
+          "translation": "Wait a minute. There are only five apples in the bag!"
+        },
+        {
+          "speaker": "Rosa",
+          "text": "¿Y la que tienes en la mano?",
+          "translation": "What about the one in your hand?"
+        },
+        {
+          "speaker": "Dani",
+          "text": "Esa es mi desayuno. ¿Me da una más, por favor?",
+          "translation": "That's my breakfast. May I have one more, please?",
+          "question": {
+            "prompt": "Why does Dani ask for a seventh apple?",
+            "choices": [
+              "He's keeping one to eat.",
+              "His mom changed the list.",
+              "Rosa sold him a bad one."
+            ],
+            "answer": 0,
+            "explanation": "Dani wants one for breakfast and still needs to take six home."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-05",
+      "type": "story",
+      "title": "La cola del cine",
+      "subtitle": "The line at the movies",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Irene",
+          "text": "¡Pablo! ¿Llevas mucho tiempo en la cola?",
+          "translation": "Pablo! Have you been in line long?"
+        },
+        {
+          "speaker": "Pablo",
+          "text": "Media hora. Hoy estrenan la película de tu hermano.",
+          "translation": "Half an hour. Your brother's film opens today."
+        },
+        {
+          "speaker": "Irene",
+          "text": "Ya tengo las entradas en el móvil.",
+          "translation": "I already have the tickets on my phone.",
+          "question": {
+            "prompt": "What has Irene already done?",
+            "choices": [
+              "Watched the movie",
+              "Called her brother",
+              "Got the movie tickets"
+            ],
+            "answer": 2,
+            "explanation": "Irene has the tickets on her phone, so there's no need to buy any."
+          }
+        },
+        {
+          "speaker": "Pablo",
+          "text": "Mejor. Así entramos en cuanto abran.",
+          "translation": "Even better. That way we can go in as soon as they open."
+        },
+        {
+          "speaker": "Irene",
+          "text": "Qué raro. La cola va a la derecha y el cine está a la izquierda.",
+          "translation": "That's odd. The line goes to the right and the theater is on the left.",
+          "question": {
+            "prompt": "What does Irene notice about the line?",
+            "choices": [
+              "It leads to the ticket desk.",
+              "It heads the wrong way.",
+              "It goes around the block."
+            ],
+            "answer": 1,
+            "explanation": "The line goes right, but the theater is on the left."
+          }
+        },
+        {
+          "speaker": "Vendedora",
+          "text": "A ver, ¿cucurucho o tarrina?",
+          "translation": "Now then, cone or cup?"
+        },
+        {
+          "speaker": "Pablo",
+          "text": "Perdona, ¿esta no es la cola del cine?",
+          "translation": "Sorry, isn't this the line for the movies?"
+        },
+        {
+          "speaker": "Vendedora",
+          "text": "No, es la de la heladería de al lado.",
+          "translation": "No, it's the line for the ice cream shop next door."
+        },
+        {
+          "speaker": "Pablo",
+          "text": "Pues dos cucuruchos de limón, por favor.",
+          "translation": "In that case, two lemon cones, please."
+        },
+        {
+          "speaker": "Irene",
+          "text": "La próxima vez elijo yo la cola.",
+          "translation": "Next time I'm picking the line.",
+          "question": {
+            "prompt": "What does Pablo do after the mix-up?",
+            "choices": [
+              "He asks for a refund.",
+              "He orders ice cream.",
+              "He leaves empty-handed."
+            ],
+            "answer": 1,
+            "explanation": "Pablo makes the most of his wait by ordering two lemon ice cream cones."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-06",
+      "type": "story",
+      "title": "La foto de todos",
+      "subtitle": "A picture of everyone",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Lola",
+          "text": "Abuela, en esta foto mamá tiene el pelo muy corto.",
+          "translation": "Grandma, Mom's hair is so short in this picture."
+        },
+        {
+          "speaker": "Pilar",
+          "text": "Sí, era el verano que pasamos en Cádiz.",
+          "translation": "Yes, that was the summer we spent in Cádiz."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Aquí estamos todos en la playa. Pero ¿dónde estás tú?",
+          "translation": "Here we all are on the beach. But where are you?",
+          "question": {
+            "prompt": "Who's missing from the beach photo?",
+            "choices": [
+              "Lola's grandma",
+              "Lola's mom",
+              "Lola herself"
+            ],
+            "answer": 0,
+            "explanation": "Lola spots her mom and herself, then asks her grandma where she is."
+          }
+        },
+        {
+          "speaker": "Pilar",
+          "text": "Detrás de la cámara, como siempre.",
+          "translation": "Behind the camera, as always."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Es verdad. ¡Tampoco sales en las fotos de Navidad!",
+          "translation": "That's true. You're not in the Christmas pictures either!"
+        },
+        {
+          "speaker": "Pilar",
+          "text": "Es que a mí me encanta hacer fotos.",
+          "translation": "It's just that I love taking pictures.",
+          "question": {
+            "prompt": "Why is Pilar missing from so many photos?",
+            "choices": [
+              "She lives far away.",
+              "She dislikes the beach.",
+              "She usually takes them."
+            ],
+            "answer": 2,
+            "explanation": "“Hacer fotos” means to take pictures. Pilar is usually the photographer."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "Ven, siéntate aquí conmigo. Voy a poner el móvil en la mesa.",
+          "translation": "Come sit here with me. I'll put my phone on the table."
+        },
+        {
+          "speaker": "Pilar",
+          "text": "¿Y quién va a hacer la foto?",
+          "translation": "And who's going to take the picture?"
+        },
+        {
+          "speaker": "Lola",
+          "text": "El móvil. ¡Tenemos diez segundos para sonreír!",
+          "translation": "The phone. We've got ten seconds to smile!"
+        },
+        {
+          "speaker": "Pilar",
+          "text": "¡Por fin salgo en una contigo!",
+          "translation": "At last I'm in one with you!",
+          "question": {
+            "prompt": "How does Lola get both of them in the picture?",
+            "choices": [
+              "She sets a timer.",
+              "She asks her mom.",
+              "She uses a mirror."
+            ],
+            "answer": 0,
+            "explanation": "The phone is on the table, and the ten-second countdown gives Lola time to join Pilar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-07",
+      "type": "story",
+      "title": "Dos tortillas",
+      "subtitle": "Two omelets",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Inés",
+          "text": "¿Te queda algún huevo, Tomás? Quiero hacer una tortilla.",
+          "translation": "Do you have any eggs left, Tomás? I want to make an omelet."
+        },
+        {
+          "speaker": "Tomás",
+          "text": "Me quedan cuatro, pero los necesito para la cena.",
+          "translation": "I have four left, but I need them for dinner.",
+          "question": {
+            "prompt": "Why does Tomás hesitate to share his eggs?",
+            "choices": [
+              "He only has one left.",
+              "He plans to cook with them.",
+              "He thinks they're too old."
+            ],
+            "answer": 1,
+            "explanation": "Tomás has four eggs, but he's saving them for dinner."
+          }
+        },
+        {
+          "speaker": "Inés",
+          "text": "¿Qué vas a preparar?",
+          "translation": "What are you going to make?"
+        },
+        {
+          "speaker": "Tomás",
+          "text": "También una tortilla. Solo me faltan las patatas.",
+          "translation": "An omelet too. All I'm missing is the potatoes."
+        },
+        {
+          "speaker": "Inés",
+          "text": "¡Pues tengo un kilo de patatas en la cocina!",
+          "translation": "Well, I've got a kilo of potatoes in the kitchen!",
+          "question": {
+            "prompt": "What can Inés contribute to dinner?",
+            "choices": [
+              "The potatoes Tomás needs",
+              "Four extra eggs",
+              "A finished omelet"
+            ],
+            "answer": 0,
+            "explanation": "Tomás is short of potatoes, and Inés has a kilo of them."
+          }
+        },
+        {
+          "speaker": "Inés",
+          "text": "Trae los huevos y voy cortando la cebolla.",
+          "translation": "Bring the eggs over and I'll start chopping the onion."
+        },
+        {
+          "speaker": "Tomás",
+          "text": "¿Cebolla? ¡En mi tortilla no!",
+          "translation": "Onion? Not in my omelet!"
+        },
+        {
+          "speaker": "Inés",
+          "text": "Pues hacemos dos pequeñas. Una con cebolla y otra sin ella.",
+          "translation": "Then let's make two small ones. One with onion and one without."
+        },
+        {
+          "speaker": "Tomás",
+          "text": "De acuerdo. Pero las comemos juntos, que ya estoy harto de cenar solo.",
+          "translation": "Deal. But let's eat them together. I'm tired of having dinner alone.",
+          "question": {
+            "prompt": "Why make two small omelets?",
+            "choices": [
+              "They eat at different times.",
+              "They have two more guests.",
+              "They disagree about onion."
+            ],
+            "answer": 2,
+            "explanation": "Tomás wants his without onion. Two omelets let them share dinner anyway."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-08",
+      "type": "story",
+      "title": "El balcón",
+      "subtitle": "The balcony",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Elisa",
+          "text": "Buenas tardes. Soy Elisa Ruiz, de la habitación ocho.",
+          "translation": "Good afternoon. I'm Elisa Ruiz from room eight."
+        },
+        {
+          "speaker": "Elisa",
+          "text": "¿Me podría cambiar a una habitación que dé a la plaza?",
+          "translation": "Could I switch to a room facing the square?"
+        },
+        {
+          "speaker": "Recepcionista",
+          "text": "Sí, hay una con balcón, pero esta noche va a haber mucho ruido.",
+          "translation": "Yes, there's one with a balcony, but it'll be noisy tonight.",
+          "question": {
+            "prompt": "What change does Elisa request?",
+            "choices": [
+              "A room on a lower floor",
+              "A room facing the square",
+              "A room with two beds"
+            ],
+            "answer": 1,
+            "explanation": "“Que dé a la plaza” means the room should face the square."
+          }
+        },
+        {
+          "speaker": "Recepcionista",
+          "text": "Hay un concierto justo debajo del balcón.",
+          "translation": "There's a concert right below the balcony."
+        },
+        {
+          "speaker": "Elisa",
+          "text": "¡Mejor! Mi hija toca la guitarra esta noche.",
+          "translation": "Even better! My daughter's playing guitar tonight."
+        },
+        {
+          "speaker": "Recepcionista",
+          "text": "¿Y no prefiere bajar a verla?",
+          "translation": "Wouldn't you rather go down and see her?"
+        },
+        {
+          "speaker": "Elisa",
+          "text": "Claro, pero ya no quedan entradas.",
+          "translation": "Of course, but there aren't any tickets left.",
+          "question": {
+            "prompt": "Why is Elisa happy about the noise?",
+            "choices": [
+              "She loves loud concerts.",
+              "She has a ticket already.",
+              "She'll hear her daughter."
+            ],
+            "answer": 2,
+            "explanation": "The concert is sold out. The balcony gives Elisa a way to hear her daughter."
+          }
+        },
+        {
+          "speaker": "Recepcionista",
+          "text": "¿Ha dicho Elisa Ruiz? Hay un sobre para usted.",
+          "translation": "Did you say Elisa Ruiz? There's an envelope for you."
+        },
+        {
+          "speaker": "Elisa",
+          "text": "¡Una entrada! Y aquí pone “Mamá, te espero en primera fila”.",
+          "translation": "A ticket! And it says, “Mom, I'll see you in the front row.”",
+          "question": {
+            "prompt": "Where can Elisa now enjoy the concert?",
+            "choices": [
+              "In the front row",
+              "On the hotel roof",
+              "Backstage with the band"
+            ],
+            "answer": 0,
+            "explanation": "Her daughter left a ticket and a note that says “en primera fila,” in the front row."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-09",
+      "type": "story",
+      "title": "La mecedora",
+      "subtitle": "The rocking chair",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Andrés",
+          "text": "Una cosa antes de que empiece. No le ponga aceite, por favor.",
+          "translation": "One thing before you start. Please don't oil it."
+        },
+        {
+          "speaker": "Luisa",
+          "text": "¿No me ha traído la mecedora porque cruje?",
+          "translation": "Didn't you bring me the rocking chair because it creaks?"
+        },
+        {
+          "speaker": "Andrés",
+          "text": "No, vengo por el asiento. Se ha roto la tela.",
+          "translation": "No, it's the seat. The fabric has torn.",
+          "question": {
+            "prompt": "What does Andrés want Luisa to fix?",
+            "choices": [
+              "A loose armrest",
+              "The creaking sound",
+              "The torn fabric"
+            ],
+            "answer": 2,
+            "explanation": "Luisa assumes the noise is the problem. Andrés points to a tear in the seat."
+          }
+        },
+        {
+          "speaker": "Luisa",
+          "text": "Es la primera vez que alguien me pide que deje el ruido.",
+          "translation": "This is the first time anyone's asked me to leave the noise alone."
+        },
+        {
+          "speaker": "Andrés",
+          "text": "Cuando yo era pequeño, mi abuelo me leía cuentos en esa mecedora.",
+          "translation": "When I was little, my grandpa used to read me stories in that chair."
+        },
+        {
+          "speaker": "Andrés",
+          "text": "En cuanto oía el primer crujido, cerraba los ojos y me imaginaba el bosque.",
+          "translation": "As soon as I heard the first creak, I'd close my eyes and imagine the forest.",
+          "question": {
+            "prompt": "What did the first creak mean to Andrés?",
+            "choices": [
+              "A story was about to begin.",
+              "His grandpa was leaving.",
+              "It was time to get up."
+            ],
+            "answer": 0,
+            "explanation": "The sound made Andrés picture the forest in his grandpa's stories."
+          }
+        },
+        {
+          "speaker": "Luisa",
+          "text": "¿Y sigue contando cuentos esa silla?",
+          "translation": "And does that chair still tell stories?"
+        },
+        {
+          "speaker": "Andrés",
+          "text": "Sí. Ayer le leí a mi hija en el sofá y me dijo que faltaba algo.",
+          "translation": "Yes. Yesterday I read to my daughter on the couch and she said something was missing."
+        },
+        {
+          "speaker": "Luisa",
+          "text": "¿El bosque?",
+          "translation": "The forest?"
+        },
+        {
+          "speaker": "Andrés",
+          "text": "No. Según ella, al cuento le faltaba la voz de la silla.",
+          "translation": "No. According to her, the story was missing the chair's voice.",
+          "question": {
+            "prompt": "What does his daughter mean by “the chair's voice”?",
+            "choices": [
+              "She wants her dad to sing.",
+              "She misses the couch.",
+              "She misses the creaking."
+            ],
+            "answer": 2,
+            "explanation": "Like her dad, she hears the creak as part of story time. The couch is too quiet."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-10",
+      "type": "story",
+      "title": "La entrevista",
+      "subtitle": "The interview",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Óscar",
+          "text": "Cariño, ¿ensayamos la entrevista de mañana? Hace años que no hago una.",
+          "translation": "Honey, can we rehearse for tomorrow's interview? I haven't had one in years."
+        },
+        {
+          "speaker": "Vera",
+          "text": "Vale, papá. Imagina que soy la encargada de la zapatería.",
+          "translation": "Sure, Dad. Imagine I'm the manager of the shoe store.",
+          "question": {
+            "prompt": "What role is Vera taking on?",
+            "choices": [
+              "The store manager",
+              "A job applicant",
+              "A regular customer"
+            ],
+            "answer": 0,
+            "explanation": "Vera will play the manager so her dad can practice answering questions."
+          }
+        },
+        {
+          "speaker": "Vera",
+          "text": "Cuénteme cómo resolvió un problema con un cliente.",
+          "translation": "Tell me how you solved a problem for a customer."
+        },
+        {
+          "speaker": "Óscar",
+          "text": "Una señora necesitaba unos zapatos para una boda y no nos quedaba su talla.",
+          "translation": "A woman needed shoes for a wedding and we were out of her size."
+        },
+        {
+          "speaker": "Óscar",
+          "text": "Llamé a otras tres tiendas hasta que di con el último par.",
+          "translation": "I called three other stores before I tracked down the last pair.",
+          "question": {
+            "prompt": "How did Óscar help the customer?",
+            "choices": [
+              "He gave her a discount.",
+              "He found her size elsewhere.",
+              "He lent her a pair."
+            ],
+            "answer": 1,
+            "explanation": "“Di con” means “I found.” Óscar tracked down the right size at another store."
+          }
+        },
+        {
+          "speaker": "Vera",
+          "text": "¡Muy bien! ¿A que sí sabes qué decir?",
+          "translation": "Great! See? You do know what to say."
+        },
+        {
+          "speaker": "Óscar",
+          "text": "Aquí sí. ¿Y si mañana me quedo en blanco?",
+          "translation": "Here, yes. What if my mind goes blank tomorrow?"
+        },
+        {
+          "speaker": "Vera",
+          "text": "Pues imagínate que estás en la cocina hablando conmigo.",
+          "translation": "Just imagine you're in the kitchen talking to me."
+        },
+        {
+          "speaker": "Óscar",
+          "text": "De acuerdo, pero a la encargada no la voy a llamar cariño.",
+          "translation": "All right, but I'm not going to call the manager honey.",
+          "question": {
+            "prompt": "Why does Óscar joke about saying “honey”?",
+            "choices": [
+              "He uses it with his daughter.",
+              "He knows the manager well.",
+              "He forgot Vera's name."
+            ],
+            "answer": 0,
+            "explanation": "Vera suggests treating the interview like a chat at home. “Cariño” would be too familiar at work."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-11",
+      "type": "story",
+      "title": "Se vende bici",
+      "subtitle": "Bike for sale",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Celia",
+          "text": "Hola, soy Celia. ¿Sigue en venta la bici del anuncio?",
+          "translation": "Hi, I'm Celia. Is the bike in the ad still for sale?"
+        },
+        {
+          "speaker": "Ramón",
+          "text": "Sí. Si quiere probarla, podemos quedar en el parque.",
+          "translation": "Yes. If you'd like to try it, we can meet at the park."
+        },
+        {
+          "speaker": "Celia",
+          "text": "De acuerdo. ¿Podría ser a primera hora, cuando no hay nadie?",
+          "translation": "All right. Could we make it first thing in the morning, when no one's around?",
+          "question": {
+            "prompt": "When would Celia like to meet?",
+            "choices": [
+              "During the lunch break",
+              "Early in the morning",
+              "Just before sunset"
+            ],
+            "answer": 1,
+            "explanation": "“A primera hora” means first thing in the morning. Celia wants an empty park."
+          }
+        },
+        {
+          "speaker": "Ramón",
+          "text": "Claro. ¿Quiere que le sujete el sillín mientras practica?",
+          "translation": "Of course. Would you like me to hold the seat while you practice?"
+        },
+        {
+          "speaker": "Celia",
+          "text": "¿Cómo ha sabido que no sé montar?",
+          "translation": "How did you know I can't ride?"
+        },
+        {
+          "speaker": "Ramón",
+          "text": "Cuando yo aprendí, también buscaba un parque vacío.",
+          "translation": "When I was learning, I looked for an empty park too.",
+          "question": {
+            "prompt": "What tells Ramón that Celia is a beginner?",
+            "choices": [
+              "He has seen her fall.",
+              "She asks for a smaller bike.",
+              "She wants an empty park."
+            ],
+            "answer": 2,
+            "explanation": "Her request for an empty park reminds Ramón of his own first attempts."
+          }
+        },
+        {
+          "speaker": "Ramón",
+          "text": "¡Buenos días, Celia! Aquí tiene el casco. Yo le sujeto el sillín.",
+          "translation": "Good morning, Celia! Here's the helmet. I'll hold the seat for you."
+        },
+        {
+          "speaker": "Celia",
+          "text": "¡Qué bien va la bici! ¿Sigue sujetando el sillín?",
+          "translation": "This bike rides beautifully! Are you still holding the seat?"
+        },
+        {
+          "speaker": "Ramón",
+          "text": "¡Qué va! ¡Llevo media vuelta al parque intentando alcanzarla!",
+          "translation": "Not at all! I've been trying to catch up with you for half a lap!"
+        },
+        {
+          "speaker": "Celia",
+          "text": "¡Pues me la quedo! Y ahora, ¿cómo se frena?",
+          "translation": "I'll take it, then! Now, how do I stop?",
+          "question": {
+            "prompt": "What has Celia done without realizing it?",
+            "choices": [
+              "Passed the park exit",
+              "Ridden on her own",
+              "Broken the brakes"
+            ],
+            "answer": 1,
+            "explanation": "Ramón is running behind her. She's been balancing without his help for half a lap."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story-12",
+      "type": "story",
+      "title": "Entre páginas",
+      "subtitle": "Between the pages",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Alicia",
+          "text": "Marcos, te has dejado esta nota dentro de la novela.",
+          "translation": "Marcos, you left this note inside the novel."
+        },
+        {
+          "speaker": "Marcos",
+          "text": "¿La que dice que el jardinero tiene una coartada? Esa es para Carmen.",
+          "translation": "The one saying the gardener has an alibi? That one's for Carmen.",
+          "question": {
+            "prompt": "Why did Marcos leave a note in the book?",
+            "choices": [
+              "He lost his bookmark.",
+              "He meant Carmen to find it.",
+              "He wanted to warn Alicia."
+            ],
+            "answer": 1,
+            "explanation": "“Esa es para Carmen” tells us the note was left there on purpose."
+          }
+        },
+        {
+          "speaker": "Alicia",
+          "text": "¿Carmen es la que siempre se sienta junto a la ventana?",
+          "translation": "Is Carmen the one who always sits by the window?"
+        },
+        {
+          "speaker": "Marcos",
+          "text": "Ni idea. Llevamos dos meses intercambiando pistas sin habernos visto.",
+          "translation": "No idea. We've been swapping clues for two months without ever meeting."
+        },
+        {
+          "speaker": "Marcos",
+          "text": "Cada vez que uno devuelve un libro, el otro lo saca.",
+          "translation": "Every time one of us returns a book, the other checks it out.",
+          "question": {
+            "prompt": "How do Carmen and Marcos stay in touch?",
+            "choices": [
+              "They trade notes in books.",
+              "They meet at the window.",
+              "They work at the library."
+            ],
+            "answer": 0,
+            "explanation": "They take turns checking out each book and leave each other clues inside."
+          }
+        },
+        {
+          "speaker": "Alicia",
+          "text": "Pues hoy te ha dejado un sobre en el mostrador.",
+          "translation": "Well, today she left you an envelope at the desk."
+        },
+        {
+          "speaker": "Marcos",
+          "text": "A ver… “Mañana a las cinco, en la cafetería de enfrente”.",
+          "translation": "Let's see… “Tomorrow at five, at the café across the street.”"
+        },
+        {
+          "speaker": "Alicia",
+          "text": "¿Y cómo vas a reconocerla?",
+          "translation": "And how will you recognize her?"
+        },
+        {
+          "speaker": "Marcos",
+          "text": "Aquí lo pone. “Seré la única que lleve una regadera”.",
+          "translation": "It says so right here. “I'll be the only one carrying a watering can.”",
+          "question": {
+            "prompt": "What's the joke in Carmen's plan?",
+            "choices": [
+              "She'll pretend to be Alicia.",
+              "She'll arrive a day early.",
+              "It's a nod to the gardener."
+            ],
+            "answer": 2,
+            "explanation": "A watering can will identify Carmen and recalls the gardener in their mystery."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-01",
+      "type": "radio",
+      "title": "¿Dónde estoy?",
+      "subtitle": "Where am I?",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Mara",
+          "text": "¡Hola, soy Mara! ¿Jugamos a adivinar dónde estoy?",
+          "translation": "Hi, I'm Mara! Want to play a game and guess where I am?"
+        },
+        {
+          "speaker": "Mara",
+          "text": "Salgo de la estación y giro a la derecha.",
+          "translation": "I leave the station and turn right."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Paso por la farmacia y cruzo la calle.",
+          "translation": "I go past the pharmacy and cross the street.",
+          "question": {
+            "prompt": "Which way does Mara turn outside the station?",
+            "choices": [
+              "Right",
+              "Left",
+              "Back into the station"
+            ],
+            "answer": 0,
+            "explanation": "“Giro a la derecha” means “I turn right.” She crosses the street a little later."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Ahora oigo agua. Hay una fuente delante de mí.",
+          "translation": "Now I hear water. There's a fountain in front of me."
+        },
+        {
+          "speaker": "Mara",
+          "text": "A mi izquierda hay un banco rojo y muchos árboles.",
+          "translation": "To my left there's a red bench and lots of trees.",
+          "question": {
+            "prompt": "What's directly in front of Mara?",
+            "choices": [
+              "A red bench",
+              "A fountain",
+              "A pharmacy"
+            ],
+            "answer": 1,
+            "explanation": "“Delante de mí” places the fountain in front of her. The bench is on her left."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Otra pista. Hay niños en los columpios.",
+          "translation": "Another clue. There are kids on the swings."
+        },
+        {
+          "speaker": "Mara",
+          "text": "¡Eso es! Estoy en el parque. ¿Quién llega primero?",
+          "translation": "That's it! I'm in the park. Who'll get here first?"
+        },
+        {
+          "speaker": "Mara",
+          "text": "¡Mi abuela! Abuela, ¿cómo lo sabes siempre?",
+          "translation": "My grandma! Grandma, how do you always know?"
+        },
+        {
+          "speaker": "Mara",
+          "text": "Ah, claro. ¡Me ves desde tu ventana!",
+          "translation": "Oh, of course. You can see me from your window!",
+          "question": {
+            "prompt": "How does Grandma know where to find Mara?",
+            "choices": [
+              "She follows the children.",
+              "She can see her from home.",
+              "She works at the station."
+            ],
+            "answer": 1,
+            "explanation": "Mara realizes the park is in plain sight from her grandma's window."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-02",
+      "type": "radio",
+      "title": "Sopa fría",
+      "subtitle": "Cold soup",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Dani",
+          "text": "¡Hola! Soy Dani y hoy cocino con mi padre.",
+          "translation": "Hi! I'm Dani, and today I'm cooking with my dad."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Hace mucho calor. Vamos a preparar una sopa fría.",
+          "translation": "It's really hot. We're going to make a cold soup.",
+          "question": {
+            "prompt": "Why are they making a cold soup?",
+            "choices": [
+              "The stove is broken.",
+              "They have no time.",
+              "It's a hot day."
+            ],
+            "answer": 2,
+            "explanation": "“Hace mucho calor” tells us why Dani wants something cold."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Tenemos seis tomates, un pepino y un poco de pan.",
+          "translation": "We have six tomatoes, a cucumber and a little bread."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Mi padre quiere poner tres dientes de ajo.",
+          "translation": "My dad wants to add three cloves of garlic."
+        },
+        {
+          "speaker": "Dani",
+          "text": "¡Papá, con uno basta!",
+          "translation": "Dad, one's enough!",
+          "question": {
+            "prompt": "How much garlic does Dani want?",
+            "choices": [
+              "One clove",
+              "Three cloves",
+              "None at all"
+            ],
+            "answer": 0,
+            "explanation": "His dad wants three cloves. “Con uno basta” means one is enough for Dani."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Un poco de aceite, vinagre y sal. ¡Todo a la batidora!",
+          "translation": "A little oil, vinegar and salt. Everything into the blender!"
+        },
+        {
+          "speaker": "Dani",
+          "text": "Ya está listo el gazpacho. ¿Y las cucharas?",
+          "translation": "The gazpacho's ready. Where are the spoons?"
+        },
+        {
+          "speaker": "Dani",
+          "text": "Mi padre trae dos vasos. En casa bebemos el gazpacho.",
+          "translation": "My dad brings two glasses. At home we drink our gazpacho."
+        },
+        {
+          "speaker": "Dani",
+          "text": "¡Salud, papá!",
+          "translation": "Cheers, Dad!",
+          "question": {
+            "prompt": "Why does Dani's dad bring glasses?",
+            "choices": [
+              "They need more water.",
+              "They measure the oil.",
+              "They drink the soup."
+            ],
+            "answer": 2,
+            "explanation": "“Bebemos el gazpacho” explains why they can leave the spoons in the drawer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-03",
+      "type": "radio",
+      "title": "Sin un euro",
+      "subtitle": "Without a single euro",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Lola",
+          "text": "Soy Lola. Hoy en la radio cambiamos cosas sin dinero.",
+          "translation": "I'm Lola. Today on the radio we're trading things without money."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Marta tiene una lámpara azul y busca una mesa pequeña.",
+          "translation": "Marta has a blue lamp and wants a small table.",
+          "question": {
+            "prompt": "What does Marta hope to get?",
+            "choices": [
+              "A blue lamp",
+              "A small table",
+              "A large chair"
+            ],
+            "answer": 1,
+            "explanation": "Marta already has the lamp. “Busca” introduces what she's looking for."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "¡Un mensaje de Pedro! Tiene una mesa pequeña en casa.",
+          "translation": "A message from Pedro! He has a small table at home."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Pero Pedro no necesita una lámpara. Necesita una silla.",
+          "translation": "But Pedro doesn't need a lamp. He needs a chair.",
+          "question": {
+            "prompt": "Why can't Pedro and Marta just swap things?",
+            "choices": [
+              "Marta needs a bigger table.",
+              "Pedro wants money.",
+              "Pedro needs a chair."
+            ],
+            "answer": 2,
+            "explanation": "Pedro has the table Marta wants, but she can only offer him a lamp."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "A ver… Luisa ofrece una silla y busca algo para leer de noche.",
+          "translation": "Let's see… Luisa's offering a chair and wants something for reading at night."
+        },
+        {
+          "speaker": "Lola",
+          "text": "¡Perfecto! Marta se lleva la mesa y Pedro, la silla.",
+          "translation": "Perfect! Marta gets the table and Pedro gets the chair."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Y esta noche Luisa lee con la lámpara azul de Marta.",
+          "translation": "And tonight Luisa reads by the light of Marta's blue lamp."
+        },
+        {
+          "speaker": "Lola",
+          "text": "¡Tres vecinos contentos y ni un euro!",
+          "translation": "Three happy neighbors and not a single euro!",
+          "question": {
+            "prompt": "Who ends up with Marta's lamp?",
+            "choices": [
+              "Luisa",
+              "Pedro",
+              "Lola"
+            ],
+            "answer": 0,
+            "explanation": "Luisa gives up her chair and gets a light to read by at night."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-04",
+      "type": "radio",
+      "title": "Música en el tren",
+      "subtitle": "Music on the train",
+      "level": "A1",
+      "lines": [
+        {
+          "speaker": "Toni",
+          "text": "Aquí Toni, en directo desde el andén tres.",
+          "translation": "Toni here, live from platform three."
+        },
+        {
+          "speaker": "Toni",
+          "text": "El tren de las nueve sale a las nueve y media.",
+          "translation": "The nine o'clock train leaves at nine thirty.",
+          "question": {
+            "prompt": "How long is the train delayed?",
+            "choices": [
+              "A quarter of an hour",
+              "A full hour",
+              "Half an hour"
+            ],
+            "answer": 2,
+            "explanation": "The departure moves from nine to nine thirty. “Y media” adds half an hour."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "¿Oís la guitarra? Hay un chico al lado de la máquina de café.",
+          "translation": "Can you hear the guitar? There's a guy by the coffee machine."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Ahora una mujer canta con él. ¡Es la revisora!",
+          "translation": "Now a woman is singing with him. It's the ticket inspector!"
+        },
+        {
+          "speaker": "Toni",
+          "text": "¡Qué voz tiene! Todos aplaudimos.",
+          "translation": "What a voice! We all clap.",
+          "question": {
+            "prompt": "Who's singing with the guitarist?",
+            "choices": [
+              "The train driver",
+              "The ticket inspector",
+              "A café worker"
+            ],
+            "answer": 1,
+            "explanation": "Toni recognizes “la revisora,” the woman who checks tickets."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "Ya llega el tren. Un momento, que voy a subir.",
+          "translation": "Here comes the train. Give me a moment to get on."
+        },
+        {
+          "speaker": "Toni",
+          "text": "El chico de la guitarra se sienta delante de mí.",
+          "translation": "The guy with the guitar sits down in front of me."
+        },
+        {
+          "speaker": "Toni",
+          "text": "¡Y vuelve a tocar! El concierto sigue en el vagón.",
+          "translation": "And he starts playing again! The concert continues in the train car.",
+          "question": {
+            "prompt": "What does Toni hear after boarding?",
+            "choices": [
+              "The guitar starts up again.",
+              "The inspector calls his name.",
+              "The driver gives an update."
+            ],
+            "answer": 0,
+            "explanation": "“Vuelve a tocar” means the guitarist starts playing again, this time on board."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-05",
+      "type": "radio",
+      "title": "La flauta",
+      "subtitle": "The flute",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Mara",
+          "text": "Soy Mara. Los martes, a las seis, en mi calle suena una flauta.",
+          "translation": "It's Mara. On Tuesdays at six, a flute plays on my street."
+        },
+        {
+          "speaker": "Mara",
+          "text": "De niña, creía que era el señor de los helados.",
+          "translation": "As a child, I thought it was the ice cream man."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Bajaba con una moneda y siempre volvía sin helado.",
+          "translation": "I'd run downstairs with a coin and always come back without ice cream.",
+          "question": {
+            "prompt": "Why did Mara go downstairs with a coin?",
+            "choices": [
+              "She paid for music lessons.",
+              "She hoped to buy ice cream.",
+              "She needed a bus ticket."
+            ],
+            "answer": 1,
+            "explanation": "As a child, Mara thought the sound meant the ice cream man had arrived."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Ayer por fin vi al hombre de la flauta. Iba en bici.",
+          "translation": "Yesterday I finally saw the man with the flute. He was on a bike."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Mi vecina salió con unas tijeras que ya no cortaban.",
+          "translation": "My neighbor came out with scissors that didn't cut anymore."
+        },
+        {
+          "speaker": "Mara",
+          "text": "El hombre encendió un motor y pasó las tijeras por una rueda.",
+          "translation": "The man started a motor and ran the scissors against a wheel.",
+          "question": {
+            "prompt": "What did the neighbor bring out?",
+            "choices": [
+              "A broken bicycle wheel",
+              "An old flute",
+              "A pair of dull scissors"
+            ],
+            "answer": 2,
+            "explanation": "“Ya no cortaban” means the scissors no longer cut."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Mi vecina las probó en un periódico. ¡Como nuevas!",
+          "translation": "My neighbor tested them on a newspaper. Good as new!"
+        },
+        {
+          "speaker": "Mara",
+          "text": "Así conocí al afilador de mi barrio.",
+          "translation": "That's how I met my neighborhood sharpener."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Y esta vez sí que compré helados. Uno para él y otro para mí.",
+          "translation": "And this time I did buy ice cream. One for him and one for me.",
+          "question": {
+            "prompt": "What does an “afilador” do?",
+            "choices": [
+              "Sells newspapers",
+              "Repairs bicycle tires",
+              "Makes blades sharp again"
+            ],
+            "answer": 2,
+            "explanation": "The scissors cut paper again after he worked on them. That's the clue to his trade."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-06",
+      "type": "radio",
+      "title": "La tarta torcida",
+      "subtitle": "The lopsided cake",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Dani",
+          "text": "Aquí Dani. Ayer hice una tarta de chocolate para el cumpleaños de mi hermana.",
+          "translation": "Dani here. Yesterday I made a chocolate cake for my sister's birthday."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Al sacarla del horno, un lado era mucho más alto que el otro.",
+          "translation": "When I took it out of the oven, one side was much taller than the other."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Quise hacer otra, pero no me quedaban huevos.",
+          "translation": "I wanted to make another one, but I was out of eggs.",
+          "question": {
+            "prompt": "Why couldn't Dani start over?",
+            "choices": [
+              "He had no eggs left.",
+              "The oven stopped working.",
+              "He ran out of chocolate."
+            ],
+            "answer": 0,
+            "explanation": "“No me quedaban huevos” means he had no eggs left for a second cake."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Mi sobrino entró en la cocina y dijo que parecía una montaña.",
+          "translation": "My nephew came into the kitchen and said it looked like a mountain."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Se fue a su cuarto y volvió con dos esquiadores de juguete.",
+          "translation": "He went to his room and came back with two toy skiers."
+        },
+        {
+          "speaker": "Dani",
+          "text": "¡Solo faltaba la nieve! Cubrimos la tarta de azúcar glas.",
+          "translation": "All we needed was snow! We covered the cake with powdered sugar.",
+          "question": {
+            "prompt": "What did they use for snow?",
+            "choices": [
+              "Whipped cream",
+              "Powdered sugar",
+              "White chocolate"
+            ],
+            "answer": 1,
+            "explanation": "“Azúcar glas” is powdered sugar. It made the cake look like a snowy mountain."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Pusimos un esquiador arriba y otro abajo, junto a las velas.",
+          "translation": "We put one skier at the top and one at the bottom, by the candles."
+        },
+        {
+          "speaker": "Dani",
+          "text": "A mi hermana le gustó tanto que ya me ha pedido otra para el año que viene.",
+          "translation": "My sister liked it so much she's already asked me for another one next year."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Eso sí, quiere una pista más difícil.",
+          "translation": "She does want a harder ski slope, though.",
+          "question": {
+            "prompt": "What does his sister want next year?",
+            "choices": [
+              "A trickier slope on the cake",
+              "A perfectly flat cake",
+              "A different birthday dessert"
+            ],
+            "answer": 0,
+            "explanation": "“Pista” means a ski run here. She wants the next cake to be even harder to ski down."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-07",
+      "type": "radio",
+      "title": "De mano en mano",
+      "subtitle": "From hand to hand",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Lola",
+          "text": "Os habla Lola. Esta mañana nos ha escrito Raquel desde la estación.",
+          "translation": "It's Lola. Raquel wrote to us from the station this morning."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Ayer salió del trabajo sin paraguas y empezó a llover a cántaros.",
+          "translation": "Yesterday she left work without an umbrella and it started pouring."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Una señora le dio el suyo. Era rojo, con el mango de madera.",
+          "translation": "A woman gave Raquel hers. It was red with a wooden handle.",
+          "question": {
+            "prompt": "What did the stranger give Raquel?",
+            "choices": [
+              "A wooden walking stick",
+              "A red raincoat",
+              "A red umbrella"
+            ],
+            "answer": 2,
+            "explanation": "Raquel had no umbrella. “El suyo” refers to the woman's own umbrella."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "Raquel quiso apuntar su número para devolvérselo.",
+          "translation": "Raquel wanted to take down her number so she could return it."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Pero la señora le dijo que se lo diera a otra persona cuando lloviera.",
+          "translation": "But the woman told her to pass it on to someone else the next time it rained.",
+          "question": {
+            "prompt": "What should Raquel do with the umbrella?",
+            "choices": [
+              "Pass it on in the rain.",
+              "Take it back to the office.",
+              "Call its owner after work."
+            ],
+            "answer": 0,
+            "explanation": "The woman wants Raquel to pass the umbrella on when it rains again."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "Esta mañana, en la estación, Raquel se lo ha dado a un chico que iba a Burgos.",
+          "translation": "This morning at the station, Raquel gave it to a young man headed to Burgos."
+        },
+        {
+          "speaker": "Lola",
+          "text": "En la foto que me ha mandado se ven nueve nombres en el mango.",
+          "translation": "In the photo she sent me, you can see nine names on the handle."
+        },
+        {
+          "speaker": "Lola",
+          "text": "¿Y sabéis quién escribió el primero? Yo, hace dos años.",
+          "translation": "And do you know who wrote the first one? I did, two years ago.",
+          "question": {
+            "prompt": "Why is the photo special to Lola?",
+            "choices": [
+              "She took it two years ago.",
+              "Her name started the list.",
+              "Her son is going to Burgos."
+            ],
+            "answer": 1,
+            "explanation": "Lola was the first to write on the handle. The umbrella has kept circulating for two years."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-08",
+      "type": "radio",
+      "title": "Ni una gota",
+      "subtitle": "Not a drop",
+      "level": "A2",
+      "lines": [
+        {
+          "speaker": "Toni",
+          "text": "Soy Toni y hoy os hablo desde la carrera de camareros del barrio.",
+          "translation": "I'm Toni, reporting from the neighborhood waiters' race."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Cada uno lleva una bandeja con tres vasos de agua.",
+          "translation": "Each person carries a tray with three glasses of water."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Tienen un minuto para dar dos vueltas a la fuente.",
+          "translation": "They have one minute to go around the fountain twice.",
+          "question": {
+            "prompt": "What must the waiters do in one minute?",
+            "choices": [
+              "Circle the fountain twice",
+              "Fill three empty glasses",
+              "Serve two outdoor tables"
+            ],
+            "answer": 0,
+            "explanation": "“Dar dos vueltas” means to go around twice, with the full tray in hand."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "Entre los que lleguen a tiempo, gana quien traiga más agua.",
+          "translation": "Of those who finish in time, whoever brings back the most water wins."
+        },
+        {
+          "speaker": "Toni",
+          "text": "¡Pablo llega primero! Cuarenta segundos, pero lleva dos vasos vacíos.",
+          "translation": "Pablo finishes first! Forty seconds, but two of his glasses are empty.",
+          "question": {
+            "prompt": "Why might Pablo lose despite finishing first?",
+            "choices": [
+              "He took over a minute.",
+              "He dropped his tray.",
+              "He spilled too much water."
+            ],
+            "answer": 2,
+            "explanation": "Speed gets him in under the time limit. The amount of water left decides the winner."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "Aquí viene Luisa, paso a paso. Le quedan tres segundos.",
+          "translation": "Here comes Luisa, one step at a time. She has three seconds left."
+        },
+        {
+          "speaker": "Toni",
+          "text": "¡Cincuenta y nueve segundos y ni una gota fuera! ¡Gana Luisa!",
+          "translation": "Fifty-nine seconds and not a drop spilled! Luisa wins!"
+        },
+        {
+          "speaker": "Toni",
+          "text": "Por cierto, ya sé dónde ha ido a parar el agua de Pablo.",
+          "translation": "By the way, I know where Pablo's water ended up."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Menos mal que he traído otra camisa.",
+          "translation": "Good thing I brought another shirt.",
+          "question": {
+            "prompt": "What does Toni's last remark suggest?",
+            "choices": [
+              "Luisa won a shirt.",
+              "Pablo splashed him.",
+              "The race was canceled."
+            ],
+            "answer": 1,
+            "explanation": "Toni mentions a spare shirt just after saying he knows where the missing water went."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-09",
+      "type": "radio",
+      "title": "Un mapa con olor",
+      "subtitle": "A map of smells",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Mara",
+          "text": "Soy Mara y hoy os traigo un mapa sin nombres de calles.",
+          "translation": "I'm Mara, and today I have a map with no street names for you."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Todo empezó cuando le pregunté a mi tía cómo llegar a su casa.",
+          "translation": "It all started when I asked my aunt how to get to her house."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Me dijo que girara donde oliera a café y siguiera hasta que oliera a pan.",
+          "translation": "She told me to turn where I smelled coffee and keep going until I smelled bread.",
+          "question": {
+            "prompt": "Which smell was supposed to tell Mara to turn?",
+            "choices": [
+              "Fresh bread",
+              "Flowers",
+              "Coffee"
+            ],
+            "answer": 2,
+            "explanation": "The coffee was her signal to turn. The smell of bread was supposed to come later."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Se le olvidó un detalle. Los lunes cierra la panadería.",
+          "translation": "She forgot one detail. The bakery is closed on Mondays."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Y, por supuesto, yo fui un lunes.",
+          "translation": "And of course, I went on a Monday."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Acabé siguiendo a un repartidor de pan hasta el otro extremo del barrio.",
+          "translation": "I ended up following a bread delivery man to the other end of the neighborhood.",
+          "question": {
+            "prompt": "Why did the directions fail that day?",
+            "choices": [
+              "The café had moved.",
+              "The bakery was closed.",
+              "Her aunt was away."
+            ],
+            "answer": 1,
+            "explanation": "Mara needed the smell of bread to guide her, but she went on the bakery's day off."
+          }
+        },
+        {
+          "speaker": "Mara",
+          "text": "Os pedí más pistas y ya tenemos una plaza que huele a jazmín.",
+          "translation": "I asked you for more clues and now we have a square that smells of jasmine."
+        },
+        {
+          "speaker": "Mara",
+          "text": "¡Hasta me habéis mandado una esquina que huele a jabón los jueves!",
+          "translation": "You've even sent in a corner that smells of soap on Thursdays!"
+        },
+        {
+          "speaker": "Mara",
+          "text": "Por cierto, hoy he llegado a casa de mi tía sin perderme.",
+          "translation": "By the way, today I found my aunt's house without getting lost."
+        },
+        {
+          "speaker": "Mara",
+          "text": "Esta vez le pedí a mi tío la calle y el número.",
+          "translation": "This time I asked my uncle for the street name and house number.",
+          "question": {
+            "prompt": "How did Mara finally find the house?",
+            "choices": [
+              "She got a precise address.",
+              "She followed the jasmine.",
+              "She tracked a bread van."
+            ],
+            "answer": 0,
+            "explanation": "Her uncle gave her a street name and number, so she could skip the guessing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-10",
+      "type": "radio",
+      "title": "¿Cuánta leche?",
+      "subtitle": "How much milk?",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Dani",
+          "text": "Soy Dani y hoy os debo una disculpa por la receta de las tortitas.",
+          "translation": "I'm Dani, and today I owe you an apology for that pancake recipe."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Me habéis mandado once fotos de lo que parece ser una sopa.",
+          "translation": "You've sent me eleven photos of what looks like soup."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Y eso que todos seguisteis mis instrucciones al pie de la letra.",
+          "translation": "And that's despite all of you following my instructions to the letter.",
+          "question": {
+            "prompt": "What went wrong for Dani's listeners?",
+            "choices": [
+              "Their pancakes burned.",
+              "Their batter was too runny.",
+              "They skipped a step."
+            ],
+            "answer": 1,
+            "explanation": "Dani says the mixture looked like soup even though everyone followed his instructions exactly."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Revisé mis notas. Una taza de harina y dos de leche, tal como me dijo mi abuela.",
+          "translation": "I checked my notes. One cup of flour and two of milk, just as Grandma told me."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Ayer fui a verla para que me enseñara a hacerlas.",
+          "translation": "Yesterday I went to see her so she could show me how to make them."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Para la harina sacó una taza enorme, de las de desayuno.",
+          "translation": "For the flour she got out a huge breakfast mug."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Para la leche, en cambio, usó una tacita de café.",
+          "translation": "For the milk, though, she used a tiny coffee cup.",
+          "question": {
+            "prompt": "Why did the written recipe mislead people?",
+            "choices": [
+              "The cup sizes varied.",
+              "Grandma used corn flour.",
+              "Dani left out the milk."
+            ],
+            "answer": 0,
+            "explanation": "“Taza” meant a large mug for the flour and a tiny cup for the milk. That changed the ratio."
+          }
+        },
+        {
+          "speaker": "Dani",
+          "text": "Ya tenéis la receta en gramos y mililitros.",
+          "translation": "You now have the recipe in grams and milliliters."
+        },
+        {
+          "speaker": "Dani",
+          "text": "Y acaba de llegar otra pregunta. ¿Cuántas tacitas son cien mililitros?",
+          "translation": "And another question just came in. How many little cups is a hundred milliliters?"
+        },
+        {
+          "speaker": "Dani",
+          "text": "Sí, abuela, ya sé que eres tú.",
+          "translation": "Yes, Grandma, I know it's you.",
+          "question": {
+            "prompt": "How does Dani know it's his grandma asking?",
+            "choices": [
+              "She prefers grams.",
+              "She sent the first photo.",
+              "She uses tiny cups."
+            ],
+            "answer": 2,
+            "explanation": "The new question asks for the very measure his grandma uses for milk."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-11",
+      "type": "radio",
+      "title": "Una hora de baile",
+      "subtitle": "An hour of dancing",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Lola",
+          "text": "Soy Lola. Rafa lleva doce horas ahorradas en el banco de tiempo.",
+          "translation": "I'm Lola. Rafa has saved up twelve hours at the time bank."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Por cada hora que dedicas a ayudar a alguien, recibes una hora de ayuda.",
+          "translation": "For every hour you spend helping someone, you get an hour of help in return."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Rafa se ha pasado meses arreglando timbres sin pedir nada a cambio.",
+          "translation": "Rafa has spent months fixing doorbells without asking for anything in return.",
+          "question": {
+            "prompt": "How did Rafa build up his hours?",
+            "choices": [
+              "By fixing doorbells",
+              "By giving dance classes",
+              "By working at a bank"
+            ],
+            "answer": 0,
+            "explanation": "Rafa earned an hour of help for each hour he spent on neighbors' doorbells."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "Un día, su hija le pidió que bailara un vals con ella en su boda.",
+          "translation": "One day his daughter asked him to dance a waltz with her at her wedding."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Rafa me confesó que en las fiestas nunca se aleja de la mesa de los aperitivos.",
+          "translation": "Rafa admitted to me that at parties he never strays far from the snack table."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Así que le buscamos una profesora de baile y empezó a gastar sus horas.",
+          "translation": "So we found him a dance teacher and he started spending his hours.",
+          "question": {
+            "prompt": "What led Rafa to spend his savings?",
+            "choices": [
+              "His daughter's request",
+              "A job teaching dance",
+              "A broken doorbell at home"
+            ],
+            "answer": 0,
+            "explanation": "Rafa usually avoids the dance floor. His daughter gave him a reason to learn the waltz."
+          }
+        },
+        {
+          "speaker": "Lola",
+          "text": "Ayer me llamó para pedirme otra clase. Le pregunté si le costaba el vals.",
+          "translation": "Yesterday he called to ask for another lesson. I asked if he was struggling with the waltz."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Resulta que ya lo domina. Ahora quiere aprender a bailar salsa.",
+          "translation": "It turns out he's mastered it. Now he wants to learn salsa."
+        },
+        {
+          "speaker": "Lola",
+          "text": "Dice que este año va a tener que guardar las aceitunas en el bolsillo.",
+          "translation": "He says this year he'll have to keep the olives in his pocket.",
+          "question": {
+            "prompt": "What does Rafa's joke about olives imply?",
+            "choices": [
+              "He'll be serving the snacks.",
+              "He plans to dance all night.",
+              "He'll skip the wedding."
+            ],
+            "answer": 1,
+            "explanation": "Rafa used to stand by the snacks. Now he'll need to take them with him onto the dance floor."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio-12",
+      "type": "radio",
+      "title": "El final de la peli",
+      "subtitle": "The movie ending",
+      "level": "B1",
+      "lines": [
+        {
+          "speaker": "Toni",
+          "text": "Soy Toni. Anoche, en el cine de verano, se apagó la pantalla a los diez minutos.",
+          "translation": "I'm Toni. Last night at the outdoor cinema, the screen went dark ten minutes in."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Se había fundido la bombilla del proyector, pero el sonido seguía funcionando.",
+          "translation": "The projector bulb had burned out, but the sound still worked.",
+          "question": {
+            "prompt": "What could the audience still do?",
+            "choices": [
+              "Read the subtitles",
+              "See the opening scene again",
+              "Hear the dialogue"
+            ],
+            "answer": 2,
+            "explanation": "The projector lost its light, but the audience could still hear the movie."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "Cuando ya nos íbamos, una señora de la primera fila nos pidió que esperáramos.",
+          "translation": "Just as we were leaving, a woman in the front row asked us to wait."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Se sabía la película de memoria y se ofreció a contarnos lo que pasaba.",
+          "translation": "She knew the movie by heart and offered to tell us what was happening."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Entre frase y frase, nos describía hasta los gestos de los actores.",
+          "translation": "Between lines, she even described the actors' gestures.",
+          "question": {
+            "prompt": "How did the woman help everyone follow the film?",
+            "choices": [
+              "She spoke over the actors.",
+              "She repaired the projector.",
+              "She described the action."
+            ],
+            "answer": 2,
+            "explanation": "She knew the film by heart and filled the pauses with descriptions of the action."
+          }
+        },
+        {
+          "speaker": "Toni",
+          "text": "Según ella, al final la pareja se casaba y abría una ferretería.",
+          "translation": "According to her, the couple got married and opened a hardware store at the end."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Al salir, el técnico me aseguró que en la película los dos no volvían a verse.",
+          "translation": "On the way out, the technician assured me the two never saw each other again in the movie."
+        },
+        {
+          "speaker": "Toni",
+          "text": "La alcancé en la parada y le pregunté por qué había cambiado el final.",
+          "translation": "I caught up with her at the bus stop and asked why she'd changed the ending."
+        },
+        {
+          "speaker": "Toni",
+          "text": "Me dijo que llevaba treinta años esperando una oportunidad para arreglarlo.",
+          "translation": "She said she'd been waiting thirty years for a chance to fix it.",
+          "question": {
+            "prompt": "Why did she invent the hardware store ending?",
+            "choices": [
+              "She forgot the ending.",
+              "She wanted a happy ending.",
+              "She missed the last scene."
+            ],
+            "answer": 1,
+            "explanation": "She'd wanted to “fix” the ending for thirty years. The change was deliberate."
+          }
+        }
+      ]
+    }
+  ]
+}

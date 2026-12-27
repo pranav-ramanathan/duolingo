@@ -32,6 +32,7 @@ enum Glyph {
   snow,
   mistake,
   words,
+  radio,
 }
 
 /// A square, scalable illustration. Use [muted] for inactive or locked items.
@@ -282,6 +283,8 @@ class _Art {
         mistake();
       case Glyph.words:
         words();
+      case Glyph.radio:
+        radio();
     }
   }
 
@@ -939,6 +942,28 @@ class _Art {
     for (final y in [11.5, 17.5]) {
       line(0x6733ba, 3.2, [14.5, y, 19, y]);
       line(0x6733ba, 3.2, [29, y, 33.5, y]);
+    }
+  }
+
+  void radio() {
+    line(0x657ca6, 3.5, [11, 16, 35, 4]);
+    dot(0x405386, 35, 4, 2.7);
+    box(0x3b427c, 30, 10, 10, 7, 2);
+    box(0xc85123, 2, 15, 44, 30, 7);
+    box(0xff9224, 2, 13, 44, 29, 7);
+    box(0xffc24b, 3, 13, 42, 23, 6);
+    box(0xffe397, 7, 14, 25, 2, 1);
+    dot(0xf5821f, 16, 29, 10.5);
+    dot(0x363974, 16, 28, 10.5);
+    dot(0x6160ad, 16, 27, 8);
+    dot(0x383b78, 16, 28, 4.5);
+    dot(0x9a9fea, 15, 26.5, 2.1);
+    box(0x3b427c, 29, 19, 13, 7, 2);
+    box(0x91edf9, 30.5, 20.5, 10, 4, 1);
+    box(0xef4054, 36, 20, 2, 5, 1);
+    for (final x in [32.0, 39.0]) {
+      dot(0xb54e2e, x, 34, 3.2);
+      dot(0xfff7da, x, 32.5, 3.2);
     }
   }
 
