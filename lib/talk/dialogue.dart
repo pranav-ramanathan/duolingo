@@ -111,8 +111,8 @@ class Dialogue {
 // A pause can change which clause "no" belongs to. "No, vi un pulpo"
 // answers the question about fish. "No vi un pulpo" denies seeing one.
 final _separator = RegExp(
-  r'\b(no)\s*[,.;:!?…—][^\p{L}\p{M}\p{N}]*(?=[\p{L}\p{N}])|'
-  r'[^\p{L}\p{M}\p{N}]+',
+  r'\b(no)\s*[,.;:!?…—][^\p{L}\p{M}\p{N}\p{Sc}]*(?=[\p{L}\p{N}])|'
+  r'[^\p{L}\p{M}\p{N}\p{Sc}]+',
   unicode: true,
 );
 const _letters = {'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u'};
@@ -122,11 +122,19 @@ const _spoken = {
   '2': 'dos',
   '3': 'tres',
   '5': 'cinco',
+  '6': 'seis',
   '7': 'siete',
+  '8': 'ocho',
   '9': 'nueve',
+  '10': 'diez',
+  '11': 'once',
   '12': 'doce',
+  '15': 'quince',
+  '80': 'ochenta',
+  '100': 'cien',
   'v': 'uve',
   'kg': 'kilo',
+  'kilogramo': 'kilo',
 };
 
 String _words(String value) => value
@@ -152,7 +160,36 @@ final _courtesy = RegExp(r',?( por favor| muchas gracias| gracias)+$');
 final _thanks = RegExp(
   r'^(muchas )?gracias( por (tu ayuda|su ayuda|ayudarme))?$',
 );
-final _clock = RegExp(r'\b0?([579])[:.](00|30)\b');
+
+// Interpret separators while units and clock context are still present.
+// A bare "6:00" must never turn into six slices of ham.
+final _numeric = RegExp(r'[\d½¼]');
+final _minus = RegExp(r'[-−]\s*(?=\d)');
+final _clock = RegExp(r'\ba las\s+(0?[1-9]|1[0-2])[:.](00|30)\b(?!\s+y\b)');
+final _weight = RegExp(
+  r'(?:(500|250)\s*(?:g|gr|gramos)|'
+  r'(½|¼|1/2|1/4|0[.,]50?|0[.,]25)\s*(?:kg|kilo|kilogramo))\b',
+);
+final _hour = RegExp(
+  r'\b(a las (?:cinco|seis|siete|nueve|diez|once)) en punto\b(?! y\b)',
+);
+final _room = RegExp(r'\b(habitacion|cuarto) numero (?=\d+\b|doce\b)');
+
+String _numbers(String text) => text
+    .toLowerCase()
+    .replaceAll(_minus, ' menos ')
+    .replaceAll('€', ' euros ')
+    .replaceAllMapped(
+      _clock,
+      (m) => 'a las ${int.parse(m[1]!)}${m[2] == '30' ? ' y media' : ''}',
+    )
+    .replaceAllMapped(
+      _weight,
+      (m) => switch (m[1] ?? m[2]) {
+        '250' || '¼' || '1/4' || '0.25' || '0,25' => 'un cuarto de kilo',
+        _ => 'medio kilo',
+      },
+    );
 
 final _accent = RegExp('[áéíóúü]');
 final _finalStress = RegExp(r'[áéíóú]$');
@@ -194,18 +231,19 @@ final _request = RegExp(
 // Match whole replies. A negation, a different quantity, or unrelated words
 // must never pass just because the learner used one expected noun.
 String _core(_Form form) {
-  final spoken = form.text.replaceAllMapped(
-    _clock,
-    (m) => '${_spoken[m[1]]}${m[2] == '30' ? ' y media' : ''}',
-  );
-  final plain = spoken == form.text ? form.plain : _plain(_words(spoken));
+  final plain = _numeric.hasMatch(form.text)
+      ? _plain(_words(_numbers(form.text)))
+      : form.plain;
   final words = plain.replaceFirst(_greeting, '').replaceFirst(_subject, '');
   if (form.turn._thanking) return words.replaceFirst(_thanks, 'gracias');
   return words
       .replaceFirst(_courtesy, '')
+      .replaceFirstMapped(_room, (m) => '${m[1]} ')
+      .replaceFirst('quinientos gramos ', 'medio kilo ')
       .split(' ')
       .map((word) => _spoken[word] ?? word)
-      .join(' ');
+      .join(' ')
+      .replaceFirstMapped(_hour, (m) => m[1]!);
 }
 
 // The authored forms are shared by retries and replays. Compute only as
