@@ -1,0 +1,515 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:senda/app/system_bars.dart';
+import 'package:senda/art/fox.dart';
+import 'package:senda/audio/speech.dart';
+import 'package:senda/core/model.dart';
+import 'package:senda/ui/kit.dart';
+
+import 'call_stage.dart';
+import 'dialogue.dart';
+import 'help_sheet.dart';
+import 'transcript.dart';
+
+enum _Audio { idle, speaking, listening }
+
+class ConversationScreen extends StatefulWidget {
+  const ConversationScreen({
+    super.key,
+    required this.scene,
+    required this.state,
+    required this.startInCall,
+  });
+
+  final Scene scene;
+  final LearningState state;
+  final bool startInCall;
+
+  @override
+  State<ConversationScreen> createState() => _ConversationScreenState();
+}
+
+class _ConversationScreenState extends State<ConversationScreen>
+    with WidgetsBindingObserver {
+  late final _dialogue = Dialogue(widget.scene);
+  late final _course = widget.state.course;
+  late bool _call = widget.startInCall;
+  late bool _muted = !widget.state.sound;
+  final _draft = TextEditingController();
+  final _chat = ScrollController();
+  bool _typing = false;
+  bool _captions = true;
+  bool _review = false;
+  int _earned = 0;
+  String? _notice;
+  _Audio _audio = _Audio.idle;
+  int _operation = 0;
+
+  bool get _listening => _audio == _Audio.listening;
+  bool get _hasReplies =>
+      _dialogue.completed > 0 || _dialogue.current.attempts.isNotEmpty;
+  String get _prompt => _dialogue.current.turn.prompt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (_call && !_muted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _play(_prompt);
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      setState(_stop);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stop();
+    _draft.dispose();
+    _chat.dispose();
+    super.dispose();
+  }
+
+  // A stopped operation can still deliver a late result from the platform.
+  void _stop() {
+    _operation++;
+    if (_audio != _Audio.idle) unawaited(Speech.stop());
+    _audio = _Audio.idle;
+    _notice = null;
+  }
+
+  Future<void> _play(String text, {double rate = 1}) async {
+    final id = ++_operation;
+    setState(() {
+      _audio = _Audio.speaking;
+      _notice = null;
+    });
+    final played = await Speech.speak(text, locale: _course.locale, rate: rate);
+    if (!mounted || id != _operation) return;
+    setState(() {
+      _audio = _Audio.idle;
+      if (!played) {
+        _captions = true;
+        _notice = 'Audio unavailable. Follow the text instead.';
+      }
+    });
+  }
+
+  Future<void> _listen() async {
+    if (_listening) {
+      setState(_stop);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    final id = ++_operation;
+    setState(() {
+      _audio = _Audio.listening;
+      _notice = null;
+    });
+    final result = await Speech.listen(locale: _course.locale);
+    if (!mounted || id != _operation) return;
+    if (result == null) {
+      setState(() {
+        _audio = _Audio.idle;
+        _notice = 'No speech detected. Try again or type a reply.';
+      });
+    } else {
+      _submit(result);
+    }
+  }
+
+  void _submit(String input) {
+    if (_review || widget.state.course.code != _course.code) return;
+    final reply = _dialogue.submit(input);
+    if (reply == null) return;
+    _draft.clear();
+    setState(_stop);
+    if (_dialogue.finished) {
+      final before = widget.state.xp;
+      unawaited(widget.state.completeRoleplay(widget.scene.id));
+      _earned = widget.state.xp - before;
+      _end();
+      return;
+    }
+    if (_chat.hasClients) _chat.jumpTo(0);
+    if (_call && !_muted) _play(_prompt, rate: reply.accepted ? 1 : .78);
+  }
+
+  void _end() {
+    FocusScope.of(context).unfocus();
+    setState(_stop);
+    if (!_hasReplies || _review) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _review = true);
+  }
+
+  void _toggleSound() {
+    setState(() {
+      _stop();
+      _muted = !_muted;
+      if (_muted) _captions = true;
+    });
+    if (!_muted) _play(_prompt);
+  }
+
+  Future<void> _help({bool suggestions = false}) async {
+    FocusScope.of(context).unfocus();
+    setState(_stop);
+    final reply = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => HelpSheet(
+        dialogue: _dialogue,
+        showReplies: suggestions,
+        onPlay: _play,
+      ),
+    );
+    if (!mounted) return;
+    setState(_stop);
+    if (reply != null) _submit(reply);
+  }
+
+  Future<void> _recent() async {
+    FocusScope.of(context).unfocus();
+    setState(_stop);
+    final openChat = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: .82,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      'Recent turns',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  ),
+                  CloseButton(onPressed: Navigator.of(context).pop),
+                ],
+              ),
+              Expanded(
+                child: Transcript(
+                  dialogue: _dialogue,
+                  review: true,
+                  onReplay: _play,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).pop(true),
+                icon: const Icon(Icons.chat_bubble_outline_rounded),
+                label: const Text('Continue in chat'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _stop();
+      if (openChat == true) {
+        _call = false;
+        _typing = false;
+      }
+    });
+  }
+
+  FoxPose get _pose => switch (_audio) {
+    _Audio.listening => FoxPose.listen,
+    _Audio.speaking => FoxPose.speak,
+    _Audio.idle when _dialogue.current.attempts.isNotEmpty => FoxPose.think,
+    _Audio.idle when _typing => FoxPose.read,
+    _Audio.idle when _dialogue.completed > 0 => FoxPose.cheer,
+    _Audio.idle => FoxPose.wave,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final call = _call && !_review;
+    final page = Scaffold(
+      backgroundColor: call ? callBarColor : null,
+      appBar: call ? null : _header(),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) => Column(
+            children: [
+              if (!call && !_review) _progress(),
+              Expanded(child: _conversation(call)),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: bounds.maxHeight * .55),
+                child: SingleChildScrollView(
+                  reverse: true,
+                  child: _controls(call),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return PopScope(
+      canPop: _review || !_hasReplies,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped) {
+          _stop();
+        } else {
+          _end();
+        }
+      },
+      child: call
+          ? AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsFor(Brightness.dark),
+              child: page,
+            )
+          : page,
+    );
+  }
+
+  AppBar _header() => AppBar(
+    leading: IconButton(
+      tooltip: _review ? 'Done' : 'End roleplay',
+      onPressed: _end,
+      icon: const Icon(Icons.close_rounded),
+    ),
+    title: Text(_review ? 'Transcript' : widget.scene.title),
+    actions: [
+      if (!_review)
+        IconButton(
+          tooltip: 'Switch to call',
+          icon: const Icon(Icons.call_rounded),
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+            setState(() {
+              _stop();
+              _call = true;
+              _typing = _draft.text.isNotEmpty;
+            });
+            if (!_muted) _play(_prompt);
+          },
+        ),
+    ],
+  );
+
+  Widget _progress() {
+    final total = widget.scene.turns.length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: LessonProgress(progress: _dialogue.completed / total),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '${_dialogue.completed}/$total',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _conversation(bool call) => call
+      ? CallStage(
+          dialogue: _dialogue,
+          pose: _pose,
+          muted: _muted,
+          captions: _captions,
+          onEnd: _end,
+          onToggleSound: _toggleSound,
+          onRecent: _recent,
+          onHelp: _help,
+          onReplay: () => _play(_prompt),
+        )
+      : Transcript(
+          key: ValueKey(_review),
+          dialogue: _dialogue,
+          review: _review,
+          onReplay: _play,
+          scrollController: _review ? null : _chat,
+          summary: _review
+              ? ConversationSummary(dialogue: _dialogue, earned: _earned)
+              : null,
+        );
+
+  Widget _controls(bool call) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+    child: Column(
+      children: [
+        if (_notice != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _notice!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: call ? Colors.white : InkColors.text(context),
+              ),
+            ),
+          ),
+        if (_review) ...[
+          if (!_dialogue.finished)
+            TextButton(
+              onPressed: () => setState(() {
+                _stop();
+                _review = false;
+              }),
+              child: const Text('Resume practice'),
+            ),
+          ActionButton(label: 'Done', onPressed: _end),
+        ] else ...[
+          _tools(),
+          if (_call && !_typing) _callBar() else _composer(),
+        ],
+      ],
+    ),
+  );
+
+  Widget _tools() {
+    final large = MediaQuery.textScalerOf(context).scale(16) > 19;
+    final color = _call ? const Color(0xFF91DEFF) : null;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: color),
+          onPressed: () => _help(),
+          icon: const Icon(Icons.lightbulb_outline_rounded, size: 20),
+          label: const Text('Hint'),
+        ),
+        if (!large)
+          Flexible(
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: color),
+              onPressed: () => _help(suggestions: true),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+              label: const Text('Replies'),
+            ),
+          )
+        else
+          IconButton(
+            tooltip: 'Replies',
+            color: color,
+            onPressed: () => _help(suggestions: true),
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+          ),
+        IconButton(
+          tooltip: 'Play slowly',
+          color: color,
+          onPressed: () => _play(_prompt, rate: .72),
+          icon: const Icon(Icons.slow_motion_video_rounded),
+        ),
+      ],
+    );
+  }
+
+  Widget _callBar() {
+    return Row(
+      children: [
+        IconButton(
+          tooltip: 'Type a reply',
+          color: Colors.white,
+          onPressed: () => setState(() {
+            _stop();
+            _typing = true;
+          }),
+          icon: const Icon(Icons.keyboard_rounded),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ActionButton(
+            label: _listening ? 'Listening…' : 'Tap to speak',
+            leading: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded),
+            color: _listening ? InkColors.yellow : InkColors.blue,
+            onPressed: _listen,
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          tooltip: _captions ? 'Hide captions' : 'Show captions',
+          onPressed: () => setState(() => _captions = !_captions),
+          color: _captions ? const Color(0xFF79DBFF) : Colors.white,
+          icon: Icon(
+            _captions
+                ? Icons.closed_caption_rounded
+                : Icons.closed_caption_off_rounded,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _composer() => Row(
+    children: [
+      IconButton(
+        tooltip: _call
+            ? 'Back to voice'
+            : _listening
+            ? 'Stop listening'
+            : 'Speak a reply',
+        onPressed: _call
+            ? () {
+                FocusScope.of(context).unfocus();
+                setState(() => _typing = false);
+              }
+            : _listen,
+        color: _call ? Colors.white : null,
+        icon: Icon(_listening ? Icons.stop_circle_rounded : Icons.mic_rounded),
+      ),
+      Expanded(
+        child: TextField(
+          controller: _draft,
+          enabled: !_listening,
+          autofocus: _call,
+          maxLength: 320,
+          maxLines: 2,
+          minLines: 1,
+          textInputAction: TextInputAction.send,
+          onSubmitted: _submit,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            counterText: '',
+            filled: true,
+            fillColor: InkColors.surface(context),
+            hintText: _listening
+                ? 'Listening…'
+                : MediaQuery.textScalerOf(context).scale(16) > 22
+                ? 'Reply'
+                : 'Reply in ${_course.name}',
+          ),
+        ),
+      ),
+      ValueListenableBuilder(
+        valueListenable: _draft,
+        builder: (context, value, _) => IconButton(
+          tooltip: 'Send reply',
+          color: _call ? Colors.white : null,
+          onPressed: value.text.trim().isEmpty || _listening
+              ? null
+              : () => _submit(value.text),
+          icon: const Icon(Icons.send_rounded),
+        ),
+      ),
+    ],
+  );
+}
