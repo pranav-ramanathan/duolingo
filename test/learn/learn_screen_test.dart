@@ -68,6 +68,60 @@ void main() {
     );
   }
 
+  testWidgets('Tapping the lower edge of the previous star opens replay', (
+    tester,
+  ) async {
+    final state = _state();
+    await _complete(state, 1);
+    await _host(tester, state);
+    final star = tester.getCenter(_lesson(0, 0));
+    await tester.tapAt(star + const Offset(-16, 24));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 1 of 4 · Completed'), findsOneWidget);
+    expect(find.text('REPLAY +15 XP').hitTestable(), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('Path prompts clear adjacent targets at ${scale}x text', (
+      tester,
+    ) async {
+      final state = _state();
+      await _host(tester, state, textScale: scale);
+      final header = tester.getRect(find.byType(UnitHeader));
+      for (var row = 0; row <= 4; row++) {
+        final chest = row == 4;
+        final target = chest ? _key('chest-es/0') : _lesson(0, row);
+        final prompt = tester.getRect(
+          find.ancestor(
+            of: find.text(chest ? 'OPEN' : 'START'),
+            matching: find.byType(InkWell),
+          ),
+        );
+        expect(prompt.top, greaterThan(header.bottom));
+        expect(prompt.center.dx, tester.getCenter(target).dx);
+        // The painted pointer extends 8 dp below its button. The current
+        // lesson's progress ring extends 4 dp beyond its hit target.
+        expect(
+          prompt.bottom + 8,
+          lessThan(tester.getTopLeft(target).dy - (chest ? 0 : 4)),
+        );
+        if (row > 0) {
+          final previous = tester.getRect(_lesson(0, row - 1));
+          expect(prompt.top, greaterThan(previous.bottom));
+        }
+        if (row < 3) {
+          final next = tester.getCenter(_lesson(0, row + 1));
+          expect(next.dy - tester.getCenter(target).dy, row == 0 ? 80 : 87);
+        }
+        if (!chest) {
+          await _complete(state, 1);
+          await tester.pumpAndSettle();
+        }
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'Start opens an anchored preview. A different node replaces it and back dismisses it',
     (tester) async {
