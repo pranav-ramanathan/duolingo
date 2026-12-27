@@ -184,6 +184,9 @@ Future<void> _showExplanation(
           ? const Color(0xFF40E2D5)
           : const Color(0xFF006F74);
       return SafeArea(
+        minimum: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
