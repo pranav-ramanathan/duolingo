@@ -1,0 +1,914 @@
+{
+  "scenes": [
+    {
+      "title": "Coffee to go",
+      "goal": "Order a coffee with milk and no sugar, take it to go and pay by card.",
+      "turns": [
+        {
+          "prompt": "¡Buenos días! ¿Qué le pongo?",
+          "translation": "Good morning! What can I get you?",
+          "replies": [
+            "Un café, por favor.",
+            "Quisiera un café.",
+            "¿Me pone un café, por favor?",
+            "Por favor, un café.",
+            "¿Me da un café, por favor?",
+            "Quiero un café, por favor."
+          ],
+          "hint": "Ask for a coffee politely.",
+          "tip": "At a counter, 'poner' can mean to serve a drink."
+        },
+        {
+          "prompt": "¿Solo o con leche?",
+          "translation": "Black or with milk?",
+          "replies": [
+            "Con leche, por favor.",
+            "Un café con leche.",
+            "Con leche.",
+            "Lo quiero con leche.",
+            "Con leche, gracias."
+          ],
+          "hint": "Choose the option with milk.",
+          "tip": "'Solo' describes black coffee. Add milk with 'con leche'."
+        },
+        {
+          "prompt": "¿Le pongo azúcar?",
+          "translation": "Would you like me to add sugar?",
+          "replies": [
+            "No, gracias.",
+            "Sin azúcar, por favor.",
+            "No, sin azúcar.",
+            "Sin azúcar.",
+            "No, sin azúcar, gracias."
+          ],
+          "hint": "Decline the sugar.",
+          "tip": "A short 'no, gracias' is enough to turn down an offer."
+        },
+        {
+          "prompt": "¿Para tomar aquí o para llevar?",
+          "translation": "For here or to go?",
+          "replies": [
+            "Para llevar, por favor.",
+            "Me lo llevo.",
+            "Para llevar.",
+            "Por favor, para llevar.",
+            "Lo quiero para llevar."
+          ],
+          "hint": "Say you're taking it with you.",
+          "tip": "'Para llevar' works for both food and drinks."
+        },
+        {
+          "prompt": "Son dos euros. ¿Cómo va a pagar?",
+          "translation": "That's two euros. How will you pay?",
+          "replies": [
+            "Con tarjeta, por favor.",
+            "Pago con tarjeta.",
+            "Con tarjeta.",
+            "Voy a pagar con tarjeta."
+          ],
+          "hint": "Tell the server you're paying by card.",
+          "tip": "Use 'con' before 'tarjeta' to name your payment method."
+        }
+      ]
+    },
+    {
+      "title": "The book club",
+      "goal": "Introduce yourself as Alex, a newcomer from London who likes mysteries.",
+      "turns": [
+        {
+          "prompt": "¡Hola! ¿Es tu primera vez en el club?",
+          "translation": "Hi! Is this your first time at the club?",
+          "replies": [
+            "Sí, es mi primera vez.",
+            "Sí, es la primera vez que vengo.",
+            "Sí, soy nuevo aquí.",
+            "Sí, soy nueva aquí.",
+            "Sí, es mi primera vez aquí.",
+            "Es mi primera vez."
+          ],
+          "hint": "Tell them it's your first visit.",
+          "tip": "'Primera' agrees with 'vez', the word for an occasion."
+        },
+        {
+          "prompt": "Soy Inés. ¿Cómo te llamas?",
+          "translation": "I'm Inés. What's your name?",
+          "replies": [
+            "Me llamo Alex.",
+            "Soy Alex.",
+            "Mi nombre es Alex.",
+            "Alex."
+          ],
+          "hint": "Introduce yourself as Alex.",
+          "tip": "Both 'soy' and 'me llamo' can introduce your name."
+        },
+        {
+          "prompt": "¿De dónde eres, Alex?",
+          "translation": "Where are you from, Alex?",
+          "replies": [
+            "Soy de Londres.",
+            "De Londres.",
+            "Vengo de Londres."
+          ],
+          "hint": "Say you're from London.",
+          "tip": "The Spanish name for London is 'Londres'."
+        },
+        {
+          "prompt": "¿Y ahora dónde vives?",
+          "translation": "And where do you live now?",
+          "replies": [
+            "Ahora vivo en Madrid.",
+            "Vivo en Madrid.",
+            "En Madrid.",
+            "Vivo en Madrid ahora.",
+            "Ahora en Madrid."
+          ],
+          "hint": "Say you live in Madrid now.",
+          "tip": "Put 'en' before the city where you live."
+        },
+        {
+          "prompt": "¿Qué te gusta leer?",
+          "translation": "What do you like to read?",
+          "replies": [
+            "Me gustan las novelas de misterio.",
+            "Me encantan las novelas de misterio.",
+            "Me gusta leer novelas de misterio.",
+            "Las novelas de misterio."
+          ],
+          "hint": "Tell Inés you like mystery novels.",
+          "tip": "Use plural 'gustan' with 'las novelas' and singular 'gusta' with 'leer'."
+        }
+      ]
+    },
+    {
+      "title": "The guest list",
+      "goal": "Check in for a drawing workshop as Alex Vega and clear up a spelling mix-up.",
+      "turns": [
+        {
+          "prompt": "Buenas tardes. ¿Viene al taller de dibujo?",
+          "translation": "Good afternoon. Are you here for the drawing workshop?",
+          "replies": [
+            "Sí, vengo al taller de dibujo.",
+            "Sí, al de dibujo.",
+            "Sí, vengo al taller.",
+            "Sí, al taller de dibujo.",
+            "Sí, vengo al de dibujo."
+          ],
+          "hint": "Confirm you're here for the workshop.",
+          "tip": "The polite question uses 'viene'. Answer for yourself with 'vengo'."
+        },
+        {
+          "prompt": "¿A nombre de quién está la reserva?",
+          "translation": "Whose name is the reservation under?",
+          "replies": [
+            "A nombre de Alex Vega.",
+            "Está a nombre de Alex Vega.",
+            "Alex Vega."
+          ],
+          "hint": "Give your full name, Alex Vega.",
+          "tip": "You can answer with 'a nombre de' followed by the full name."
+        },
+        {
+          "prompt": "No le he oído bien. ¿Puede repetir el apellido?",
+          "translation": "I didn't hear you clearly. Can you repeat your last name?",
+          "replies": [
+            "Vega.",
+            "Mi apellido es Vega.",
+            "Me apellido Vega."
+          ],
+          "hint": "Repeat just the family name, Vega.",
+          "tip": "'El apellido' is the family name on the guest list."
+        },
+        {
+          "prompt": "¿Con be o con uve?",
+          "translation": "With a B or a V?",
+          "replies": [
+            "Con uve.",
+            "Se escribe con uve.",
+            "Es con uve.",
+            "Con ve corta.",
+            "Con ve chica.",
+            "Con ve baja.",
+            "Con ve.",
+            "Con V.",
+            "Es con ve corta.",
+            "Es con ve chica.",
+            "Es con ve baja.",
+            "Es con ve."
+          ],
+          "hint": "Say it starts with a V.",
+          "tip": "In Spain, 'uve' names V. In Latin America you may hear 've corta', 've chica' or 've baja'."
+        },
+        {
+          "prompt": "¡Aquí está! ¿Quiere que le enseñe la sala?",
+          "translation": "Here you are! Would you like me to show you the room?",
+          "replies": [
+            "Sí, por favor.",
+            "Sí, muchas gracias.",
+            "Sí, se lo agradezco.",
+            "Sí, gracias."
+          ],
+          "hint": "Accept the offer politely.",
+          "tip": "Here 'enseñar' means to show someone a place."
+        }
+      ]
+    },
+    {
+      "title": "A walk to the market",
+      "goal": "Find the market by the river and check which way to turn.",
+      "turns": [
+        {
+          "prompt": "Hola, ¿necesitas ayuda?",
+          "translation": "Hi, do you need help?",
+          "replies": [
+            "Sí, busco el mercado.",
+            "Sí, ¿dónde está el mercado?",
+            "Busco el mercado.",
+            "Sí, ¿dónde queda el mercado?",
+            "Sí, estoy buscando el mercado.",
+            "¿Dónde está el mercado?",
+            "¿Dónde queda el mercado?"
+          ],
+          "hint": "Say you're looking for the market.",
+          "tip": "'Busco' takes the place you're looking for directly."
+        },
+        {
+          "prompt": "¿El mercado de la plaza o el del río?",
+          "translation": "The market in the square or the one by the river?",
+          "replies": [
+            "El del río, por favor.",
+            "El que está junto al río.",
+            "El del río.",
+            "El mercado del río.",
+            "El que está al lado del río."
+          ],
+          "hint": "Choose the one by the river.",
+          "tip": "In 'el del río', the first 'el' stands in for 'el mercado'."
+        },
+        {
+          "prompt": "No queda lejos. ¿Vas a pie?",
+          "translation": "It's not far. Are you walking?",
+          "replies": [
+            "Sí, voy a pie.",
+            "Sí, voy andando.",
+            "Sí, a pie.",
+            "Sí, voy caminando.",
+            "Voy a pie.",
+            "Voy caminando."
+          ],
+          "hint": "Confirm you're going on foot.",
+          "tip": "'A pie' and 'andando' both describe travel on foot."
+        },
+        {
+          "prompt": "Cruza la calle y luego gira a la derecha.",
+          "translation": "Cross the street and then turn right.",
+          "replies": [
+            "¿A la derecha después de cruzar?",
+            "¿Primero cruzo y luego giro a la derecha?",
+            "¿Giro a la derecha después de cruzar?",
+            "¿Doblo a la derecha después de cruzar?",
+            "¿Después de cruzar giro a la derecha?"
+          ],
+          "hint": "Check that you turn right after crossing.",
+          "tip": "'Después de' takes 'cruzar' when you name the action that comes first."
+        },
+        {
+          "prompt": "Sí. Verás el mercado al lado del puente.",
+          "translation": "Yes. You'll see the market next to the bridge.",
+          "replies": [
+            "¡Muchas gracias por tu ayuda!",
+            "¡Perfecto, gracias!",
+            "¡Muchas gracias!",
+            "Gracias por tu ayuda.",
+            "Gracias por ayudarme.",
+            "Gracias por su ayuda.",
+            "¡Gracias!"
+          ],
+          "hint": "Thank the person for helping you.",
+          "tip": "Use 'por' before the help you're grateful for."
+        }
+      ]
+    },
+    {
+      "title": "Fruit for a picnic",
+      "goal": "Buy ripe strawberries and three green apples for today's picnic. Bring your own bag.",
+      "turns": [
+        {
+          "prompt": "¡Buenos días! ¿Qué fruta quiere?",
+          "translation": "Good morning! What fruit would you like?",
+          "replies": [
+            "Medio kilo de fresas, por favor.",
+            "Quisiera medio kilo de fresas.",
+            "Medio kilo de fresas.",
+            "Medio kilo de frutillas, por favor.",
+            "Quiero medio kilo de fresas.",
+            "Quisiera medio kilo de frutillas."
+          ],
+          "hint": "Ask for half a kilo of strawberries.",
+          "tip": "'Medio' matches 'kilo' even though 'fresas' is feminine and plural."
+        },
+        {
+          "prompt": "¿Las quiere para hoy o para mañana?",
+          "translation": "Do you want them for today or tomorrow?",
+          "replies": [
+            "Son para hoy.",
+            "Para hoy, por favor.",
+            "Para hoy.",
+            "Las quiero para hoy."
+          ],
+          "hint": "Say the strawberries are for today.",
+          "tip": "The seller uses 'las' to refer back to 'las fresas'."
+        },
+        {
+          "prompt": "Entonces le doy las más maduras. ¿Algo más?",
+          "translation": "Then I'll give you the ripest ones. Anything else?",
+          "replies": [
+            "Tres manzanas verdes, por favor.",
+            "También quiero tres manzanas verdes.",
+            "Tres manzanas verdes.",
+            "Quiero tres manzanas verdes.",
+            "Y tres manzanas verdes, por favor."
+          ],
+          "hint": "Add three green apples.",
+          "tip": "Both 'manzanas' and 'verdes' need a plural ending."
+        },
+        {
+          "prompt": "¿Le pongo una bolsa?",
+          "translation": "Would you like a bag?",
+          "replies": [
+            "No, gracias. Ya tengo una.",
+            "No, ya tengo bolsa.",
+            "No, gracias. Traigo mi propia bolsa.",
+            "No, ya tengo una.",
+            "No, ya tengo una bolsa.",
+            "No, gracias. Ya tengo una bolsa.",
+            "No, ya traigo una."
+          ],
+          "hint": "Decline and explain you already have one.",
+          "tip": "Here 'una' lets you refer to a bag without repeating 'bolsa'."
+        },
+        {
+          "prompt": "Son cinco euros. ¿En efectivo o con tarjeta?",
+          "translation": "That's five euros. Cash or card?",
+          "replies": [
+            "En efectivo, por favor.",
+            "Pago en efectivo.",
+            "En efectivo.",
+            "En metálico.",
+            "Pago en metálico.",
+            "Voy a pagar en efectivo."
+          ],
+          "hint": "Say you'd like to pay cash.",
+          "tip": "Cash takes 'en' in both 'en efectivo' and 'en metálico'."
+        }
+      ]
+    },
+    {
+      "title": "Where's the cat?",
+      "goal": "Call a friend while you look after Leo the cat. Find his food and send a photo.",
+      "turns": [
+        {
+          "prompt": "Gracias por cuidar de Leo. ¿Ya estás en mi casa?",
+          "translation": "Thanks for looking after Leo. Are you at my house yet?",
+          "replies": [
+            "Sí, ya estoy aquí.",
+            "Sí, ya he llegado.",
+            "Sí, estoy en tu casa.",
+            "Sí, ya estoy acá.",
+            "Sí, ya llegué.",
+            "Sí, ya estoy en tu casa."
+          ],
+          "hint": "Tell your friend you've arrived.",
+          "tip": "'Ya' in a reply can confirm that something has happened by now."
+        },
+        {
+          "prompt": "¿Has encontrado la comida del gato?",
+          "translation": "Have you found the cat food?",
+          "replies": [
+            "No, ¿dónde está?",
+            "Todavía no. ¿Dónde está?",
+            "No, ¿dónde la tienes?",
+            "No, ¿dónde está la comida?",
+            "No, ¿dónde la guardas?"
+          ],
+          "hint": "Say no and ask where it is.",
+          "tip": "Use singular 'está' when asking about 'la comida'."
+        },
+        {
+          "prompt": "Está en la cocina, encima de la nevera. ¿La ves?",
+          "translation": "It's in the kitchen, on top of the fridge. Can you see it?",
+          "replies": [
+            "Sí, ya la veo.",
+            "Sí, aquí está.",
+            "Sí, la veo.",
+            "Sí, acá está.",
+            "Sí, ya la encontré."
+          ],
+          "hint": "Say you can see the food now.",
+          "tip": "Use 'la' before 'veo' to refer back to the cat food."
+        },
+        {
+          "prompt": "¿Y Leo? ¿Está en el sofá?",
+          "translation": "What about Leo? Is he on the sofa?",
+          "replies": [
+            "No, está debajo de la mesa.",
+            "No, Leo está bajo la mesa.",
+            "Está debajo de la mesa.",
+            "No, está bajo la mesa.",
+            "Leo está debajo de la mesa."
+          ],
+          "hint": "Say he's under the table instead.",
+          "tip": "Put 'debajo de' before the piece of furniture hiding Leo."
+        },
+        {
+          "prompt": "¡Siempre se esconde ahí! ¿Me mandas una foto?",
+          "translation": "He always hides there! Can you send me a photo?",
+          "replies": [
+            "Sí, te la mando ahora.",
+            "Claro, ahora te envío una foto.",
+            "¡Claro! Ahora mismo.",
+            "Sí, ya te la mando.",
+            "Claro, te mando una foto ahora."
+          ],
+          "hint": "Agree to send a photo right away.",
+          "tip": "In 'te la mando', 'te' means to you and 'la' stands for the photo."
+        }
+      ]
+    },
+    {
+      "title": "A walk before work",
+      "goal": "Find a time for a morning walk with a friend and agree on a meeting place.",
+      "turns": [
+        {
+          "prompt": "¿A qué hora te levantas entre semana?",
+          "translation": "What time do you get up on weekdays?",
+          "replies": [
+            "Me levanto a las siete.",
+            "A las siete de la mañana.",
+            "A las siete.",
+            "Me levanto a las siete de la mañana."
+          ],
+          "hint": "Say you get up at seven.",
+          "tip": "Your friend asks with 'te levantas'. Switch to 'me levanto' for yourself."
+        },
+        {
+          "prompt": "¿Y cuándo empiezas a trabajar?",
+          "translation": "And when do you start work?",
+          "replies": [
+            "Empiezo a las nueve.",
+            "A las nueve.",
+            "Empiezo a trabajar a las nueve.",
+            "A las nueve de la mañana.",
+            "Empiezo a trabajar a las nueve de la mañana."
+          ],
+          "hint": "Tell your friend you start at nine.",
+          "tip": "'Empiezo' keeps the 'ie' sound you hear in 'empiezas'."
+        },
+        {
+          "prompt": "¿Damos un paseo mañana antes de trabajar?",
+          "translation": "Shall we go for a walk tomorrow before work?",
+          "replies": [
+            "Sí, ¿a las siete y media?",
+            "¡Claro! ¿Qué tal a las siete y media?",
+            "¿Te viene bien a las siete y media?",
+            "Sí, ¿qué tal a las siete y media?",
+            "¿Te queda bien a las siete y media?"
+          ],
+          "hint": "Accept and suggest half past seven.",
+          "tip": "'Y media' adds half an hour to the time you suggest."
+        },
+        {
+          "prompt": "Me viene bien. ¿Quedamos en el parque?",
+          "translation": "That works for me. Shall we meet in the park?",
+          "replies": [
+            "Sí, en la entrada del parque.",
+            "Nos vemos en la entrada.",
+            "¿Qué tal en la entrada del parque?",
+            "Nos vemos a la entrada.",
+            "En la entrada del parque.",
+            "Sí, nos vemos en la entrada.",
+            "Nos vemos en la entrada del parque.",
+            "Nos encontramos en la entrada."
+          ],
+          "hint": "Suggest meeting at the park entrance.",
+          "tip": "'Del parque' combines 'de' and 'el' after 'la entrada'."
+        },
+        {
+          "prompt": "Perfecto, en la entrada. ¡Hasta mañana!",
+          "translation": "Perfect, at the entrance. See you tomorrow!",
+          "replies": [
+            "¡Hasta mañana!",
+            "¡Nos vemos mañana!",
+            "¡Hasta mañana a las siete y media!"
+          ],
+          "hint": "Say goodbye until tomorrow.",
+          "tip": "After 'hasta', 'mañana' tells you when you'll see each other again."
+        }
+      ]
+    },
+    {
+      "title": "A ticket to Seville",
+      "goal": "Book a round trip to Seville, leave tomorrow morning and come back on Sunday.",
+      "turns": [
+        {
+          "prompt": "¿Adónde quiere viajar?",
+          "translation": "Where would you like to travel?",
+          "replies": [
+            "Un billete para Sevilla, por favor.",
+            "Quiero ir a Sevilla.",
+            "A Sevilla, por favor.",
+            "Un billete a Sevilla, por favor.",
+            "Un boleto a Sevilla, por favor.",
+            "Un boleto para Sevilla, por favor.",
+            "Un pasaje a Sevilla, por favor.",
+            "Un pasaje para Sevilla, por favor.",
+            "Quisiera ir a Sevilla.",
+            "Me gustaría ir a Sevilla."
+          ],
+          "hint": "Ask for a ticket to Seville.",
+          "tip": "Use 'a' or 'para' before 'Sevilla' after 'billete', 'boleto' or 'pasaje'."
+        },
+        {
+          "prompt": "¿Solo ida o ida y vuelta?",
+          "translation": "One way or round trip?",
+          "replies": [
+            "Ida y vuelta, por favor.",
+            "De ida y vuelta.",
+            "Ida y vuelta.",
+            "Ida y regreso.",
+            "De ida y regreso.",
+            "Un boleto de ida y vuelta.",
+            "Un pasaje de ida y vuelta.",
+            "Viaje redondo."
+          ],
+          "hint": "Ask for a return journey too.",
+          "tip": "Add 'y vuelta' to include the journey back."
+        },
+        {
+          "prompt": "¿Qué día quiere salir?",
+          "translation": "What day would you like to leave?",
+          "replies": [
+            "Para mañana por la mañana.",
+            "Mañana por la mañana.",
+            "Quiero salir mañana por la mañana.",
+            "Mañana en la mañana.",
+            "Para mañana en la mañana.",
+            "Quisiera salir mañana por la mañana.",
+            "Me gustaría salir mañana por la mañana."
+          ],
+          "hint": "Say you want to leave tomorrow morning.",
+          "tip": "The first 'mañana' means tomorrow. 'Por la mañana' means in the morning."
+        },
+        {
+          "prompt": "Hay un tren a las nueve. ¿Le viene bien?",
+          "translation": "There's a train at nine. Does that work for you?",
+          "replies": [
+            "Sí, me viene bien.",
+            "A las nueve está bien.",
+            "Sí, perfecto.",
+            "Sí, a las nueve.",
+            "Sí, a las nueve está bien.",
+            "Sí, me queda bien.",
+            "Sí, a las nueve me queda bien."
+          ],
+          "hint": "Accept the nine o'clock train.",
+          "tip": "'Me viene bien' confirms that the suggested time suits you."
+        },
+        {
+          "prompt": "¿Y cuándo quiere volver?",
+          "translation": "And when would you like to return?",
+          "replies": [
+            "El domingo, por favor.",
+            "Quiero volver el domingo.",
+            "El domingo.",
+            "Quiero regresar el domingo.",
+            "Quisiera volver el domingo.",
+            "Me gustaría volver el domingo.",
+            "Quisiera regresar el domingo.",
+            "Me gustaría regresar el domingo.",
+            "Regreso el domingo.",
+            "Vuelvo el domingo."
+          ],
+          "hint": "Choose Sunday for your return.",
+          "tip": "Use 'el' for a single day of the week, even though English uses 'on'."
+        }
+      ]
+    },
+    {
+      "title": "Lunch on the terrace",
+      "goal": "Choose a starter and a main course from the set menu, then share dessert.",
+      "turns": [
+        {
+          "prompt": "Buenas tardes. ¿Mesa para dos?",
+          "translation": "Good afternoon. A table for two?",
+          "replies": [
+            "Sí, en la terraza, por favor.",
+            "Sí, para dos en la terraza.",
+            "Sí, ¿podemos comer en la terraza?",
+            "Sí, para dos en la terraza, por favor.",
+            "Sí, ¿podemos comer afuera?"
+          ],
+          "hint": "Confirm the party size and ask to sit on the terrace.",
+          "tip": "'En la terraza' tells the server which seating area you'd like."
+        },
+        {
+          "prompt": "Por aquí, por favor. ¿Les traigo la carta?",
+          "translation": "This way, please. Shall I bring you the menu?",
+          "replies": [
+            "¿Qué incluye el menú del día?",
+            "¿Qué hay en el menú del día?",
+            "¿Qué tienen hoy de menú?",
+            "¿Qué entra en el menú del día?",
+            "¿Qué trae el menú del día?",
+            "¿Qué tienen de menú del día?"
+          ],
+          "hint": "Ask what's on today's set menu.",
+          "tip": "'La carta' lists individual dishes. Ask for 'el menú del día' for the set meal."
+        },
+        {
+          "prompt": "De primero hay sopa o ensalada. ¿Qué les apetece?",
+          "translation": "Soup or salad to start. What would you like?",
+          "replies": [
+            "De primero, dos ensaladas.",
+            "Dos ensaladas, por favor.",
+            "Una ensalada para cada uno.",
+            "Una ensalada para cada una.",
+            "Queremos dos ensaladas.",
+            "Dos ensaladas de entrada, por favor.",
+            "De entrada, dos ensaladas."
+          ],
+          "hint": "Order a salad for each of you.",
+          "tip": "'De primero' names the course, even when you're ordering two starters."
+        },
+        {
+          "prompt": "¿Y de segundo? Tenemos pollo al horno o merluza.",
+          "translation": "And for your main course? We have roast chicken or hake.",
+          "replies": [
+            "Los dos queremos pollo al horno.",
+            "Pollo al horno para los dos.",
+            "El pollo para los dos, por favor.",
+            "Las dos queremos pollo al horno.",
+            "Pollo al horno para las dos.",
+            "El pollo para las dos, por favor.",
+            "Queremos dos platos de pollo al horno.",
+            "Dos raciones de pollo al horno, por favor.",
+            "Dos platos de pollo al horno, por favor."
+          ],
+          "hint": "Order the roast chicken for both of you.",
+          "tip": "For two women, say 'las dos'. For a mixed pair or two men, use 'los dos'."
+        },
+        {
+          "prompt": "De postre hay tarta de queso. ¿Cuántas porciones les traigo?",
+          "translation": "Cheesecake for dessert. How many slices shall I bring?",
+          "replies": [
+            "Una para compartir, por favor.",
+            "Una porción para los dos.",
+            "Una porción para compartir.",
+            "Una para los dos, gracias.",
+            "Una para las dos.",
+            "Una para los dos.",
+            "Una porción para las dos.",
+            "Una porción para compartir, por favor.",
+            "Una rebanada para compartir.",
+            "Una para compartir."
+          ],
+          "hint": "Ask for one slice to share.",
+          "tip": "'Para compartir' explains why you only need one portion for two people."
+        }
+      ]
+    },
+    {
+      "title": "Rain changes the plan",
+      "goal": "Accept a Saturday outing, switch to an indoor activity and agree on a time.",
+      "turns": [
+        {
+          "prompt": "¿Te apetece dar un paseo el sábado?",
+          "translation": "Do you feel like going for a walk on Saturday?",
+          "replies": [
+            "¡Sí, me encantaría!",
+            "¡Claro que sí!",
+            "¡Me encantaría!",
+            "¡Me encantaría ir!",
+            "¡Sí, me encantaría ir!",
+            "¡Sí, me encantaría ir contigo!"
+          ],
+          "hint": "Say you'd love to go.",
+          "tip": "An enthusiastic 'me encantaría' answers an invitation on its own."
+        },
+        {
+          "prompt": "Acabo de ver el tiempo. Va a llover.",
+          "translation": "I just checked the weather. It's going to rain.",
+          "replies": [
+            "¿Vamos al museo?",
+            "¿Qué tal si vamos al museo?",
+            "¿Y si vamos al museo?",
+            "¿Te parece si vamos al museo?",
+            "¿Por qué no vamos al museo?",
+            "¿Vamos al museo mejor?"
+          ],
+          "hint": "Suggest going to the museum instead.",
+          "tip": "Turn 'vamos' into a question to propose something you can do together."
+        },
+        {
+          "prompt": "¡Buena idea! ¿Te viene bien a las cuatro?",
+          "translation": "Good idea! Does four work for you?",
+          "replies": [
+            "Es demasiado pronto. ¿Qué tal a las cinco?",
+            "Es muy pronto para mí. ¿A las cinco?",
+            "Es muy pronto. ¿Mejor a las cinco?",
+            "Es muy temprano. ¿Qué tal a las cinco?",
+            "Es demasiado temprano. ¿A las cinco?",
+            "Es muy pronto. ¿Te parece a las cinco?"
+          ],
+          "hint": "Say four is too early and suggest five.",
+          "tip": "Use 'demasiado' before 'pronto' to mean too early."
+        },
+        {
+          "prompt": "A las cinco, entonces. ¿Dónde nos vemos?",
+          "translation": "Five it is, then. Where shall we meet?",
+          "replies": [
+            "En la entrada del museo.",
+            "Nos vemos en la entrada del museo.",
+            "¿Qué tal en la entrada?",
+            "Nos vemos a la entrada del museo.",
+            "Nos encontramos en la entrada del museo.",
+            "En la entrada.",
+            "En la entrada del museo, ¿te parece?"
+          ],
+          "hint": "Suggest the museum entrance.",
+          "tip": "With 'nos vemos', both friends take part in the meeting."
+        },
+        {
+          "prompt": "Perfecto. ¿Tienes la dirección?",
+          "translation": "Perfect. Do you have the address?",
+          "replies": [
+            "No, ¿me la mandas?",
+            "No, ¿me puedes enviar la dirección?",
+            "No, ¿puedes mandármela?",
+            "No, ¿me mandas la dirección?",
+            "No, ¿me envías la dirección?",
+            "No, ¿me la envías?",
+            "No, ¿me la puedes mandar?",
+            "No, ¿me la puedes enviar?",
+            "No, ¿puedes mandarme la dirección?",
+            "No, ¿me puedes mandar la dirección?",
+            "No, ¿me pasas la dirección?"
+          ],
+          "hint": "Say no and ask your friend to send it.",
+          "tip": "In 'me la mandas', 'la' replaces 'la dirección'. You can also say the full noun."
+        }
+      ]
+    },
+    {
+      "title": "A room with a problem",
+      "goal": "Call the front desk from room twelve, report a problem and arrange a room change.",
+      "turns": [
+        {
+          "prompt": "Recepción, buenas noches. ¿En qué puedo ayudarle?",
+          "translation": "Front desk, good evening. How can I help you?",
+          "replies": [
+            "No hay agua caliente.",
+            "En mi habitación no hay agua caliente.",
+            "No hay agua caliente en mi habitación.",
+            "No hay agua caliente en mi cuarto.",
+            "En mi cuarto no hay agua caliente."
+          ],
+          "hint": "Explain that there's no hot water.",
+          "tip": "'No hay' tells the receptionist what's missing without naming a cause."
+        },
+        {
+          "prompt": "Lo siento. ¿En qué habitación está?",
+          "translation": "I'm sorry. Which room are you in?",
+          "replies": [
+            "Estoy en la habitación doce.",
+            "En la doce.",
+            "En la habitación doce.",
+            "Estoy en la doce.",
+            "En el cuarto doce.",
+            "Estoy en el cuarto doce."
+          ],
+          "hint": "Give your room number, twelve.",
+          "tip": "'La doce' is short for 'la habitación doce'."
+        },
+        {
+          "prompt": "El técnico viene mañana. ¿Quiere cambiar de habitación?",
+          "translation": "The technician comes tomorrow. Would you like a new room?",
+          "replies": [
+            "Sí, por favor.",
+            "Sí, quisiera cambiar de habitación.",
+            "Sí, se lo agradecería.",
+            "Sí, me gustaría cambiar de habitación.",
+            "Sí, quisiera cambiar de cuarto.",
+            "Sí, por favor, quiero cambiar de habitación."
+          ],
+          "hint": "Accept the room change.",
+          "tip": "'Cambiar de habitación' means moving to a different room."
+        },
+        {
+          "prompt": "Tenemos una libre en la segunda planta. ¿Le parece bien?",
+          "translation": "One is available on the second floor. Is that OK?",
+          "replies": [
+            "Sí, me parece bien.",
+            "La segunda planta me viene bien.",
+            "Sí, perfecto.",
+            "Sí, está bien.",
+            "Sí, me parece perfecto.",
+            "Sí, el segundo piso está bien."
+          ],
+          "hint": "Say that the second floor is fine.",
+          "tip": "Match the receptionist's 'le parece bien' with 'me parece bien'."
+        },
+        {
+          "prompt": "Le llevo la llave. ¿Necesita ayuda con el equipaje?",
+          "translation": "I'll bring you the key. Do you need help with your luggage?",
+          "replies": [
+            "Sí, con la maleta, por favor.",
+            "Sí, ¿me ayuda con la maleta?",
+            "Sí, necesito ayuda con la maleta.",
+            "¿Me ayuda con la maleta?",
+            "Sí, ¿me puede ayudar con la maleta?",
+            "¿Me puede ayudar con la maleta?",
+            "¿Puede ayudarme con la maleta?",
+            "Sí, ¿puede ayudarme con la maleta?",
+            "Sí, con la valija, por favor.",
+            "¿Me ayuda con la valija?",
+            "¿Puede ayudarme con la valija?",
+            "¿Me puede ayudar con la valija?",
+            "Sí, ¿me ayuda con la valija?"
+          ],
+          "hint": "Ask for help with your suitcase.",
+          "tip": "Use 'con' to specify what you need a hand with."
+        }
+      ]
+    },
+    {
+      "title": "An octopus by the rocks",
+      "goal": "Tell a friend about yesterday's trip to the beach and promise to send a photo.",
+      "turns": [
+        {
+          "prompt": "¿Qué hiciste ayer?",
+          "translation": "What did you do yesterday?",
+          "replies": [
+            "Fui a la playa.",
+            "Ayer fui a la playa.",
+            "Me fui a la playa.",
+            "Fui a la playa ayer.",
+            "Ayer me fui a la playa."
+          ],
+          "hint": "Say you went to the beach.",
+          "tip": "'Fui' tells your friend about a trip you took on a finished day."
+        },
+        {
+          "prompt": "¿Y qué tal el agua?",
+          "translation": "And how was the water?",
+          "replies": [
+            "Estaba fría, pero nadé.",
+            "El agua estaba fría, pero nadé.",
+            "El agua estaba fría, pero nadé un rato.",
+            "Estaba fría, pero igual nadé.",
+            "Estaba fría, pero nadé de todas formas."
+          ],
+          "hint": "Say the water was cold, but you swam.",
+          "tip": "Although we say 'el agua', the adjective stays feminine in 'fría'."
+        },
+        {
+          "prompt": "¡Qué valiente! ¿Viste algún pez?",
+          "translation": "How brave! Did you see any fish?",
+          "replies": [
+            "No, pero vi un pulpo.",
+            "No, vi un pulpo.",
+            "No vi peces, pero vi un pulpo."
+          ],
+          "hint": "Say you saw an octopus instead of fish.",
+          "tip": "Switch 'viste' to 'vi' when you describe what you saw."
+        },
+        {
+          "prompt": "¡Un pulpo! ¿Dónde estaba?",
+          "translation": "An octopus! Where was it?",
+          "replies": [
+            "Estaba entre las rocas.",
+            "Entre las rocas.",
+            "El pulpo estaba entre las rocas.",
+            "Estaba en medio de las rocas."
+          ],
+          "hint": "Tell your friend it was among the rocks.",
+          "tip": "'Estaba' describes where the octopus was when you spotted it."
+        },
+        {
+          "prompt": "¿Le hiciste una foto?",
+          "translation": "Did you take a picture of it?",
+          "replies": [
+            "Sí, mañana te la mando.",
+            "Sí, te la envío mañana.",
+            "Sí, mañana te mando la foto.",
+            "Sí, te la mando mañana.",
+            "Sí, mañana te la envío.",
+            "Sí, te mando la foto mañana.",
+            "Sí, mañana te paso la foto."
+          ],
+          "hint": "Confirm you did and promise to send it tomorrow.",
+          "tip": "In 'te la mando', the photo is 'la' and the friend receiving it is 'te'."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+import 'dart:collection';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+part 'course.dart';
+part 'progress.dart';
+part 'storage.dart';
+
+class LearningState extends ChangeNotifier {
+  LearningState._(Course course, this._now, this._preferences)
+    : courses = List.unmodifiable([course]),
+      _progress = _CourseProgress(course),
+      _lastSeen = _dayNumber(_now()) {
+    if (_progress.lessons.isEmpty) {
+      throw ArgumentError('Provide a course with at least one lesson.');
+    }
+  }
+
+  factory LearningState.inMemory({
+    required List<Course> courses,
+    DateTime Function()? now,
+  }) => LearningState._(courses.single, now ?? DateTime.now, null);
+
+  static Future<LearningState> load({
+    AssetBundle? bundle,
+    DateTime Function()? now,
+    Future<SharedPreferences> Function()? openPreferences,
+  }) async {
+    final spanish = await _loadCourse(bundle ?? rootBundle);
+    return _loadProfile(
+      spanish,
+      now ?? DateTime.now,
+      openPreferences ?? SharedPreferences.getInstance,
+    );
+  }
+
+  static const int freezeCost = 50;
+  static const int maxFreezes = 2;
+  static const int chestReward = 20;
+  static const int goalReward = 10;
+
+  final List<Course> courses;
+  final _CourseProgress _progress;
+  final DateTime Function() _now;
+  final _days = SplayTreeMap<int, _Day>();
+  final _freezePurchases = <int>[];
+  int _lastSeen;
+
+  final SharedPreferences? _preferences;
+  Future<void> _writes = Future<void>.value();
+  int _revision = 0;
+  bool _saveFailed = false;
+  bool _disposed = false;
+
+  String _name = 'Learner';
+  int _goal = 20;
+  int _gems = 0;
+  bool _sound = true;
+  bool _dark = false;
+  bool _onboarded = false;
+
+  String get name => _name;
+  int get goal => _goal;
+  int get gems => _gems;
+  bool get sound => _sound;
+  bool get dark => _dark;
+  bool get onboarded => _onboarded;
+  bool get saveFailed => _saveFailed;
+
+  Course get course => _progress.course;
+  Lesson get currentLesson => _progress.current;
+  Set<String> get completed => Set.unmodifiable(_progress.completed);
+  Set<String> get legendary => Set.unmodifiable(_progress.legendary);
+  Set<String> get claimedChests => Set.unmodifiable(_progress.chests);
+  Set<String> get completedRoleplays => Set.unmodifiable(_progress.roleplays);
+  Set<String> get mistakes => Set.unmodifiable(
+    _progress.cards.keys.where((id) => _progress.cards[id]!.missed),
+  );
+  List<Phrase> get learnedWords => List.unmodifiable(
+    _progress.phrases.values.where(
+      (item) => _progress.cards[item.id]?.learned == true,
+    ),
+  );
+  List<Phrase> get reviewItems => _progress.review(null);
+  List<Phrase> get dueItems => _progress.review(_today);
+
+  int get _today => _dayNumber(_now());
+  int get xp => _days.values.fold(0, (sum, day) => sum + day.xp);
+  int xpOn(DateTime date) => _days[_dayNumber(date)]?.xp ?? 0;
+  int get todayXp => _days[_today]?.xp ?? 0;
+  int get lessonsToday => _days[_today]?.lessons ?? 0;
+  int get perfectToday => _days[_today]?.perfect ?? 0;
+  double get goalProgress => min(1.0, todayXp / goal);
+  bool get goalClaimed => _days[_today]?.claims.contains('goal') ?? false;
+
+  bool isUnlocked(Lesson lesson) =>
+      _progress.completed.contains(lesson.id) || lesson.id == currentLesson.id;
+
+  Future<void> configure({
+    String? name,
+    int? goal,
+    bool? sound,
+    bool? dark,
+    bool? onboarded,
+  }) {
+    if (name != null && name.trim().isNotEmpty) _name = name.trim();
+    if (goal != null && goal > 0) _goal = goal;
+    _sound = sound ?? _sound;
+    _dark = dark ?? _dark;
+    _onboarded = onboarded ?? _onboarded;
+    return _commit();
+  }
+
+  Future<void> complete(
+    Lesson? lesson, {
+    required Set<String> correct,
+    required Set<String> missed,
+    required int xp,
+    bool legendary = false,
+  }) async {
+    if (lesson != null && !isUnlocked(lesson)) return;
+    final answered = correct.union(missed);
+    if (lesson == null) {
+      answered.retainWhere(_progress.phrases.containsKey);
+    } else {
+      final current = _progress.lessons.firstWhere((l) => l.id == lesson.id);
+      answered.retainAll(current.items.map((item) => item.id));
+    }
+    if (answered.isEmpty) return;
+
+    final today = _today;
+    for (final id in answered) {
+      _progress.cards[id] = _Card.answer(
+        _progress.cards[id],
+        today,
+        missed: missed.contains(id),
+      );
+    }
+    final day = _record(today, xp);
+    if (lesson != null) {
+      _progress.completed.add(lesson.id);
+      if (legendary) _progress.legendary.add(lesson.id);
+      day.lessons++;
+      if (!answered.any(missed.contains)) day.perfect++;
+    }
+    await _commit();
+  }
+
+  Future<void> completeRoleplay(String id, {int xp = 10}) async {
+    final key = id.trim();
+    if (key.isEmpty || !_progress.roleplays.add(key)) return;
+    _record(_today, xp);
+    await _commit();
+  }
+
+  _Day _record(int today, int points) {
+    _applyFreezes(today);
+    if (_days[today]?.frozen == true) {
+      // Travel can move the local date back to a day we already protected.
+      // Replace the freeze with actual study and return its value only once.
+      _days[today] = _Day();
+      if (_freezePurchases.length < maxFreezes) {
+        _freezePurchases
+          ..add(today)
+          ..sort();
+      } else {
+        _gems += freezeCost;
+      }
+    }
+    final day = _days.putIfAbsent(today, _Day.new);
+    day.xp += max(0, points);
+    return day;
+  }
+
+  Future<bool> claimChest(String unitId) async {
+    final unit = course.units.where((unit) => unit.id == unitId).firstOrNull;
+    if (unit == null ||
+        unit.lessons.isEmpty ||
+        !unit.lessons.every(
+          (lesson) => _progress.completed.contains(lesson.id),
+        ) ||
+        !_progress.chests.add(unitId)) {
+      return false;
+    }
+    _gems += chestReward;
+    await _commit();
+    return true;
+  }
+
+  List<DailyQuest> _questsFor(_Day? day) {
+    DailyQuest quest(String id, String title, int progress, int target) =>
+        DailyQuest(
+          id: id,
+          title: title,
+          progress: min(target, progress),
+          target: target,
+          reward: 5,
+          claimed: day?.claims.contains(id) ?? false,
+        );
+    return [
+      quest('xp', 'Earn 30 XP', day?.xp ?? 0, 30),
+      quest('lessons', 'Finish 2 lessons', day?.lessons ?? 0, 2),
+      quest(
+        'perfect',
+        'Finish a lesson without mistakes',
+        day?.perfect ?? 0,
+        1,
+      ),
+    ];
+  }
+
+  List<DailyQuest> get quests => _questsFor(_days[_today]);
+
+  Future<bool> claimQuest(String id) async {
+    final day = _days[_today];
+    if (day == null) return false;
+    final quest = _questsFor(day).where((q) => q.id == id).firstOrNull;
+    if (quest == null || !quest.isComplete || !day.claims.add(id)) return false;
+    _gems += quest.reward;
+    await _commit();
+    return true;
+  }
+
+  Future<bool> claimGoal() async {
+    final day = _days[_today];
+    if (day == null || day.xp < goal || !day.claims.add('goal')) return false;
+    _gems += goalReward;
+    await _commit();
+    return true;
+  }
+
+  // A new freeze can protect only a day after it was bought. Buying one after
+  // a break cannot retroactively repair a streak.
+  List<int> _pendingFreezes(int today) {
+    if (_freezePurchases.isEmpty || _days.containsKey(today)) return const [];
+    final last = _days.lastKeyBefore(today);
+    if (last == null) return const [];
+    final pending = <int>[];
+    var skipped = last + 1;
+    for (final purchased in _freezePurchases) {
+      if (skipped >= today || purchased >= skipped) break;
+      pending.add(skipped++);
+    }
+    return pending;
+  }
+
+  int get streakFreezes =>
+      _freezePurchases.length - _pendingFreezes(_today).length;
+
+  int get streak {
+    final today = _today;
+    var cursor = _days.containsKey(today)
+        ? today
+        : today - 1 - _pendingFreezes(today).length;
+    var count = 0;
+    while (_days.containsKey(cursor)) {
+      if (!_days[cursor]!.frozen) count++;
+      cursor--;
+    }
+    return count;
+  }
+
+  bool _applyFreezes(int today) {
+    final pending = _pendingFreezes(today);
+    for (final date in pending) {
+      _days[date] = _Day(frozen: true);
+      _freezePurchases.removeAt(0);
+    }
+    return pending.isNotEmpty;
+  }
+
+  Future<bool> buyFreeze() async {
+    final today = _today;
+    if (gems < freezeCost || streakFreezes >= maxFreezes) return false;
+    _applyFreezes(today);
+    _freezePurchases
+      ..add(today)
+      ..sort();
+    _gems -= freezeCost;
+    await _commit();
+    return true;
+  }
+
+  Future<void> refreshDay() async {
+    final today = _today;
+    final changed = today != _lastSeen;
+    _lastSeen = today;
+    if (_applyFreezes(today) || (_saveFailed && _preferences != null)) {
+      await _commit();
+    } else if (changed) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> _commit() {
+    final prefs = _preferences;
+    if (prefs != null) {
+      _writes = _writes.then((_) => _persist(this, prefs));
+    }
+    notifyListeners();
+    return _writes;
+  }
+
+  void _setSaveFailed(bool failed) {
+    if (_saveFailed == failed) return;
+    _saveFailed = failed;
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}

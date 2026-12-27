@@ -1,0 +1,161 @@
+part of 'model.dart';
+
+class _CourseProgress {
+  _CourseProgress(this.course)
+    : lessons = course.lessons,
+      phrases = {
+        for (final unit in course.units)
+          for (final lesson in unit.lessons)
+            for (final item in lesson.items) item.id: item,
+      };
+
+  final Course course;
+  final List<Lesson> lessons;
+  final Map<String, Phrase> phrases;
+  final completed = <String>{};
+  final legendary = <String>{};
+  final chests = <String>{};
+  final roleplays = <String>{};
+  final cards = <String, _Card>{};
+
+  Lesson get current => lessons.firstWhere(
+    (lesson) => !completed.contains(lesson.id),
+    orElse: () => lessons.last,
+  );
+
+  List<Phrase> review(int? dueBy) {
+    final ids = cards.keys
+        .where(
+          (id) => dueBy == null || cards[id]!.missed || cards[id]!.due <= dueBy,
+        )
+        .toList();
+    ids.sort((left, right) {
+      final a = cards[left]!;
+      final b = cards[right]!;
+      if (a.missed != b.missed) return a.missed ? -1 : 1;
+      final byDate = a.due.compareTo(b.due);
+      return byDate != 0 ? byDate : left.compareTo(right);
+    });
+    return List.unmodifiable(ids.map((id) => phrases[id]!));
+  }
+
+  Map<String, Object> toJson() => {
+    'completed': completed.toList(),
+    'legendary': legendary.toList(),
+    'chests': chests.toList(),
+    'roleplays': roleplays.toList(),
+    'cards': cards,
+  };
+
+  void restore(Map<String, dynamic> json) {
+    final lessonIds = lessons.map((lesson) => lesson.id).toSet();
+    final unitIds = course.units.map((unit) => unit.id).toSet();
+    completed.addAll(_strings(json['completed']).where(lessonIds.contains));
+    legendary.addAll(_strings(json['legendary']).where(completed.contains));
+    chests.addAll(_strings(json['chests']).where(unitIds.contains));
+    roleplays.addAll(_strings(json['roleplays']));
+    for (final entry in _object(json['cards']).entries) {
+      if (phrases.containsKey(entry.key)) {
+        cards[entry.key] = _Card.restore(_object(entry.value));
+      }
+    }
+  }
+}
+
+class _Card {
+  const _Card(this.level, this.due, this.learned);
+
+  static const _intervals = [1, 3, 7, 14, 30, 60];
+
+  final int level;
+  final int due;
+  final bool learned;
+
+  bool get missed => level == 0;
+
+  static _Card answer(_Card? previous, int day, {required bool missed}) {
+    if (missed) return _Card(0, day, previous?.learned ?? false);
+    // Extra practice before the due date cannot skip future review intervals.
+    if (previous != null && previous.due > day && !previous.missed) {
+      return previous;
+    }
+    final level = min((previous?.level ?? 0) + 1, _intervals.length);
+    return _Card(level, day + _intervals[level - 1], true);
+  }
+
+  Map<String, Object> toJson() => {
+    'level': level,
+    'due': due,
+    'learned': learned,
+  };
+
+  factory _Card.restore(Map<String, dynamic> json) {
+    final level = _count(json['level']);
+    if (level > _intervals.length) throw const FormatException('Review level');
+    return _Card(level, json['due'] as int, json['learned'] as bool);
+  }
+}
+
+@immutable
+class DailyQuest {
+  const DailyQuest({
+    required this.id,
+    required this.title,
+    required this.progress,
+    required this.target,
+    required this.reward,
+    required this.claimed,
+  });
+
+  final String id;
+  final String title;
+  final int progress;
+  final int target;
+  final int reward;
+  final bool claimed;
+
+  bool get isComplete => progress >= target;
+}
+
+// Number civil dates in UTC to avoid 23- and 25-hour local days.
+int _dayNumber(DateTime time) {
+  final local = time.toLocal();
+  return DateTime.utc(
+        local.year,
+        local.month,
+        local.day,
+      ).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+}
+
+class _Day {
+  _Day({this.frozen = false});
+
+  final bool frozen;
+  int xp = 0;
+  int lessons = 0;
+  int perfect = 0;
+  final claims = <String>{};
+
+  Map<String, Object> toJson() => {
+    'frozen': frozen,
+    'xp': xp,
+    'lessons': lessons,
+    'perfect': perfect,
+    'claims': claims.toList(),
+  };
+
+  factory _Day.restore(Map<String, dynamic> json) {
+    final day = _Day(frozen: json['frozen'] as bool)
+      ..xp = _count(json['xp'])
+      ..lessons = _count(json['lessons'])
+      ..perfect = _count(json['perfect']);
+    day.claims.addAll(_strings(json['claims']));
+    if (day.perfect > day.lessons ||
+        (day.frozen &&
+            (day.xp > 0 || day.lessons > 0 || day.claims.isNotEmpty))) {
+      throw const FormatException('Invalid daily progress.');
+    }
+    return day;
+  }
+}
